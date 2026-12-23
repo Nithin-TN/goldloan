@@ -24,7 +24,7 @@ top-up in 30, 60 and 90 days. The full plan is in `docs/build-plan.md`; read
 
 ## Commands
 
-Run these from `goldloan/`. CI runs the same ones.
+CI runs the same commands.
 
 ```bash
 uv sync

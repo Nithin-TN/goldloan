@@ -12,9 +12,7 @@
 
 **Decisions**
 
-- The project sits in `goldloan/` inside the CFA repo, not in its own repo as planned. The
-  workflow and `.claude/settings.json` have to sit at the repo root. To move it later, copy
-  the folder and those two files, and drop the `goldloan/` paths from the workflow.
+- Built first in the CFA repo, then moved to this one on 2026-12-23 with its commits.
 - A changed rule keeps its id and gains a new version. Versions whose dates overlap fail
   the build, which also covers two active facts with the same id.
 - A failed build leaves the last good database in place.
