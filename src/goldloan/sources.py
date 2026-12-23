@@ -42,7 +42,7 @@ def page_lines(html: str) -> list[str]:
     parser = _PageText()
     parser.feed(html)
     parser.close()
-    lines = (_squash(line) for line in "".join(parser.parts).split("\n"))
+    lines = (" ".join(line.split()) for line in "".join(parser.parts).split("\n"))
     return [line for line in lines if line]
 
 
@@ -62,7 +62,8 @@ def quote_stands(fact: Fact, lines: list[str]) -> bool:
             inside = number[1] == cited[0]
         if inside:
             kept.append(line)
-    return _squash(fact.quote) in " ".join(kept)
+    # The RBI spaces its tables unevenly ("≤₹2.5" and "≤ ₹2.5"), so spaces are ignored.
+    return "".join(fact.quote.split()) in "".join("".join(kept).split())
 
 
 def fetch(url: str) -> str:
@@ -91,7 +92,3 @@ def check(facts: Iterable[Fact], get: Callable[[str], str] = fetch) -> list[str]
     # A few at a time, to go easy on the RBI's servers.
     with ThreadPoolExecutor(max_workers=6) as pool:
         return [problem for page in pool.map(check_page, by_url) for problem in page]
-
-
-def _squash(text: str) -> str:
-    return " ".join(text.split())

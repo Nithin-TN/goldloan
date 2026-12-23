@@ -86,7 +86,9 @@
     and 75 per cent above ₹5 lakh.
   quote: >-
     The maximum LTV ratio in respect of consumption loans against the eligible collateral
-    shall not exceed LTV ratios as provided in the table below:
+    shall not exceed LTV ratios as provided in the table below: Total consumption loan amount
+    per borrower Maximum LTV ratio ≤ ₹2.5 lakh 85 per cent > ₹2.5 lakh & ≤ ₹5 lakh 80 per
+    cent > ₹5 lakh 75 per cent
   value:
     - {above_inr: 0, up_to_inr: 250000, max_ltv: 85}
     - {above_inr: 250000, up_to_inr: 500000, max_ltv: 80}
@@ -98,7 +100,9 @@
     lab-credit: "43"
     rrb-credit: "43"
     ucb-credit: "43"
-    rcb-credit: "43"
+    # The RBI's current page for rural co-operative banks has a blank where 75 should be.
+    # Its November 2025 version, and all six other lender types, say 75.
+    rcb-credit-2025-11: "43"
     nbfc-credit: "43"
   as_of: 2026-12-23
   effective_from: 2026-04-01

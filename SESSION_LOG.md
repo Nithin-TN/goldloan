@@ -6,7 +6,7 @@
 
 - 38 rules with 230 citations, covering commercial, small finance, local area, regional rural,
   urban and rural co-operative banks, and NBFCs. The commercial bank text was read in full on
-  rbi.org.in; for the other six, the quotes and the LTV table were matched by script. Two
+  rbi.org.in; for the other six, the quotes were matched by script, including the LTV table. Two
   press claims are marked `reported`.
 - Every rule carries its source's exact words. `goldloan check-sources` opens each page and
   confirms the words are still in the cited paragraph. All 230 passed on 2026-12-23.
@@ -38,6 +38,9 @@
   `source_paragraph` in the YAML became `cite`. A built fact still has exactly one of each.
 - `check-sources` is not in CI: an RBI outage should not block a merge. Session 7's daily job
   should run it.
+
+- For rural co-operative banks, RBI's current page has a blank where the 75% limit should be.
+  We cite its November 2025 version, which shows 75.
 
 **Open questions**
 

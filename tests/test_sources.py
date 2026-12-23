@@ -40,6 +40,7 @@ def fact(quote: str | None, paragraph: str = "44", url: str = "https://example.o
         ("The limit is 75 per cent of the value.", "44", True),
         ("for gold, and (2) for silver.", "44", True),
         ("for silver.", "44(2)", True),
+        ("(1)for gold", "44", True),
         ("kept at 2.5 lakh throughout", "45", True),
         ("kept at 2.5 lakh throughout", "44", False),
         ("The limit is 80 per cent of the value.", "44", False),
