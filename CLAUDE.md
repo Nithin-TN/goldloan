@@ -43,7 +43,14 @@ uv run goldloan check-sources    # opens every source; needs the network, not in
   `cite` maps a document key to a paragraph, and each citation becomes one fact.
 - `src/goldloan/facts.py` has the schema and checks, `store.py` the SQLite build, and
   `sources.py` the source check. `build/facts.db` is an output: never commit it.
-- `quote` is the source's exact words. Run `check-sources` after adding or changing one.
+- `quote` is the source's exact words, as one string or a list. Run `check-sources` after
+  adding or changing one.
+- Every number in `value` must appear in a quote, or be listed in `unquoted_numbers` with a
+  reason. Store numbers as numbers, never inside a name or text. Ask the user before adding
+  exceptions.
+- That check cannot see two numbers swapped. `tests/test_critical_values.py` can: its values
+  are typed in by hand. Open the source before changing one, and never read them from `facts/`.
+- For a source the checker cannot read, such as a PDF, set `checked_by_hand` on the document.
 - RBI writes separate directions for each lender type, with different paragraph numbers. Cite
   the current consolidated page (`BS_ViewMasDirections.aspx`), not the original circular.
 - Do not work around the bot check on `rbidocs.rbi.org.in`. Ask the user to open the PDF.

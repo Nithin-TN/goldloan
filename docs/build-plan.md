@@ -22,7 +22,7 @@ Many loans taken near the January peak are already past their limit, so the main
 | Finding | What the product does |
 | --- | --- |
 | Gold fell from ₹1,75,340 to ₹1,25,090 per 10 g between 29 January and 21 December ([IBJA figures, reported](https://bhaskarlive.in/business/after-a-lacklustre-2026-will-gold-shine-next-year-2181378)). A 75% loan from the peak is now at about 105%, before interest. | Shows the top-up needed now, and the chance it will still be enough later |
-| Loans sanctioned before a lender adopted the new rules stay under the older ones ([paragraph 31](https://taxguru.in/rbi/rbi-non-banking-financial-companies-credit-facilities-directions-2025.html)) | Asks for the loan date and picks the right rule set |
+| RBI first said that loans sanctioned before a lender adopted the new rules stay under the older ones ([June 2025, paragraph 4](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12859)). Its current directions no longer say so. | Asks for the loan date. For loans sanctioned before 1 April 2026, calculates both rule sets and labels the older one “if your lender still applies the older limit”, never as RBI’s requirement |
 | Gold is valued at the lower of the 30-day average and the previous close ([RBI, paragraph 17](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12859)). When prices fall, the previous close applies at once. | Computes both every day; never smooths a fall |
 | RBI sets no fixed procedure for a breach. Lenders must have their own policy. ([RBI, paragraph 8](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12859)) | Cure time is a user setting, never a stated fact |
 | Lenders may delay auctions by up to two months, but there is no formal order ([Business Today, 23 December](https://www.businesstoday.in/personal-finance/story/missed-your-gold-loan-repayment-nbfcs-may-give-borrowers-two-extra-months-before-auction-report-575211-2026-12-23)) | Makes the 60-day delay the central lender scenario |
@@ -176,7 +176,7 @@ Price data rights are the biggest risk, because the product needs a daily rupee 
 | Rules change | Each fact has a recheck date; the daily job lists overdue ones |
 
 - [ ] Does IBJA allow a free, non-commercial tool to show its rate?
-- [ ] Which limit and valuation method apply to loans sanctioned under the older rules (Annex II)?
+- [ ] Do the older rules still apply to loans sanctioned before a lender adopted the new ones? RBI’s current text is silent. For commercial banks and NBFCs the older rules were 75%, on the 30-day average of 22 carat gold.
 - [ ] Has any RBI circular since 2025 restricted NBFCs from hedging gold on MCX?
 - [ ] Do the auction rules read the same in the November 2025 NBFC directions? The copy checked was cut off before them.
 
