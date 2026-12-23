@@ -102,10 +102,16 @@ Rule 20 covers five lender types from 28 November 2025. These cover the rest.
 
 ## Also worth opening
 
-RBI's document server blocks automated readers, so nobody has compared these with our
-older rules yet:
+RBI's document server blocks automated readers, so a person has to open these:
 
-- [ ] [NBFC Annex II](https://rbidocs.rbi.org.in/rdocs/content/pdfs/347MDM30012026_AN2.pdf):
-      75% LTV on the 30-day average?
+- [x] [NBFC Annex II](https://rbidocs.rbi.org.in/rdocs/content/pdfs/347MDM30012026_AN2.pdf):
+      75% LTV on the 30-day average? Yes, both match. Read by hand on 2026-12-23.
 - [ ] [Commercial bank Annex II](https://rbidocs.rbi.org.in/rdocs/content/pdfs/154MD28112025_AN2.pdf):
-      the same?
+      the same? Not confirmed: it had nothing usable when opened by hand. No fact cites it.
+
+## Added in session 4
+
+- [ ] **41. `older-ltv-limit`**, 6 August 2020 to 31 March 2021 · [RBI/2020-21/19 of 6 August 2020, paragraph 2](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11944#:~:text=This%20enhanced%20LTV%20ratio%20will%20be%20applicable%20up%20to)
+      From 6 August 2020 to 31 March 2021, banks could lend up to 90 per cent of the value of gold jewellery on non-farm loans, to ease the effect of the pandemic. The circular does not say what happens to those loans after March 2021.
+- [ ] **42. `older-ltv-limit`**, from 1 April 2021 · [RBI/2020-21/19 of 6 August 2020, paragraph 2](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11944#:~:text=fresh%20gold%20loans%20sanctioned%20on%20and%20after%20April%201%2C%202021)
+      For loans sanctioned from 1 April 2021, a bank could again lend at most 75 per cent of the value of gold jewellery on non-farm loans, whatever the loan size. Banks reportedly lent above 75 per cent on farm loans (see older-bank-farm-loans).

@@ -1,5 +1,13 @@
 # Session log
 
+## Session 3: prices (in progress, 2026-12-23)
+
+- The weekly source check ran on GitHub (run 51321532005): 474 quotes, 0 problems, and 3
+  citations listed as not checked. So RBI's site does not refuse GitHub's servers.
+- The user read NBFC Annex II by hand: 75 per cent and the 30-day average both match. The
+  commercial bank Annex II had nothing usable, so it stays unticked. No fact cites it.
+- The checklist now has items 41 and 42, for the two newer versions of `older-ltv-limit`.
+
 ## Session 4: loan maths (2026-12-23)
 
 **Done**
