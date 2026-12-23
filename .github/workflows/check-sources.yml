@@ -1,0 +1,22 @@
+name: Check sources
+
+# Separate from CI, and never run on pull requests, so an outage at the RBI cannot block one.
+on:
+  schedule:
+    - cron: "23 3 * * 1" # Mondays, 08:53 in India
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: pipx install uv==0.11.32
+      - run: uv sync --locked
+      - run: uv run goldloan check-sources
