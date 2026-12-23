@@ -20,6 +20,24 @@
   0.93, and of 0.10 and 0.85, with 750 and 2,500 moves, 40 series each. In all four cases the
   middle error must be at most 0.025 for alpha and 0.03 for alpha + beta. If not, it is dropped.
 
+**GARCH check, run once on made-up data (seeds 1000 to 1039)**
+
+| True alpha, beta | Moves | Middle error, alpha | Middle error, alpha + beta |
+| --- | --- | --- | --- |
+| 0.05, 0.93 | 750 | 0.0104 | 0.0089 |
+| 0.05, 0.93 | 2,500 | 0.0067 | 0.0045 |
+| 0.10, 0.85 | 750 | **0.0254** | 0.0174 |
+| 0.10, 0.85 | 2,500 | 0.0102 | 0.0119 |
+
+One case is over the 0.025 limit, only just, so GARCH is dropped by the rule above.
+
+**Closes per weekday, measured on prices to 2022: over the limit, waiting for the user**
+
+- 96.7 per cent of weekdays have a close, about 252 a year. The forecast makes one every weekday.
+- That adds about 0.7 points to the odds of a 5 per cent fall in 30 days: 22.4 against 21.7 per
+  cent at the volatility of 2013 to 2022, and 41.9 against 41.2 at 24.8 per cent a year.
+- The user's limit is 0.5 points. The selection rule has not been run yet.
+
 ## Session 3: prices (in progress, 2026-12-23)
 
 - The weekly source check ran on GitHub (run 51321532005): 474 quotes, 0 problems, and 3

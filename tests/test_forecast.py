@@ -22,6 +22,7 @@ from goldloan.forecast import (
     SAME_AMOUNT_NOTE,
     TYPED_NOTE,
     Day,
+    Floats,
     Forecast,
     Model,
     ModelOdds,
@@ -259,12 +260,12 @@ def test_a_flat_price_exactly_at_the_limit_is_not_over() -> None:
 def test_the_expected_price_is_todays_price(make: Any) -> None:
     # Very volatile, with a strong past trend that must not be carried forward.
     rng = np.random.default_rng(3)
-    prices = 100 * np.exp(np.cumsum(0.002 + 0.03 * rng.standard_t(4, 1500)))
-    known = known_on(book_of([float(p) for p in prices], ON), ON)
-    paths = make(known, 64, replace(QUICK, paths=400_000))
+    moves: Floats = 0.002 + 0.03 * rng.standard_t(4, 1500)
+    known = known_on(book_of([math.exp(level) for level in np.cumsum(moves)], ON), ON)
+    paths: Floats = make(known, 64, replace(QUICK, paths=400_000))
     for step in (0, 20, 63):
-        error = float(np.std(paths[step])) / math.sqrt(paths.shape[1])
-        assert abs(float(np.mean(paths[step])) - 1) < 4 * error
+        error = float(paths[step].std()) / math.sqrt(paths.shape[1])
+        assert abs(float(paths[step].mean()) - 1) < 4 * error
 
 
 def test_every_draw_of_model_c_averages_one() -> None:
