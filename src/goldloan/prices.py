@@ -1,4 +1,4 @@
-"""An estimate of the Indian gold price, from the National Bank of Poland's daily prices.
+"""An estimate of the Indian gold price, from the daily prices of nbp.pl (NBP below).
 
 Pure functions: no files, network or clock. `build_book` checks the raw values and works out
 an estimate for each day. Checks only flag: no price is changed or smoothed. A price that
@@ -52,8 +52,8 @@ _LOAN_PLACES = Decimal("0.000001")  # the most that loan.py accepts
 
 NO_PRICE = "No price yet. Type your lender's rate."
 NOTES = (
-    "This is an estimate of the Indian gold price, for private testing. It is not a quoted price"
-    " or a promise.",
+    "This is an estimate of the Indian gold price, for testing and learning. It is not a market"
+    " price or a promise.",
     "It leaves out GST and local premiums and discounts.",
     "Customs duty is charged on a value the government resets about twice a month, not on the"
     " day's price. The estimate can be slightly off when gold moves fast.",

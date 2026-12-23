@@ -1,5 +1,7 @@
 """The price estimate. Every price here is made up."""
 
+import re
+import subprocess
 from collections.abc import Sequence
 from datetime import date, timedelta
 from decimal import ROUND_HALF_UP, Decimal
@@ -551,6 +553,36 @@ def test_nothing_shown_uses_the_banks_full_name() -> None:
         assert "Narodowy" not in (source / name).read_text(encoding="utf-8")
     shown = "\n".join(latest_report(book(date(2026, 8, 3), date(2026, 8, 7)), date(2026, 8, 7)))
     assert "Bank" not in shown
+
+
+# In English or Polish, with any ending, and across a line break
+FULL_NAME = re.compile(r"national\s+bank\s+of\s+poland|narodow\w*\s+bank\w*\s+polsk\w*", re.I)
+
+
+def test_no_document_or_code_uses_the_banks_full_name() -> None:
+    """It is a trademark that needs consent. Only this file may hold it, to look for it."""
+    root = Path(__file__).parent.parent
+    listed = subprocess.run(
+        ["git", "ls-files", "--cached", "--others", "--exclude-standard"],
+        cwd=root, check=True, capture_output=True, text=True,
+    ).stdout.splitlines()  # fmt: skip
+    texts = {
+        name: (root / name).read_bytes().decode("utf-8", "ignore")
+        for name in listed
+        if (root / name).is_file() and root / name != Path(__file__)
+    }
+    assert {"README.md", "NOTICE", "docs/build-plan.md", "src/goldloan/prices.py"} <= set(texts)
+    assert [name for name, text in texts.items() if FULL_NAME.search(text)] == []
+    for written in (
+        "National Bank\nof Poland",
+        "Narodowy Bank Polski",
+        "Narodowego Banku Polskiego",
+    ):
+        assert FULL_NAME.search(written)
+
+
+def test_the_estimate_says_what_it_is_for() -> None:
+    assert "for testing and learning" in NOTES[0] and "not a market price" in NOTES[0]
 
 
 def test_every_result_carries_its_limits() -> None:
