@@ -9,7 +9,7 @@ from datetime import date
 from decimal import Decimal
 from pathlib import Path
 
-from goldloan import price_store, prices, sources, store
+from goldloan import price_store, prices, sources, store, tuning
 from goldloan.duty import DutyTable
 from goldloan.facts import Fact, FactError, Lender, OverdueFactWarning, load_facts
 
@@ -35,6 +35,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     price.add_argument("--data", type=Path, default=Path("data"))
     price.add_argument("--facts", type=Path, default=Path("facts"))
 
+    tune = commands.add_parser("tune", help="score the forecast's settings on prices to 2022")
+    tune.add_argument("--data", type=Path, default=Path("data"))
+    tune.add_argument("--facts", type=Path, default=Path("facts"))
+
     args = parser.parse_args(argv)
     if args.command == "search":
         return _search(args.db, args.text, args.lender)
@@ -47,6 +51,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
     if args.command == "prices":
         return _show_prices(args.action, args.data, facts)
+    if args.command == "tune":
+        return _tune(args.data, facts)
     if args.command == "build":
         store.build(facts, args.db)
         print(f"Built {args.db}: {len({f.id for f in facts})} rules, {len(facts)} citations")
@@ -123,6 +129,39 @@ def _show_prices(action: str, data: Path, facts: list[Fact]) -> int:
     book = prices.build_book(raw, DutyTable(facts), today=today)
     print("\n".join(check_report(book) if action == "check" else latest_report(book, today)))
     return 0
+
+
+def _tune(data: Path, facts: list[Fact]) -> int:
+    try:
+        raw = price_store.read(data)
+    except price_store.PriceError as error:
+        print(error, file=sys.stderr)
+        return 1
+    # Later prices never reach the book, and tuning refuses a book that has any.
+    book = prices.build_book(raw, DutyTable(facts), today=tuning.CUTOFF)
+    if not book.estimates:
+        print(prices.NO_PRICE, file=sys.stderr)
+        return 1
+    print("\n".join(tune_report(tuning.compare(book))))
+    return 0
+
+
+def tune_report(found: tuning.Comparison) -> list[str]:
+    """Scores only, so it is safe to share."""
+    low, high = found.interval
+    return [
+        f"{found.dates} forecast dates, {found.first} to {found.last}."
+        f" {found.removed} more left out because a move is missing.",
+        "QLIKE for the next 30 days, lower is better:",
+        *(f"  {name}: {score:.5f}" for name, score in found.qlike.items()),
+        "Brier score for falls of 5 and 10 per cent in 30 days, lower is better:",
+        *(f"  {name}: {score:.5f}" for name, score in found.brier.items()),
+        f"GARCH's gain over the best EWMA: {found.gain:+.5f}, 95 per cent interval"
+        f" {low:+.5f} to {high:+.5f} (blocks of {tuning.BLOCK} days, {tuning.RESAMPLES}"
+        f" resamples, seed {tuning.SEED})",
+        f"Model C: {'GARCH(1,1)' if found.garch_wins else tuning.ewma_name(found.decay)}",
+        f"Model A: {tuning.constant_name(found.volatility_moves)}",
+    ]
 
 
 def check_report(book: prices.Book) -> list[str]:

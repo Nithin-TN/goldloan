@@ -1,5 +1,25 @@
 # Session log
 
+## Session 5: the forecast (in progress, 2026-12-23)
+
+**The selection rule, written before it was run on any real price**
+
+- Data: prices published by 31 December 2022. `tuning.py` raises an error if given a later one.
+- Dates scored: every publication day from 1 January 2016 whose next 30 calendar days end by the
+  cut-off. A date is dropped if any move in its 30 days is missing.
+- Score: QLIKE of the variance predicted for those 30 days, against the sum of squared moves.
+- Model C: EWMA with a decay of 0.94, 0.97 or 0.99, whichever scores best. GARCH(1,1), refitted
+  each year on earlier years only, replaces it only if both hold: its gain in QLIKE has a 95 per
+  cent interval entirely above zero, and its Brier score is no worse.
+- Interval: moving blocks of 63 trading days, 10,000 resamples, seed 20221231.
+- Brier score: falls of 5 and 10 per cent below the last close within 30 days, averaged, using
+  model C's own redraws (20,000 paths, the same draws for every candidate).
+- Model A: all past moves or the last 250, by the same QLIKE on the same dates.
+- It is run once. Every score is logged. The lists are not widened afterwards.
+- GARCH first has to recover known settings from made-up data: true alpha and beta of 0.05 and
+  0.93, and of 0.10 and 0.85, with 750 and 2,500 moves, 40 series each. In all four cases the
+  middle error must be at most 0.025 for alpha and 0.03 for alpha + beta. If not, it is dropped.
+
 ## Session 3: prices (in progress, 2026-12-23)
 
 - The weekly source check ran on GitHub (run 51321532005): 474 quotes, 0 problems, and 3
