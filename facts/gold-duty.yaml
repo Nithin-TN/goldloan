@@ -1,0 +1,317 @@
+# Import duty on standard gold bars. The three parts have separate histories because they often
+# come from different notifications. The surcharge is charged on the basic duty, not on the
+# gold, so code works out the total: basic + cess + basic x surcharge / 100.
+#
+# Before 17 January 2012 the duty was a fixed amount per 10 g, so the history starts there.
+
+- id: gold-basic-duty
+  topic: Import duty
+  statement: >-
+    From 17 January 2012 the basic customs duty on standard gold was 2 per cent. Before that
+    it was a fixed Rs. 300 per 10 grams.
+  quote: The duty was raised to 2% w.e.f. 17th January 2012
+  value: 2
+  unit: per cent of the value of the gold
+  cite: {pib-2013-gold: "whole page"}
+  as_of: 2026-12-23
+  effective_from: 2012-01-17
+  effective_to: 2012-03-16
+  confidence: verified
+  recheck_by: 2027-12-31
+
+- id: gold-basic-duty
+  topic: Import duty
+  statement: From 17 March 2012 the basic customs duty on standard gold bars was 4 per cent.
+  quote: Gold bars, other than tola bars, bearing 4% Nil
+  value: 4
+  unit: per cent of the value of the gold
+  cite: {customs-2012-12: "table, serial number 323"}
+  as_of: 2026-12-23
+  effective_from: 2012-03-17
+  effective_to: 2013-01-20
+  confidence: verified
+  recheck_by: 2027-12-31
+  supersedes: gold-basic-duty
+
+- id: gold-basic-duty
+  topic: Import duty
+  statement: From 21 January 2013 the customs duty on gold was 6 per cent.
+  quote: the duty was further raised to 6% w.e.f. 21st January 2013
+  value: 6
+  unit: per cent of the value of the gold
+  cite: {pib-2013-gold: "whole page"}
+  as_of: 2026-12-23
+  effective_from: 2013-01-21
+  effective_to: 2013-06-04
+  confidence: verified
+  recheck_by: 2027-12-31
+  supersedes: gold-basic-duty
+
+- id: gold-basic-duty
+  topic: Import duty
+  statement: From 5 June 2013 the customs duty on gold was 8 per cent.
+  quote: increased from 6% to 8% w.e.f. 5th June 2013
+  value: 8
+  unit: per cent of the value of the gold
+  cite: {pib-2013-gold: "whole page"}
+  as_of: 2026-12-23
+  effective_from: 2013-06-05
+  effective_to: 2013-08-12
+  confidence: verified
+  recheck_by: 2027-12-31
+  supersedes: gold-basic-duty
+
+- id: gold-basic-duty
+  topic: Import duty
+  statement: >-
+    From 13 August 2013 the customs duty on gold was 10 per cent. The press release of that day
+    announces the rise and says the notifications were laid in Parliament that day.
+  quote:
+    - the customs duty on gold and platinum has been increased from 8% to 10%
+    - Notifications in this regard have been laid in the Parliament today.
+  value: 10
+  unit: per cent of the value of the gold
+  cite: {pib-2013-gold: "whole page"}
+  as_of: 2026-12-23
+  effective_from: 2013-08-13
+  effective_to: 2019-07-05
+  confidence: verified
+  recheck_by: 2027-12-31
+  supersedes: gold-basic-duty
+
+- id: gold-basic-duty
+  topic: Import duty
+  statement: >-
+    From 6 July 2019 the basic customs duty on gold was 12.5 per cent. The memorandum gives the
+    rate. The day is that of the notifications issued with it.
+  quote: >-
+    7108 Gold (including gold plated with platinum) unwrought or in semi- 10% 12.5%
+  value: 12.5
+  unit: per cent of the value of the gold
+  cite: {budget-2019-memo: "customs rate table, precious metals, row 6"}
+  as_of: 2026-12-23
+  effective_from: 2019-07-06
+  effective_to: 2021-02-01
+  confidence: verified
+  recheck_by: 2027-12-31
+  supersedes: gold-basic-duty
+
+- id: gold-basic-duty
+  topic: Import duty
+  statement: From 2 February 2021 the basic customs duty on gold bars was 7.5 per cent.
+  quote:
+    - 357A. 7108 All goods other than those mentioned at S. 7.5%
+    - This notification shall come into force on the 2nd February 2021.
+  value: 7.5
+  unit: per cent of the value of the gold
+  cite: {customs-2021-02: "item 48"}
+  as_of: 2026-12-23
+  effective_from: 2021-02-02
+  effective_to: 2022-06-29
+  confidence: verified
+  recheck_by: 2027-12-31
+  supersedes: gold-basic-duty
+
+- id: gold-basic-duty
+  topic: Import duty
+  statement: >-
+    From 30 June 2022 the basic customs duty on gold bars was 12.5 per cent. The notification is
+    dated 30 June 2022 and names no later start. Section 25(4) of the Customs Act says a
+    notification then starts on the day it is issued. Some reports say 1 July.
+  quote:
+    - against S. No. 357A, in Column (4), for the entry “7.5%”, the entry “12.5%” shall be substituted.
+    - Notification No. 33/2022-Customs dated 30th June 2022
+  value: 12.5
+  unit: per cent of the value of the gold
+  cite: {customs-2022-33-reprint: "whole page"}
+  as_of: 2026-12-23
+  effective_from: 2022-06-30
+  effective_to: 2023-02-01
+  confidence: reported
+  recheck_by: 2027-12-31
+  supersedes: gold-basic-duty
+
+- id: gold-basic-duty
+  topic: Import duty
+  statement: >-
+    From 2 February 2023 the basic customs duty on gold bars was 10 per cent. The cess rose by
+    as much, so the total did not change.
+  quote: &letter-2023
+    - Gold Bars 12.50% 10 % 2.50% 5.00% Nil Nil 15%
+    - >-
+      changes will also be effective from, 2nd February,2023 through the relevant notifications.
+  value: 10
+  unit: per cent of the value of the gold
+  cite: {budget-2023-letter: "part II, item 2, precious metals"}
+  as_of: 2026-12-23
+  effective_from: 2023-02-02
+  effective_to: 2024-07-23
+  confidence: verified
+  recheck_by: 2027-12-31
+  supersedes: gold-basic-duty
+
+- id: gold-basic-duty
+  topic: Import duty
+  statement: From 24 July 2024 the basic customs duty on gold bars was 5 per cent.
+  quote: &letter-2024
+    - Gold Bars 10% 5% 5.00% 1% Nil Nil 6%
+    - which are effective from 24th July 2024 unless specified otherwise
+  value: 5
+  unit: per cent of the value of the gold
+  cite: {budget-2024-letter: "item 8, precious metals"}
+  as_of: 2026-12-23
+  effective_from: 2024-07-24
+  effective_to: 2026-05-12
+  confidence: verified
+  recheck_by: 2027-12-31
+  supersedes: gold-basic-duty
+
+- id: gold-basic-duty
+  topic: Import duty
+  statement: >-
+    Since 13 May 2026 the basic customs duty on gold bars is 10 per cent. Serial number 196
+    covers gold under heading 7108 other than dore bars.
+  quote:
+    - against S. No. 196, in column (4), for the entry “5%”, the entry “10%” shall be substituted;
+    - The notification comes into effect from 13 May 2026.
+  value: 10
+  unit: per cent of the value of the gold
+  cite: {customs-2026-15-reprint: "whole page"}
+  as_of: 2026-12-23
+  effective_from: 2026-05-13
+  confidence: reported
+  recheck_by: 2027-02-02
+  supersedes: gold-basic-duty
+
+- id: gold-import-cess
+  topic: Import duty
+  statement: >-
+    From 2 February 2021 gold also paid an Agriculture Infrastructure and Development Cess of
+    2.5 per cent of its value. The cess did not exist before that day.
+  quote:
+    - 7108 or 98 Gold, including gold dore 2.5%
+    - This notification shall come into force on the 2nd February, 2021.
+  value: 2.5
+  unit: per cent of the value of the gold
+  cite: {customs-2021-11: "table, serial number 16"}
+  as_of: 2026-12-23
+  effective_from: 2021-02-02
+  effective_to: 2023-02-01
+  confidence: verified
+  recheck_by: 2027-12-31
+
+- id: gold-import-cess
+  topic: Import duty
+  statement: From 2 February 2023 the cess on gold bars was 5 per cent of their value.
+  quote: *letter-2023
+  value: 5
+  unit: per cent of the value of the gold
+  cite: {budget-2023-letter: "part II, item 2, precious metals"}
+  as_of: 2026-12-23
+  effective_from: 2023-02-02
+  effective_to: 2024-07-23
+  confidence: verified
+  recheck_by: 2027-12-31
+  supersedes: gold-import-cess
+
+- id: gold-import-cess
+  topic: Import duty
+  statement: From 24 July 2024 the cess on gold bars was 1 per cent of their value.
+  quote: *letter-2024
+  value: 1
+  unit: per cent of the value of the gold
+  cite: {budget-2024-letter: "item 8, precious metals"}
+  as_of: 2026-12-23
+  effective_from: 2024-07-24
+  effective_to: 2026-05-12
+  confidence: verified
+  recheck_by: 2027-12-31
+  supersedes: gold-import-cess
+
+- id: gold-import-cess
+  topic: Import duty
+  statement: Since 13 May 2026 the cess on gold bars is 5 per cent of their value.
+  quote:
+    - against Sl. No. 15D, in column (4), for the entry, the entry “5%” shall be substituted;
+    - This notification shall come into force on the 13th day of May, 2026.
+  value: 5
+  unit: per cent of the value of the gold
+  cite: {customs-2026-16-reprint: "whole page"}
+  as_of: 2026-12-23
+  effective_from: 2026-05-13
+  confidence: reported
+  recheck_by: 2027-02-02
+  supersedes: gold-import-cess
+
+- id: gold-import-surcharge
+  topic: Import duty
+  statement: >-
+    From 2 February 2018 gold also paid a Social Welfare Surcharge of 3 per cent of the customs
+    duty, not of the gold's value. The surcharge did not exist before that day.
+  quote:
+    - from so much of the Social Welfare Surcharge leviable thereon
+    - 7108 Gold (including gold plated with 3%
+  value: 3
+  unit: per cent of the basic duty
+  cite: {customs-2018-12: "table, serial number 4"}
+  as_of: 2026-12-23
+  effective_from: 2018-02-02
+  effective_to: 2021-02-01
+  confidence: verified
+  recheck_by: 2027-12-31
+
+- id: gold-import-surcharge
+  topic: Import duty
+  statement: >-
+    From 2 February 2021 the surcharge on gold was 10 per cent of the basic duty. The cess was
+    left out of it.
+  quote: >-
+    Gold, including Gold Dore and Silver and Silver Dore will now attract SWS at 10% of BCD
+    payable.
+  value: 10
+  unit: per cent of the basic duty
+  cite: {budget-2021-letter: "chapter 71, item 5"}
+  as_of: 2026-12-23
+  effective_from: 2021-02-02
+  effective_to: 2022-06-29
+  confidence: verified
+  recheck_by: 2027-12-31
+  supersedes: gold-import-surcharge
+
+- id: gold-import-surcharge
+  topic: Import duty
+  statement: >-
+    Gold has paid no surcharge since 30 June 2022. The ministry's 2023 letter shows it was
+    already nil and stayed nil. The start date is that of notification 34/2022, dated 30 June
+    2022, read only in a reprint.
+  quote:
+    - Gold Bars 12.50% 10 % 2.50% 5.00% Nil Nil 15%
+    - The import duty on Dore and bar of gold and platinum were enhanced in June and October 2022
+  value: 0
+  unit: per cent of the basic duty
+  cite: {budget-2023-letter: "part II, item 2, precious metals"}
+  as_of: 2026-12-23
+  effective_from: 2022-06-30
+  confidence: reported
+  recheck_by: 2027-02-02
+  supersedes: gold-import-surcharge
+
+- id: gold-older-education-cess
+  topic: Import duty
+  statement: >-
+    Before 2 February 2018 imports paid education cesses of 3 per cent of the customs duty,
+    unless exempt. We could not prove that gold paid them, so estimates leave them out and may
+    be up to about 0.3 per cent low. The 2018 Budget said goods exempt from these cesses would
+    be exempt from the new surcharge, yet gold was charged it. That suggests gold had paid.
+  quote:
+    - >-
+      Abolition of Education Cess and Secondary and Higher Education Cess on imported goods
+    - "3% of aggregate duties of customs [2% + 1%]"
+  value: 3
+  unit: per cent of the basic duty
+  cite: {budget-2018-memo: "customs part VI, row 2"}
+  as_of: 2026-12-23
+  effective_from: 2012-01-17
+  effective_to: 2018-02-01
+  confidence: unverified
+  recheck_by: 2027-12-31

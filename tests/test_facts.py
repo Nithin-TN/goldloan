@@ -95,6 +95,7 @@ def test_only_unverified_facts_may_lack_a_quote(tmp_path: Path) -> None:
     ("quote", "value"),
     [
         ("seven working days", 7),
+        ("From 10% to Nil", 0),
         ("above ₹2.5 lakh", 250000),
         ("₹5,000 for each day", 5000),
         ("1 kilogram for gold", {"grams": 1000}),
@@ -315,7 +316,23 @@ def test_every_current_rule_covers_every_lender() -> None:
         if fact.effective_to is None and fact.confidence == "verified":
             covered.setdefault(fact.id, set()).add(fact.lender)
     assert covered
-    assert all(lenders == set(Lender) for lenders in covered.values())
+    # Import duty is the same for everyone, so it belongs to no lender. Nothing else may.
+    duty = {"gold-basic-duty", "gold-import-cess", "gold-import-surcharge"}
+    assert all(
+        lenders == ({None} if fact_id in duty else set(Lender))
+        for fact_id, lenders in covered.items()
+    )
+
+
+def test_every_version_of_the_duty_belongs_to_no_lender() -> None:
+    facts = [f for f in load_facts(REAL_FACTS, today=TODAY) if f.topic == "Import duty"]
+    assert {f.id for f in facts} == {
+        "gold-basic-duty",
+        "gold-import-cess",
+        "gold-import-surcharge",
+        "gold-older-education-cess",
+    }
+    assert {f.lender for f in facts} == {None}
 
 
 @pytest.mark.parametrize(
