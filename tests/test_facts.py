@@ -10,10 +10,19 @@ from hypothesis import strategies as st
 
 from goldloan import store
 from goldloan.cli import main
-from goldloan.facts import Fact, FactError, OverdueFactWarning, load_facts
+from goldloan.facts import FactError, Lender, OverdueFactWarning, load_facts
 
-SEED_FACTS = Path(__file__).parent.parent / "facts"
+REAL_FACTS = Path(__file__).parent.parent / "facts"
 TODAY = date(2026, 12, 23)
+BANK = Lender.COMMERCIAL_BANK
+
+
+DOCUMENTS = [
+    {"key": "bank-rules", "title": "Bank rules", "url": "https://example.org/bank",
+     "lender": "commercial-bank"},
+    {"key": "nbfc-rules", "title": "NBFC rules", "url": "https://example.org/nbfc",
+     "lender": "nbfc"},
+]  # fmt: skip
 
 
 def entry(**changes: Any) -> dict[str, Any]:
@@ -21,10 +30,10 @@ def entry(**changes: Any) -> dict[str, Any]:
         "id": "example-rule",
         "topic": "Example",
         "statement": "An example rule.",
+        "quote": "an example",
         "value": 75,
         "unit": "per cent",
-        "source_url": "https://example.org/rule",
-        "source_paragraph": "1",
+        "cite": {"bank-rules": "1"},
         "as_of": date(2026, 12, 1),
         "effective_from": date(2026, 4, 1),
         "confidence": "verified",
@@ -32,26 +41,63 @@ def entry(**changes: Any) -> dict[str, Any]:
     } | changes
 
 
-def write(directory: Path, *entries: dict[str, Any]) -> Path:
+def write(
+    directory: Path, *entries: dict[str, Any], documents: list[dict[str, Any]] = DOCUMENTS
+) -> Path:
+    (directory / "documents.yaml").write_text(yaml.safe_dump(documents), encoding="utf-8")
     (directory / "facts.yaml").write_text(yaml.safe_dump(list(entries)), encoding="utf-8")
     return directory
 
 
 @pytest.fixture
-def seed_db(tmp_path: Path) -> Path:
+def real_db(tmp_path: Path) -> Path:
     path = tmp_path / "facts.db"
-    store.build(load_facts(SEED_FACTS, today=TODAY), path)
+    store.build(load_facts(REAL_FACTS, today=TODAY), path)
     return path
 
 
-@pytest.mark.parametrize("field", ["source_url", "source_paragraph"])
-@pytest.mark.parametrize("value", ["absent", None, "", "  "])
-def test_missing_source_fails(tmp_path: Path, field: str, value: str | None) -> None:
-    fact = entry(**{field: value})
-    if value == "absent":
-        del fact[field]
-    with pytest.raises(FactError, match=f"example-rule: {field}"):
+@pytest.mark.parametrize(
+    "cite", ["absent", None, {}, {"bank-rules": ""}, {"bank-rules": "  "}, {"bank-rules": None}]
+)
+def test_missing_source_fails(tmp_path: Path, cite: Any) -> None:
+    fact = entry(cite=cite)
+    if cite == "absent":
+        del fact["cite"]
+    with pytest.raises(FactError, match="example-rule: cite"):
         load_facts(write(tmp_path, fact), today=TODAY)
+
+
+def test_citing_an_unknown_document_fails(tmp_path: Path) -> None:
+    write(tmp_path, entry(cite={"typo-rules": "1"}))
+    with pytest.raises(FactError, match="example-rule: cites typo-rules"):
+        load_facts(tmp_path, today=TODAY)
+
+
+@pytest.mark.parametrize(
+    ("documents", "message"),
+    [
+        ([{k: v for k, v in DOCUMENTS[0].items() if k != "url"}], "bank-rules: url"),
+        ([DOCUMENTS[0], DOCUMENTS[0]], "share a key"),
+    ],
+)
+def test_bad_documents_fail(tmp_path: Path, documents: list[dict[str, Any]], message: str) -> None:
+    with pytest.raises(FactError, match=message):
+        load_facts(write(tmp_path, entry(), documents=documents), today=TODAY)
+
+
+def test_only_unverified_facts_may_lack_a_quote(tmp_path: Path) -> None:
+    load_facts(write(tmp_path, entry(quote=None, confidence="unverified")), today=TODAY)
+    with pytest.raises(FactError, match="needs a quote"):
+        load_facts(write(tmp_path, entry(quote=None)), today=TODAY)
+
+
+def test_each_citation_becomes_a_fact_for_its_lender(tmp_path: Path) -> None:
+    write(tmp_path, entry(cite={"bank-rules": "45", "nbfc-rules": "44"}))
+    facts = load_facts(tmp_path, today=TODAY)
+    assert [(f.lender, f.source_paragraph, str(f.source_url)) for f in facts] == [
+        (Lender.COMMERCIAL_BANK, "45", "https://example.org/bank"),
+        (Lender.NBFC, "44", "https://example.org/nbfc"),
+    ]
 
 
 def test_failed_build_exits_nonzero_and_keeps_the_last_good_database(
@@ -64,10 +110,10 @@ def test_failed_build_exits_nonzero_and_keeps_the_last_good_database(
     good = db.read_bytes()
 
     fact = entry()
-    del fact["source_url"]
+    del fact["cite"]
     write(tmp_path, fact)
     assert main(args) == 1
-    assert "source_url: Field required" in capsys.readouterr().err
+    assert "cite: Field required" in capsys.readouterr().err
     assert db.read_bytes() == good
 
 
@@ -99,12 +145,12 @@ def test_superseded_fact_stays_readable(tmp_path: Path) -> None:
     db = tmp_path / "facts.db"
     store.build(load_facts(write(tmp_path, new, old), today=TODAY), db)
 
-    assert [fact.value for fact in store.history(db, "example-rule")] == [70, 75]
-    before = store.in_force(db, "example-rule", date(2026, 3, 31))
-    after = store.in_force(db, "example-rule", date(2026, 4, 1))
+    assert [fact.value for fact in store.history(db, "example-rule", BANK)] == [70, 75]
+    before = store.in_force(db, "example-rule", BANK, date(2026, 3, 31))
+    after = store.in_force(db, "example-rule", BANK, date(2026, 4, 1))
     assert before is not None and before.value == 70
     assert after is not None and after.value == 75
-    assert store.in_force(db, "example-rule", date(2019, 1, 1)) is None
+    assert store.in_force(db, "example-rule", BANK, date(2019, 1, 1)) is None
 
 
 @pytest.mark.parametrize(
@@ -150,29 +196,70 @@ def test_malformed_facts_fail(tmp_path: Path, changes: dict[str, Any]) -> None:
         ("facts.yaml", "- id: a\n  id: b\n", "repeated key: id"),
         ("facts.yaml", "id: a\n", "expected a list"),
         ("facts.yaml", "- [", "not valid YAML"),
+        ("facts.yaml", "[]", "no facts found"),
         ("facts.yml", "[]", "rename to .yaml"),
-        ("notes.txt", "", "no facts found"),
     ],
 )
 def test_unusable_files_fail(tmp_path: Path, name: str, text: str, message: str) -> None:
+    write(tmp_path, entry())
     (tmp_path / name).write_text(text, encoding="utf-8")
     with pytest.raises(FactError, match=message):
         load_facts(tmp_path, today=TODAY)
 
 
-def test_search_finds_paragraph_20(seed_db: Path) -> None:
-    assert [f.id for f in store.search(seed_db, "paragraph 20")] == ["ltv-maintained-through-tenor"]
-    assert "ltv-maintained-through-tenor" in [f.id for f in store.search(seed_db, "maintain LTV")]
+def test_missing_documents_file_fails(tmp_path: Path) -> None:
+    write(tmp_path, entry())
+    (tmp_path / "documents.yaml").unlink()
+    with pytest.raises(FactError, match=r"documents\.yaml: missing"):
+        load_facts(tmp_path, today=TODAY)
 
 
-def test_seed_facts_survive_the_database(seed_db: Path) -> None:
-    for fact in load_facts(SEED_FACTS, today=TODAY):
-        assert store.history(seed_db, fact.id) == [fact]
+@pytest.mark.parametrize(("lender", "paragraph"), [(BANK, "45"), (Lender.NBFC, "44")])
+def test_search_by_paragraph_and_lender(real_db: Path, lender: Lender, paragraph: str) -> None:
+    found = store.search(real_db, f"paragraph {paragraph}", lender)
+    assert "ltv-maintained-through-tenor" in [f.id for f in found]
+    assert {f.lender for f in found} == {lender}
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("reserve price", "auction-reserve-price"),
+        ("surplus", "auction-surplus-refund"),
+        ("breached", "ltv-breach-action-is-lender-policy"),
+        ("bullet maturity", "bullet-loan-ltv-basis"),
+        ("late compensation", "late-release-compensation"),
+        ("two months", "auction-delay-reported"),
+    ],
+)
+def test_search_finds_the_rule_a_borrower_asks_about(
+    real_db: Path, text: str, expected: str
+) -> None:
+    assert expected in [f.id for f in store.search(real_db, text, Lender.NBFC)]
+
+
+def test_search_puts_ended_rules_last(real_db: Path) -> None:
+    ended = [f.effective_to is not None for f in store.search(real_db, "reserve price")]
+    assert True in ended and ended == sorted(ended)
+
+
+def test_every_current_rule_covers_every_lender() -> None:
+    covered: dict[str, set[Lender | None]] = {}
+    for fact in load_facts(REAL_FACTS, today=TODAY):
+        if fact.effective_to is None and fact.confidence == "verified":
+            covered.setdefault(fact.id, set()).add(fact.lender)
+    assert covered
+    assert all(lenders == set(Lender) for lenders in covered.values())
+
+
+def test_real_facts_survive_the_database(real_db: Path) -> None:
+    for fact in load_facts(REAL_FACTS, today=TODAY):
+        assert store.in_force(real_db, fact.id, fact.lender, fact.starts) == fact
 
 
 @given(text=st.text())
 def test_search_accepts_any_text(tmp_path_factory: pytest.TempPathFactory, text: str) -> None:
     db = tmp_path_factory.getbasetemp() / "any-text.db"
     if not db.exists():
-        store.build([Fact.model_validate(entry())], db)
+        store.build(load_facts(REAL_FACTS, today=TODAY), db)
     store.search(db, text)
