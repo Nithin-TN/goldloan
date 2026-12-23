@@ -6,15 +6,26 @@ import warnings
 from collections import Counter
 from collections.abc import Sequence
 from dataclasses import replace
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 
-from goldloan import backtest, backtest_run, price_store, prices, sources, store, tuning
+from goldloan import (
+    backtest,
+    backtest_run,
+    daily,
+    price_store,
+    prices,
+    sources,
+    store,
+    tuning,
+)
 from goldloan.duty import DutyTable
 from goldloan.facts import Fact, FactError, Lender, OverdueFactWarning, load_facts
 from goldloan.forecast import FINAL, OUR_PRICES, Settings, forecast, known_on, largest_fall
 from goldloan.loan import Loan, Purpose, Repayment, assess
+
+INDIA = timezone(timedelta(hours=5, minutes=30))
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -55,7 +66,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     test.add_argument("--data", type=Path, default=Path("data"))
     test.add_argument("--facts", type=Path, default=Path("facts"))
 
+    day = commands.add_parser("daily", help="make and check the day's saved table; never pushes")
+    day.add_argument("--state", type=Path, required=True, help="the last published files")
+    day.add_argument("--out", type=Path, required=True, help="where the new files go")
+    day.add_argument("--commit", required=True, help="the commit of this code, in full")
+    day.add_argument("--retry", action="store_true", help="stop if today's work is already done")
+    day.add_argument("--data", type=Path, default=Path("data/daily"))
+    day.add_argument("--facts", type=Path, default=Path("facts"))
+
     args = parser.parse_args(argv)
+    if args.command == "daily":
+        return _daily(args)
     if args.command == "search":
         return _search(args.db, args.text, args.lender)
 
@@ -155,6 +176,19 @@ def _show_prices(action: str, data: Path, facts: list[Fact]) -> int:
     book = prices.build_book(raw, DutyTable(facts), today=today)
     print("\n".join(check_report(book) if action == "check" else latest_report(book, today)))
     return 0
+
+
+def _daily(args: argparse.Namespace) -> int:
+    today = datetime.now(INDIA).date()
+    if args.retry and daily.done_today(args.state, today):
+        print("Nothing to do: today's table is already published.")
+        return 0
+    if args.out.exists() and any(args.out.iterdir()):
+        print(f"{args.out} is not empty.", file=sys.stderr)
+        return 1
+    result = daily.run(daily.Job(args.state, args.out, args.data, args.facts, today, args.commit))
+    print("\n".join(result.lines), file=sys.stdout if result.good else sys.stderr)
+    return 0 if result.good else 1
 
 
 def _tune(data: Path, facts: list[Fact]) -> int:

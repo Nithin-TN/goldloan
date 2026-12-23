@@ -84,6 +84,7 @@ def fetch(
     today: date,
     *,
     until: date | None = None,
+    since: date | None = None,
     get: Callable[[str], bytes | None] = get,
     sleep: Callable[[float], None] = time.sleep,
 ) -> Fetched:
@@ -91,6 +92,8 @@ def fetch(
 
     until leaves out every later day in every series: publication days for gold, rate days for
     the currencies and H.10. A later fetch without it carries on from there.
+    since starts an empty store later than the full history. The rates then start a little earlier
+    than gold, so that the first gold price has one from the day before.
     H.10 is only a check, so its failure is a warning. Any NBP failure raises PriceError and
     leaves the stored file as it was.
     """
@@ -100,7 +103,7 @@ def fetch(
     warnings: list[str] = []
     for series in Series:
         last = max((row.value.on for row in stored if row.series is series), default=None)
-        start = last + timedelta(days=1) if last else _START[series]
+        start = last + timedelta(days=1) if last else _first_day(series, since)
         if start > end:
             continue
         try:
@@ -118,6 +121,13 @@ def fetch(
     if new:
         _write(directory, stored + new)
     return Fetched({s: sum(row.series is s for row in new) for s in Series}, tuple(warnings))
+
+
+def _first_day(series: Series, since: date | None) -> date:
+    if since is None:
+        return _START[series]
+    early = _START[Series.GOLD] - _START[series]
+    return max(_START[series], since - early)
 
 
 def read(directory: Path) -> dict[Series, list[Value]]:
@@ -172,7 +182,9 @@ def _write(directory: Path, rows: list[Row]) -> None:
             db.table("prices").write_parquet(str(draft))
         os.replace(draft, path)
     except (duckdb.Error, OSError) as error:
-        raise PriceError(f"The prices could not be saved to {path}: {error}") from error
+        raise PriceError(
+            f"The prices could not be saved to {path} ({type(error).__name__})."
+        ) from error
     finally:
         draft.unlink(missing_ok=True)
 

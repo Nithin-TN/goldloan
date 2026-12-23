@@ -1,0 +1,149 @@
+name: Daily table
+
+# The first job calculates and can only read. The second only copies finished files to the
+# `tables` branch: it runs no project code. Never run on pull requests.
+on:
+  schedule:
+    # nbp.pl updates its tables at about 12:00 in Warsaw. Off the hour, when GitHub is less busy.
+    - cron: "43 12 * * *" # 18:13 in India
+    - cron: "43 15 * * *" # 21:13 in India: the one retry, which stops if today's work is done
+  workflow_dispatch:
+
+permissions: {}
+
+# Runs wait for each other, so two can never write at once.
+concurrency:
+  group: daily-table
+  cancel-in-progress: false
+
+jobs:
+  calculate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      good: ${{ steps.run.outputs.good }}
+      files: ${{ steps.run.outputs.files }}
+      base: ${{ steps.last.outputs.base }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - run: pipx install uv==0.11.32
+      - run: uv sync --locked --no-dev
+      - name: Get the last published files
+        id: last
+        env:
+          TOKEN: ${{ github.token }}
+          REMOTE: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          set -euo pipefail
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraheader
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git init --quiet --initial-branch=tables state
+          base=$(git ls-remote "$REMOTE" refs/heads/tables | cut -f1)
+          if [ -n "$base" ]; then
+            git -C state fetch --quiet --depth=1 "$REMOTE" "$base"
+            git -C state checkout --quiet --detach FETCH_HEAD
+          fi
+          echo "base=${base:-none}" >> "$GITHUB_OUTPUT"
+      - name: Make and check the table
+        id: run
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          mkdir new
+          retry=()
+          if [ "$EVENT" = schedule ]; then retry=(--retry); fi
+          good=no
+          if uv run --no-dev goldloan daily --state state --out new \
+            --commit "$(git rev-parse HEAD)" "${retry[@]}"; then good=yes; fi
+          echo "good=$good" >> "$GITHUB_OUTPUT"
+          echo "files=$(ls new | wc -l)" >> "$GITHUB_OUTPUT"
+      - if: steps.run.outputs.files != '0'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tables
+          path: new
+          if-no-files-found: error
+          retention-days: 1
+      - name: Fail if there is not even a status to publish
+        if: steps.run.outputs.files == '0' && steps.run.outputs.good != 'yes'
+        run: exit 1
+
+  publish:
+    needs: calculate
+    if: needs.calculate.outputs.files != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: tables
+          path: new
+      - name: Check the files and push them to the tables branch
+        env:
+          TOKEN: ${{ github.token }}
+          REMOTE: ${{ github.server_url }}/${{ github.repository }}
+          BASE: ${{ needs.calculate.outputs.base }}
+          GOOD: ${{ needs.calculate.outputs.good }}
+        run: |
+          set -euo pipefail
+          stop() { echo "NOT PUSHED: $1" >&2; exit 1; }
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraheader
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+
+          # Exactly the expected files: all four after a good run, only the status after a bad one.
+          if [ "$GOOD" = yes ]; then
+            expected="forecasts.csv outcomes.csv status.json table.json"
+          else
+            expected="status.json"
+          fi
+          found=$(find new -mindepth 1 -printf '%P\n' | LC_ALL=C sort | xargs)
+          [ "$found" = "$expected" ] || stop "unexpected files: $found"
+          for name in $expected; do
+            [ -f "new/$name" ] && [ ! -L "new/$name" ] || stop "$name is not a plain file"
+          done
+
+          git init --quiet --initial-branch=tables tables
+          cd tables
+          now=$(git ls-remote "$REMOTE" refs/heads/tables | cut -f1)
+          [ "${now:-none}" = "$BASE" ] || stop "the tables branch changed during the run"
+          if [ -n "$now" ]; then
+            git fetch --quiet --depth=1 "$REMOTE" "$now"
+            git reset --quiet --hard FETCH_HEAD
+          fi
+
+          # The record may only grow.
+          if [ "$GOOD" = yes ]; then
+            for name in forecasts.csv outcomes.csv; do
+              if [ -f "$name" ]; then
+                size=$(stat -c %s "$name")
+                [ "$(stat -c %s "../new/$name")" -ge "$size" ] || stop "$name got shorter"
+                cmp --silent --bytes="$size" "$name" "../new/$name" || stop "$name was changed"
+              fi
+            done
+          fi
+
+          for name in $expected; do cp "../new/$name" "$name"; done
+          git add --all
+          for name in $(git diff --cached --name-only); do
+            case " $expected " in *" $name "*) ;; *) stop "$name must not change" ;; esac
+          done
+          [ "$(git symbolic-ref --short HEAD)" = tables ] || stop "not on the tables branch"
+          if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
+          git -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit --quiet --message "Daily table, $(date -u +%F)"
+          # Not forced, so GitHub refuses it if the branch has moved.
+          git push --quiet "$REMOTE" HEAD:refs/heads/tables
+          echo "Published: $expected"
+      - name: Fail the run if today's table was not published
+        if: needs.calculate.outputs.good != 'yes'
+        run: |
+          echo "Nothing new was published. The reason is in status.json, on the tables branch." >&2
+          exit 1

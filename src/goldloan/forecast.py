@@ -9,7 +9,7 @@ inside a simulation.
 """
 
 from bisect import bisect_left, bisect_right
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import date, timedelta
 from decimal import Decimal, localcontext
@@ -348,14 +348,11 @@ def valuation_days(close_dates: Sequence[date], after: date, count: int) -> list
     ]
 
 
-def over_limit(
-    closes: Floats, days: Sequence[Day], lowest: Sequence[float], rules: RuleSet
-) -> Flags:
-    """Whether each path is over the limit on each day: one row per day, one column per path.
+def gold_values(closes: Floats, days: Sequence[Day], rules: RuleSet) -> Iterator[Floats]:
+    """What the gold is worth on each day, on every path. Do not change the arrays it gives.
 
     closes has one row per weekday, with NaN where there was no close. As in loan.py, such a day
-    is not in the average, and the previous close is the latest real one. lowest is the price
-    below which the loan is over, by day. Exactly at the limit is not over.
+    is not in the average, and the previous close is the latest real one.
     """
     real = ~np.isnan(closes)
     total = np.zeros((closes.shape[0] + 1, closes.shape[1]))
@@ -365,11 +362,23 @@ def over_limit(
     latest = closes.copy()
     for i in range(1, len(latest)):
         np.copyto(latest[i], latest[i - 1], where=~real[i])
-    over = np.zeros((len(days), closes.shape[1]), dtype=np.bool_)
-    for i, (day, limit) in enumerate(zip(days, lowest, strict=True)):
+    for day in days:
         value = (total[day.last] - total[day.first]) / (count[day.last] - count[day.first])
         if rules is RuleSet.CURRENT:
             np.minimum(value, latest[day.last - 1], out=value)
+        yield value
+
+
+def over_limit(
+    closes: Floats, days: Sequence[Day], lowest: Sequence[float], rules: RuleSet
+) -> Flags:
+    """Whether each path is over the limit on each day: one row per day, one column per path.
+
+    lowest is the price below which the loan is over, by day. Exactly at the limit is not over.
+    """
+    over = np.zeros((len(days), closes.shape[1]), dtype=np.bool_)
+    values = gold_values(closes, days, rules)
+    for i, (value, limit) in enumerate(zip(values, lowest, strict=True)):
         over[i] = value < limit * (1 - TOLERANCE)
     return over
 
