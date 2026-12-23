@@ -3,30 +3,32 @@
 It reads the last published files from one folder and writes the new ones to another. It never
 pushes: the workflow's second job does that. If anything fails, the only new file is the status,
 so the last good table stays as it is. The size of a price move is never a reason to fail.
+Every file is checked against its contract first, and the status always fits its own.
 """
 
 import json
+import re
 import time
 import traceback
 import warnings
-from collections.abc import Callable
-from dataclasses import dataclass
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass, field
 from datetime import date, timedelta
 from pathlib import Path
 from typing import Any, cast
 
-from goldloan import price_store, prices, record, table
+from goldloan import contracts, price_store, prices, record, table
+from goldloan.contracts import FILES, FORECASTS, OUTCOMES, STATUS, TABLE
 from goldloan.duty import DutyTable
 from goldloan.facts import Fact, FactError, OverdueFactWarning, load_facts
 from goldloan.forecast import FINAL, SHIPS, Settings
 from goldloan.prices import Series
 
-TABLE, STATUS = "table.json", "status.json"
-FORECASTS, OUTCOMES = "forecasts.csv", "outcomes.csv"
-FILES = (TABLE, STATUS, FORECASTS, OUTCOMES)
+__all__ = ["FILES", "FORECASTS", "OUTCOMES", "STATUS", "TABLE"]  # tests and the workflow use these
 # Five requests of 93 days for each series, less the 16 days that the rates start early.
 FETCH_DAYS = 5 * price_store.MAX_DAYS - 16
 PUBLISHED, FAILED = "published", "failed"
+NO_COMMIT = "0" * 40
 
 
 class DailyError(Exception):
@@ -54,7 +56,7 @@ class Result:
 
 def done_today(state: Path, today: date) -> bool:
     """Whether a retry has nothing to do: today's price, or a weekend's odds, are published."""
-    status = _read_status(state)
+    status, _ = _read_status(state)
     run, good = status.get("last_run", {}), status.get("last_good", {})
     return (
         run.get("result") == PUBLISHED
@@ -65,10 +67,23 @@ def done_today(state: Path, today: date) -> bool:
 
 def run(job: Job) -> Result:
     """Write the new files. On any failure, write only the status, with the reason."""
-    old = _read_status(job.state)
-    seen = _Seen(missed=old.get("missed_weekdays", []), overdue=old.get("facts_to_recheck", []))
+    old, lost = _read_status(job.state)
+    seen = _Seen(
+        missed=old.get("missed_weekdays", []), overdue=old.get("facts_to_recheck", []), lost=lost
+    )
     try:
         files = _make(job, seen)
+        made = cast(dict[str, Any], json.loads(files[TABLE]))
+        status = _status(job, seen, PUBLISHED, None) | {
+            "last_good": {
+                "forecast_date": made["forecast_date"],
+                "price_published_on": made["price_published_on"],
+                "commit": job.commit,
+            }
+        }
+        files |= {STATUS: _json(status)}
+        if wrong := contracts.problems({name: text.encode() for name, text in files.items()}):
+            raise DailyError("The files do not fit their contract. " + " ".join(wrong[:3]))
     except (price_store.PriceError, table.TableError, record.RecordError, DailyError) as error:
         return _fail(job, old, seen, str(error))
     except FactError:
@@ -78,15 +93,7 @@ def run(job: Job) -> Result:
         at = traceback.extract_tb(error.__traceback__)[-1]
         why = f"Unexpected {type(error).__name__} at {Path(at.filename).name}:{at.lineno}."
         return _fail(job, old, seen, why)
-    made = cast(dict[str, Any], json.loads(files[TABLE]))
-    status = _status(job, seen, PUBLISHED, None) | {
-        "last_good": {
-            "forecast_date": made["forecast_date"],
-            "price_published_on": made["price_published_on"],
-            "commit": job.commit,
-        }
-    }
-    _write(job.out, files | {STATUS: _json(status)})
+    _write(job.out, files)
     return Result(True, tuple(_report(files, status)))
 
 
@@ -96,7 +103,8 @@ class _Seen:
 
     missed: list[str]
     overdue: list[str]
-    warnings: list[str] | None = None
+    warnings: list[str] = field(default_factory=list[str])
+    lost: list[str] = field(default_factory=list[str])  # parts of the last status
 
 
 def _make(job: Job, seen: _Seen) -> dict[str, str]:
@@ -171,13 +179,14 @@ def _check_newest(book: prices.Book, published: list[date]) -> None:
 
 
 def _status(job: Job, seen: _Seen, result: str, reason: str | None) -> dict[str, Any]:
+    lost = "The last status did not fit its contract. Left out: " + ", ".join(seen.lost)
     return {
         "format": table.FORMAT,
         "last_run": {
             "date": str(job.today),
             "result": result,
             "reason": reason,
-            "warnings": seen.warnings or [],
+            "warnings": seen.warnings + ([lost] if seen.lost else []),
             "commit": job.commit,
         },
         "last_good": None,
@@ -188,8 +197,43 @@ def _status(job: Job, seen: _Seen, result: str, reason: str | None) -> dict[str,
 
 def _fail(job: Job, old: dict[str, Any], seen: _Seen, reason: str) -> Result:
     status = _status(job, seen, FAILED, reason) | {"last_good": old.get("last_good")}
+    if wrong := _status_faults(status):
+        reason = (
+            f"The status did not fit its contract, so this is a short one. {wrong[0]}. {reason}"
+        )
+        status = _short_status(job, old, status, reason)
     _write(job.out, {STATUS: _json(status)})
     return Result(False, ("NOTHING PUBLISHED. The last good table is unchanged.", reason))
+
+
+def _status_faults(status: dict[str, Any]) -> list[str]:
+    try:
+        return contracts.problems({STATUS: _json(status).encode()})
+    except (TypeError, ValueError):
+        return [f"{STATUS}: cannot be written as JSON"]
+
+
+def _short_status(
+    job: Job, old: Mapping[str, Any], status: Mapping[str, Any], reason: str
+) -> dict[str, Any]:
+    """One that always fits, so a failure is never hidden behind yesterday's status."""
+    commit = job.commit if re.fullmatch(r"[0-9a-f]{40}", job.commit) else NO_COMMIT
+    kept = contracts.usable_parts(old) | contracts.usable_parts(status)
+    kept.pop("last_run", None)
+    short: dict[str, Any] = {
+        "format": table.FORMAT,
+        "last_run": {
+            "date": str(job.today),
+            "result": FAILED,
+            "reason": reason,
+            "warnings": [],
+            "commit": commit,
+        },
+        "last_good": None,
+        "missed_weekdays": [],
+        "facts_to_recheck": [],
+    }
+    return short | kept
 
 
 def _report(files: dict[str, str], status: dict[str, Any]) -> list[str]:
@@ -206,13 +250,21 @@ def _report(files: dict[str, str], status: dict[str, Any]) -> list[str]:
     ]
 
 
-def _read_status(state: Path) -> dict[str, Any]:
-    """The old status, or nothing if it cannot be read: a broken one must not stop the job."""
+def _read_status(state: Path) -> tuple[dict[str, Any], list[str]]:
+    """The usable parts of the old status, and the names of the others.
+
+    A broken one must not stop the job: a missed day is never filled in.
+    """
+    if not (state / STATUS).exists():
+        return {}, []
     try:
-        content: object = json.loads(_text(state / STATUS) or "{}")
+        content: object = json.loads(_text(state / STATUS))
     except ValueError:
-        return {}
-    return cast(dict[str, Any], content) if isinstance(content, dict) else {}
+        content = {}
+    kept = contracts.usable_parts(
+        cast(dict[str, Any], content) if isinstance(content, dict) else {}
+    )
+    return kept, [name for name in contracts.KEPT if name not in kept]
 
 
 def _text(path: Path) -> str:

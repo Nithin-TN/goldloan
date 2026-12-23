@@ -52,7 +52,7 @@ def add_forecast(
     commit: str,
 ) -> str:  # fmt: skip
     """The first forecast for a day stands, so a second one for that day changes nothing."""
-    rows = _rows(record, FORECAST_COLUMNS)
+    rows = read_rows(record, FORECAST_COLUMNS)
     if any(row["forecast_date"] == str(on) for row in rows):
         return record
     if rows and str(on) < rows[-1]["forecast_date"]:
@@ -71,9 +71,9 @@ def add_forecast(
 
 def add_outcomes(forecasts: str, outcomes: str, book: Book, *, today: date) -> str:
     """Fill in every period that has ended and whose exchange rates have been checked."""
-    done = {_key(row) for row in _rows(outcomes, OUTCOME_COLUMNS)}
+    done = {_key(row) for row in read_rows(outcomes, OUTCOME_COLUMNS)}
     waiting: dict[tuple[date, int], list[Pending]] = {}
-    for row in _rows(forecasts, FORECAST_COLUMNS):
+    for row in read_rows(forecasts, FORECAST_COLUMNS):
         if _key(row) not in done:
             one = Pending(
                 date.fromisoformat(row["forecast_date"]),
@@ -127,7 +127,7 @@ def missed_days(forecasts: str, published: Iterable[date], today: date) -> list[
 
     They are listed and never filled in: a forecast made later would not be a fair one.
     """
-    done = {row["forecast_date"] for row in _rows(forecasts, FORECAST_COLUMNS)}
+    done = {row["forecast_date"] for row in read_rows(forecasts, FORECAST_COLUMNS)}
     if not done:
         return []
     return sorted(
@@ -143,7 +143,7 @@ def _key(row: dict[str, str]) -> Key:
     return row["forecast_date"], row["rules"], row["room"], row["days"]
 
 
-def _rows(text: str, columns: Sequence[str]) -> list[dict[str, str]]:
+def read_rows(text: str, columns: Sequence[str]) -> list[dict[str, str]]:
     if not text:
         return []
     lines = list(csv.reader(io.StringIO(text)))

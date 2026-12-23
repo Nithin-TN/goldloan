@@ -1,0 +1,270 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "x-format": 1,
+ "$defs": {
+  "ModelSettings": {
+   "additionalProperties": false,
+   "properties": {
+    "volatility_moves": {
+     "anyOf": [
+      {
+       "exclusiveMinimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Volatility Moves"
+    },
+    "decay": {
+     "exclusiveMaximum": 1,
+     "exclusiveMinimum": 0,
+     "title": "Decay",
+     "type": "number"
+    },
+    "close_share": {
+     "exclusiveMinimum": 0,
+     "maximum": 1,
+     "title": "Close Share",
+     "type": "number"
+    },
+    "paths": {
+     "exclusiveMinimum": 0,
+     "title": "Paths",
+     "type": "integer"
+    },
+    "seed": {
+     "minimum": 0,
+     "title": "Seed",
+     "type": "integer"
+    },
+    "min_moves_a": {
+     "exclusiveMinimum": 0,
+     "title": "Min Moves A",
+     "type": "integer"
+    },
+    "min_separate_b": {
+     "exclusiveMinimum": 0,
+     "title": "Min Separate B",
+     "type": "integer"
+    },
+    "min_moves_c": {
+     "exclusiveMinimum": 0,
+     "title": "Min Moves C",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "volatility_moves",
+    "decay",
+    "close_share",
+    "paths",
+    "seed",
+    "min_moves_a",
+    "min_separate_b",
+    "min_moves_c"
+   ],
+   "title": "ModelSettings",
+   "type": "object"
+  },
+  "RuleLimits": {
+   "additionalProperties": false,
+   "properties": {
+    "current": {
+     "description": "limits[day - 1][level]",
+     "items": {
+      "items": {
+       "description": "A share of the last close, never a price",
+       "exclusiveMinimum": 0,
+       "type": "number"
+      },
+      "maxItems": 246,
+      "minItems": 246,
+      "type": "array"
+     },
+     "maxItems": 90,
+     "minItems": 90,
+     "title": "Current",
+     "type": "array"
+    },
+    "older": {
+     "description": "limits[day - 1][level]",
+     "items": {
+      "items": {
+       "description": "A share of the last close, never a price",
+       "exclusiveMinimum": 0,
+       "type": "number"
+      },
+      "maxItems": 246,
+      "minItems": 246,
+      "type": "array"
+     },
+     "maxItems": 90,
+     "minItems": 90,
+     "title": "Older",
+     "type": "array"
+    }
+   },
+   "required": [
+    "current",
+    "older"
+   ],
+   "title": "RuleLimits",
+   "type": "object"
+  },
+  "ValueShares": {
+   "additionalProperties": false,
+   "properties": {
+    "current": {
+     "description": "A share of the last close, never a price",
+     "exclusiveMinimum": 0,
+     "title": "Current",
+     "type": "number"
+    },
+    "older": {
+     "description": "A share of the last close, never a price",
+     "exclusiveMinimum": 0,
+     "title": "Older",
+     "type": "number"
+    }
+   },
+   "required": [
+    "current",
+    "older"
+   ],
+   "title": "ValueShares",
+   "type": "object"
+  }
+ },
+ "additionalProperties": false,
+ "properties": {
+  "format": {
+   "const": 1,
+   "title": "Format",
+   "type": "integer"
+  },
+  "forecast_date": {
+   "format": "date",
+   "title": "Forecast Date",
+   "type": "string"
+  },
+  "price_published_on": {
+   "format": "date",
+   "title": "Price Published On",
+   "type": "string"
+  },
+  "last_close_date": {
+   "format": "date",
+   "title": "Last Close Date",
+   "type": "string"
+  },
+  "prices_old_after": {
+   "format": "date",
+   "title": "Prices Old After",
+   "type": "string"
+  },
+  "no_odds_after": {
+   "format": "date",
+   "title": "No Odds After",
+   "type": "string"
+  },
+  "h10_checked": {
+   "title": "H10 Checked",
+   "type": "boolean"
+  },
+  "model": {
+   "minLength": 1,
+   "title": "Model",
+   "type": "string"
+  },
+  "settings": {
+   "$ref": "#/$defs/ModelSettings"
+  },
+  "commit": {
+   "pattern": "^[0-9a-f]{40}$",
+   "title": "Commit",
+   "type": "string"
+  },
+  "closes_in_average": {
+   "exclusiveMinimum": 0,
+   "title": "Closes In Average",
+   "type": "integer"
+  },
+  "average_share": {
+   "description": "A share of the last close, never a price",
+   "exclusiveMinimum": 0,
+   "title": "Average Share",
+   "type": "number"
+  },
+  "value_share": {
+   "$ref": "#/$defs/ValueShares"
+  },
+  "tolerance": {
+   "exclusiveMaximum": 0.001,
+   "exclusiveMinimum": 0,
+   "title": "Tolerance",
+   "type": "number"
+  },
+  "credit": {
+   "minLength": 1,
+   "title": "Credit",
+   "type": "string"
+  },
+  "notes": {
+   "items": {
+    "minLength": 1,
+    "type": "string"
+   },
+   "minItems": 1,
+   "title": "Notes",
+   "type": "array"
+  },
+  "how_to_read": {
+   "items": {
+    "minLength": 1,
+    "type": "string"
+   },
+   "minItems": 1,
+   "title": "How To Read",
+   "type": "array"
+  },
+  "levels": {
+   "items": {
+    "exclusiveMaximum": 1,
+    "exclusiveMinimum": 0,
+    "type": "number"
+   },
+   "maxItems": 246,
+   "minItems": 246,
+   "title": "Levels",
+   "type": "array"
+  },
+  "limits": {
+   "$ref": "#/$defs/RuleLimits"
+  }
+ },
+ "required": [
+  "format",
+  "forecast_date",
+  "price_published_on",
+  "last_close_date",
+  "prices_old_after",
+  "no_odds_after",
+  "h10_checked",
+  "model",
+  "settings",
+  "commit",
+  "closes_in_average",
+  "average_share",
+  "value_share",
+  "tolerance",
+  "credit",
+  "notes",
+  "how_to_read",
+  "levels",
+  "limits"
+ ],
+ "title": "Table",
+ "type": "object"
+}

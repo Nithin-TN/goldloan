@@ -1,0 +1,132 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "x-format": 1,
+ "$defs": {
+  "LastGood": {
+   "additionalProperties": false,
+   "properties": {
+    "forecast_date": {
+     "format": "date",
+     "title": "Forecast Date",
+     "type": "string"
+    },
+    "price_published_on": {
+     "format": "date",
+     "title": "Price Published On",
+     "type": "string"
+    },
+    "commit": {
+     "pattern": "^[0-9a-f]{40}$",
+     "title": "Commit",
+     "type": "string"
+    }
+   },
+   "required": [
+    "forecast_date",
+    "price_published_on",
+    "commit"
+   ],
+   "title": "LastGood",
+   "type": "object"
+  },
+  "LastRun": {
+   "additionalProperties": false,
+   "properties": {
+    "date": {
+     "format": "date",
+     "title": "Date",
+     "type": "string"
+    },
+    "result": {
+     "enum": [
+      "published",
+      "failed"
+     ],
+     "title": "Result",
+     "type": "string"
+    },
+    "reason": {
+     "anyOf": [
+      {
+       "minLength": 1,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Reason"
+    },
+    "warnings": {
+     "items": {
+      "minLength": 1,
+      "type": "string"
+     },
+     "title": "Warnings",
+     "type": "array"
+    },
+    "commit": {
+     "description": "The code that ran. All zeros: not known",
+     "pattern": "^[0-9a-f]{40}$",
+     "title": "Commit",
+     "type": "string"
+    }
+   },
+   "required": [
+    "date",
+    "result",
+    "reason",
+    "warnings",
+    "commit"
+   ],
+   "title": "LastRun",
+   "type": "object"
+  }
+ },
+ "additionalProperties": false,
+ "properties": {
+  "format": {
+   "const": 1,
+   "title": "Format",
+   "type": "integer"
+  },
+  "last_run": {
+   "$ref": "#/$defs/LastRun"
+  },
+  "last_good": {
+   "anyOf": [
+    {
+     "$ref": "#/$defs/LastGood"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "missed_weekdays": {
+   "items": {
+    "format": "date",
+    "type": "string"
+   },
+   "title": "Missed Weekdays",
+   "type": "array"
+  },
+  "facts_to_recheck": {
+   "items": {
+    "minLength": 1,
+    "type": "string"
+   },
+   "title": "Facts To Recheck",
+   "type": "array"
+  }
+ },
+ "required": [
+  "format",
+  "last_run",
+  "last_good",
+  "missed_weekdays",
+  "facts_to_recheck"
+ ],
+ "title": "Status",
+ "type": "object"
+}
