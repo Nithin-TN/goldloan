@@ -1,0 +1,20 @@
+# Raw prices are licensed data: never commit them.
+data/*
+!data/README.md
+*.parquet
+
+# Build outputs
+build/
+dist/
+
+# Keys
+.env
+.env.*
+*.pem
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
