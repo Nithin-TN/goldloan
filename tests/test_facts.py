@@ -292,6 +292,10 @@ def test_search_by_paragraph_and_lender(real_db: Path, lender: Lender, paragraph
         ("bullet limit", "bullet-loan-tier-basis"),
         ("late compensation", "late-release-compensation"),
         ("two months", "auction-delay-reported"),
+        ("farm credit", "income-generating-loan-definition"),
+        ("ombudsman", "ombudsman-complaint"),
+        ("complain commercial judgment", "ombudsman-complaint"),
+        ("heirs lost", "loss-reported-to-borrower"),
     ],
 )
 def test_search_finds_the_rule_a_borrower_asks_about(

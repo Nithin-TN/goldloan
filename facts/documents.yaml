@@ -132,3 +132,21 @@
   title: Business Today on margin calls, 23 December 2026
   url: https://www.businesstoday.in/personal-finance/story/bt-explainer-why-timely-gold-loan-repayments-may-not-save-your-pledged-jewellery-from-auction-575247-2026-12-23
   lender: null
+
+# Research and lender pages
+#
+# check-sources cannot read a PDF. checked_by_hand is the day someone last opened it.
+- key: icra-banks
+  title: ICRA on the RBI's draft gold loan directions, April 2025 (about banks)
+  url: https://www.icra.in/Rating/DownloadResearchSpecialCommentReport?id=6284
+  lender: commercial-bank
+  checked_by_hand: 2026-12-23
+- key: icra-nbfcs
+  title: ICRA on the RBI's draft gold loan directions, April 2025 (about NBFCs)
+  url: https://www.icra.in/Rating/DownloadResearchSpecialCommentReport?id=6284
+  lender: nbfc
+  checked_by_hand: 2026-12-23
+- key: lt-finance-2026-10
+  title: L&T Finance on the 2026 gold loan rules, updated 23 October 2026
+  url: https://www.ltfinance.com/blog/gold-loan/rbi-gold-loan-rules-2026
+  lender: null

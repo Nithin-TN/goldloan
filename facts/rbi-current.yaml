@@ -795,3 +795,239 @@
   effective_from: 2026-04-01
   confidence: verified
   recheck_by: 2027-03-31
+
+- id: bullet-loan-definition
+  topic: Loan terms
+  statement: >-
+    A bullet repayment loan is one where both principal and interest are due when the loan
+    matures.
+  quote: >-
+    means loans where both principal and interest are due for payment at the maturity of the
+    loan.
+  value: null
+  unit: null
+  cite:
+    cb-credit: "4(1)(v)"
+    sfb-credit: "4(1)(v)"
+    lab-credit: "4(1)(iii)"
+    rrb-credit: "4(1)(iii)"
+    ucb-credit: "4(1)(v)"
+    rcb-credit: "4(1)(iii)"
+    nbfc-credit: "4(1)(iv)"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: consumption-loan-definition
+  topic: Loan terms
+  statement: >-
+    A consumption loan is any permitted loan that is not an income-generating loan.
+  quote: >-
+    means any permissible loan that does not fit the definition of ‘income generating loan’
+  value: null
+  unit: null
+  cite:
+    cb-credit: "4(1)(viii)"
+    sfb-credit: "4(1)(viii)"
+    lab-credit: "4(1)(vi)"
+    rrb-credit: "4(1)(vi)"
+    ucb-credit: "4(1)(viii)"
+    rcb-credit: "4(1)(vi)"
+    nbfc-credit: "4(1)(vi)"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: income-generating-loan-definition
+  topic: Loan terms
+  statement: >-
+    An income-generating loan is one for productive economic activity, such as farm credit,
+    business loans, or loans to create or buy productive assets.
+  quote: >-
+    means loans extended for the purpose of productive economic activities, such as farm
+    credit, loans for business or commercial purposes, loans for creation or acquisition of
+    productive assets etc.
+  value: null
+  unit: null
+  cite:
+    cb-credit: "4(1)(xviii)"
+    sfb-credit: "4(1)(xix)"
+    lab-credit: "4(1)(xiii)"
+    rrb-credit: "4(1)(xii)"
+    ucb-credit: "4(1)(xviii)"
+    rcb-credit: "4(1)(xiii)"
+    nbfc-credit: "4(1)(xv)"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: no-ltv-limit-for-income-generating
+  topic: Loan to value
+  statement: >-
+    The limits of 85, 80 and 75 per cent cover only consumption loans. These directions set
+    no LTV limit for income-generating loans, such as farm credit. The lender's own policy
+    must set one.
+  quote:
+    - >-
+      maximum LTV ratio permissible for such loans
+    - >-
+      The maximum LTV ratio in respect of consumption loans against the eligible collateral
+  value: "set_by_lender_policy"
+  unit: null
+  cite:
+    cb-credit: "33 and 44"
+    sfb-credit: "33 and 44"
+    lab-credit: "32 and 43"
+    rrb-credit: "32 and 43"
+    ucb-credit: "32 and 43"
+    rcb-credit: "32 and 43"
+    nbfc-credit: "32 and 43"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: loss-reported-to-borrower
+  topic: Borrower rights
+  statement: >-
+    If pledged gold is lost, or found damaged or short in quantity or purity, the lender
+    must record it, and promptly tell the borrower or legal heirs. It must also tell them
+    how they will be compensated.
+  quote:
+    - >-
+      cases involving loss of gold or silver collateral and any deterioration or discrepancy
+      in quantity or purity
+    - >-
+      shall be recorded and communicated promptly to the borrower(s) / legal heir(s). The
+      process for making reimbursement or compensation as per the policy or SOP shall also
+      be communicated
+  value: true
+  unit: null
+  cite:
+    cb-conduct: "367"
+    sfb-conduct: "367"
+    lab-conduct: "186"
+    rrb-conduct: "386"
+    ucb-conduct: "275"
+    rcb-conduct: "327"
+    nbfc-conduct: "47"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: witness-for-illiterate-borrower
+  topic: Borrower rights
+  statement: >-
+    If the borrower cannot read, the important terms must be explained in front of a witness
+    who does not work for the lender.
+  quote: >-
+    For an illiterate borrower, important terms and conditions shall be explained in the
+    presence of a witness, who shall not be an employee of the
+  value: true
+  unit: null
+  cite:
+    cb-conduct: "371"
+    sfb-conduct: "371"
+    lab-conduct: "190"
+    rrb-conduct: "390"
+    ucb-conduct: "279"
+    rcb-conduct: "331"
+    nbfc-conduct: "51"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: late-release-reasons
+  topic: Borrower rights
+  statement: >-
+    If the gold is returned late and the lender is not at fault, the lender must tell the
+    borrower or legal heirs why.
+  quote: >-
+    it shall communicate reasons for such delay to the borrower(s) / legal heir(s).
+  value: true
+  unit: null
+  cite:
+    cb-conduct: "388"
+    sfb-conduct: "388"
+    lab-conduct: "207"
+    rrb-conduct: "408"
+    ucb-conduct: "296"
+    rcb-conduct: "349"
+    nbfc-conduct: "69"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: other-compensation-still-available
+  topic: Borrower rights
+  statement: >-
+    Compensation under these directions does not stop a borrower or legal heir from claiming
+    any other compensation the law allows.
+  quote: >-
+    shall be without prejudice to the rights of a borrower / legal heir to get any other
+    compensation as per any applicable law.
+  value: true
+  unit: null
+  cite:
+    cb-conduct: "389"
+    sfb-conduct: "389"
+    lab-conduct: "208"
+    rrb-conduct: "409"
+    ucb-conduct: "297"
+    rcb-conduct: "350"
+    nbfc-conduct: "70"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: ombudsman-complaint
+  topic: Borrower rights
+  statement: >-
+    A borrower can complain to the RBI Ombudsman free of charge, after first complaining to
+    the lender. They can go once the lender has not replied for 30 days, or sooner if they
+    are unhappy with its reply. They must do so within 90 days of the end of that wait or of
+    the lender's last message, whichever is later. Another RBI rule may set a longer wait.
+    The Ombudsman does not take complaints about a lender's commercial judgment, which a
+    lender may argue covers an auction or a margin call. The FAQ covers commercial, regional
+    rural, state co-operative and central co-operative banks, urban co-operative banks that
+    are scheduled or have deposits of ₹50 crore or more, and NBFCs that take deposits, or
+    that deal with customers and have assets of ₹100 crore or more. Housing finance
+    companies are not covered. Small finance banks and local area banks are not named in the
+    FAQ. Check on the RBI's complaint site, https://cms.rbi.org.in.
+  quote:
+    - >-
+      Banks: all Commercial Banks, Regional Rural Banks, State Co-operative Banks, Central
+      Co-operative Banks, Scheduled Primary (Urban) Co-operative Banks, and Non-Scheduled
+      Primary (Urban) Co-operative Banks with deposit size of Rs 50 crore and above
+    - >-
+      NBFCs: all NBFCs registered with RBI, excluding Housing Finance Companies,
+    - >-
+      which either are authorized to accept deposits or have customer interface with asset
+      size of Rs 100 crore and above
+    - >-
+      Matters relating to commercial judgment or decision of a Regulated Entity.
+    - >-
+      if the complainant has not received any reply within 30 days or within the time
+      specified by RBI, NPCI or Card Network guidelines, if any, whichever is higher, after
+      the Regulated Entity received the complaint; or if the complainant is not satisfied
+      with the reply/resolution
+    - >-
+      within 90 days from the date on which the above timeline expires or the date of the
+      last communication from the concerned Regulated Entity, whichever is later.
+    - >-
+      There is no charge or fee for filing or resolving complaints
+  value: {"reply_wait_days": 30, "file_within_days": 90, "free": true}
+  unit: null
+  cite:
+    ombudsman-faq: "13, 16, 17 and 21"
+  as_of: 2026-12-23
+  effective_from: 2026-07-01
+  confidence: verified
+  recheck_by: 2027-03-31
