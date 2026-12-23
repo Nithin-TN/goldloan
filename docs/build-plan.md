@@ -91,9 +91,11 @@ Nearly all of version 1 can be built in Claude Code online. Each session gets ab
 
 The forecast ships only if it beats two simple baselines on data it has never seen. Otherwise the better baseline ships.
 
-1. **Baseline A:** a constant-volatility formula with no price trend.
-2. **Baseline B:** how often past gold prices fell by that much in the same number of days.
-3. **Candidate:** filtered historical simulation, which scales real past price moves to today’s volatility.
+1. **Baseline A:** simulated moves of constant volatility with no price trend, measured on the last 250 daily moves.
+2. **Baseline B:** how often the same loan would have gone over its limit in past periods of the same length.
+3. **Candidate:** filtered historical simulation, which scales real past price moves to today’s volatility. The volatility is EWMA with a decay of 0.97.
+
+The settings were chosen in session 5 on prices to 2022, and are listed in `SESSION_LOG.md`. Session 6 may not change them after seeing its results.
 
 Baseline A also gives known answers to test the code against. This is the chance of a breach at 24.8% yearly volatility, the [2 December level for US gold futures options](https://trading-commodity.com/options-chain/gc/):
 
@@ -104,10 +106,11 @@ Baseline A also gives known answers to test the code against. This is the chance
 | 15% | 2.4% | 11.5% | 20.3% |
 | 20% | 0.2% | 3.0% | 7.8% |
 
-These are model values, not a forecast for any loan. They assume the price is watched continuously, so a daily check should come out slightly lower.
+These are model values, not a forecast for any loan. They assume the price is watched continuously. We check once a day, which lowers the odds noticeably: for a 5% fall in 30 days, from 48.3% to 41.2%.
 
 **Test design**
 
+- Session 6 should look at two known weaknesses of the candidate: it can draw one-day falls larger than any real one, and it loses runs of bad days.
 - Tune on data up to the end of 2022. Test once on 2023 to 2026, which includes this year’s crash.
 - Score with the Brier score and a calibration chart, with uncertainty from block bootstrapping.
 - Judge mainly at 30 days. Thirteen years holds about 158 separate 30-day windows but only about 53 separate 90-day ones.
@@ -192,6 +195,7 @@ Price data rights are the biggest risk, because the product needs a daily rupee 
 | Lenders apply breach rules differently | Let users enter the limit and notice period from their own agreement |
 | Rules change | Each fact has a recheck date; the daily job lists overdue ones |
 
+- [ ] Session 8: a typed lender’s rate gives a top-up but no odds, because odds need 30 days of closes. Scale the nbp.pl closes to the typed rate, so the user still gets odds.
 - [x] Do NBP’s terms allow private testing? Yes, with conditions; see `SESSION_LOG.md`.
 - [ ] Does IBJA allow a free, non-commercial tool to show its rate?
 - [ ] Do the older rules still apply to loans sanctioned before a lender adopted the new ones? RBI’s current text is silent. For commercial banks and NBFCs the older rules were 75%, on the 30-day average of 22 carat gold.
