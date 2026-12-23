@@ -8,6 +8,83 @@
   commercial bank Annex II had nothing usable, so it stays unticked. No fact cites it.
 - The checklist now has items 41 and 42, for the two newer versions of `older-ltv-limit`.
 
+**Built, and tested with made-up responses only**
+
+- `prices.py`, `duty.py`, `price_store.py` and `goldloan prices fetch|check|latest`.
+- 12 dated duty rates from January 2012 to today, in `facts/gold-duty.yaml`.
+- `closing_prices()` gives `loan.py` its prices by `price_date`, in 24 and 22 carat, using only
+  those published by the valuation date. Its notes must be shown beside the result. `loan.py` is
+  unchanged.
+- Four deliberate mistakes were each caught: the next rupee rate, duty a day late, the rupee rate
+  of `published_on`, and a loan seeing unpublished prices. The first was missed at first, because
+  a made-up rate was the same on two days. The test now has a different rate every day.
+
+**Not done: the full history fetch.** The user is reading NBP's terms first. Its site refused our
+automated reader, so nobody here has read them.
+
+**How the price is made**
+
+- 24 carat, rupees per gram = zloty per gram / zloty per rupee x (1 + duty / 100).
+- Duty total = basic + cess + basic x surcharge / 100. 22 carat is 22/24 of 24 carat.
+- `rate_date` is the NBP working day before publication. `price_date` is the last weekday before
+  it under the old method, and the same as `rate_date` since the change.
+
+**NBP's method: our inference, not NBP's statement**
+
+- We compared a sample of about 950 days. Until the price published on 5 November 2025, NBP's
+  price matched London's afternoon price of the day before, within about 0.01 per cent on the 9
+  days compared.
+- The first that did not match was published on 14 November 2025. After it, 5 days compared were
+  within about 1 per cent of London's morning price. We found no notice from NBP.
+- So prices published from 6 to 13 November 2025 are labelled "method uncertain" and kept.
+- In the same sample, NBP's dollar-rupee rate was at most 0.73 per cent from H.10's.
+
+**Duty findings**
+
+- 30 June 2022: the notification is headed "Notification No. 33/2022-Customs dated 30th June
+  2022" and names no later start. Section 25(4) of the
+  [Customs Act](https://indiankanoon.org/doc/1059693/) says that, "unless otherwise provided", a
+  notification comes into force "on the date of its issue by the Central Government for
+  publication in the Official Gazette". So 30 June stands. Some reports say 1 July.
+- February 2026: no change for gold bars, so no row.
+  [2/2026](https://www.indiabudget.gov.in/doc/cen/cus0226.pdf) and
+  [3/2026](https://www.indiabudget.gov.in/doc/cen/cus0326.pdf) only added an end date to other
+  gold entries. In May, 15/2026 changed "5%" to "10%", so 5 per cent had stood until then. The
+  [IIFL article](https://www.iifl.com/blogs/gold-loan/how-union-budget-customs-duty-announcements-move-gold-prices-in-india)
+  that says otherwise has no support here.
+- Education cesses before 2 February 2018: not proven for gold. They are left out, and those
+  estimates say they may be up to about 0.3 per cent low. The step on 2 February 2018 is
+  possibly not real.
+- The PDFs were read by extracting their text, on 2026-12-23.
+
+**Originals for the user to open.** The customs sites would not open securely here. Until these
+are read, the facts stay `reported`. Look for the rate and the start date.
+
+- [ ] [33/2022-Customs](https://taxinformation.cbic.gov.in/view-pdf/1009394/ENG/Notifications):
+  basic duty 12.5 per cent
+- [ ] 34/2022-Customs, on [the CBIC site](https://taxinformation.cbic.gov.in): no surcharge from
+  30 June 2022. We read [this reprint](https://howtoexportimport.com/Notification-No-34-2022-Customs-date-on-30th-June--21907.aspx)
+- [ ] 15/2026-Customs, on the same site: basic duty 10 per cent. We read
+  [this reprint](https://taxguru.in/custom-duty/customs-duty-gold-silver-increased-10-percent.html)
+- [ ] 16/2026-Customs, on the same site: cess 5 per cent, still no surcharge. We read
+  [this reprint](https://taxguru.in/custom-duty/government-revises-sws-aidc-rates-gold-silver.html)
+- [ ] The terms on [NBP's site](https://nbp.pl)
+
+**Limits**
+
+- GST and local premiums and discounts are left out.
+- Duty is charged on a value the government resets about twice a month, not on the day's price.
+- Indian prices can react to an announcement: in July 2024, a day before the duty changed.
+- Since the change of method, prices may differ from London's afternoon price by 1 to 2 per cent
+  on volatile days.
+- A price that repeats because London was closed is flagged as a possible repeat. The test is
+  that the price in dollars did not move, so it cannot be used after the change of method with
+  the same confidence. A calm day could also be flagged.
+- StudyCafe and TaxGuru may refuse GitHub's weekly check.
+
+**Next:** the user reports on NBP's terms. Then fetch, run `prices check`, and explain every gap
+and flag. Delete the temporary folder at the end, whatever the terms say.
+
 ## Session 4: loan maths (2026-12-23)
 
 **Done**

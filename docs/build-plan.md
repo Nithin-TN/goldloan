@@ -52,7 +52,7 @@ Every visitor sees a saved result first, and anything slower only improves it.
 | --- | --- |
 | Forecast and loan maths | Python: NumPy, SciPy, Polars, Pydantic |
 | Facts and rules | YAML files in Git, built into SQLite with FTS5 search |
-| Prices | Parquet files read by DuckDB, kept private |
+| Prices | One Parquet file read by DuckDB, kept private. Raw values only; estimates are worked out when read |
 | Website | Next.js static export, Tailwind; loan maths ported to TypeScript |
 | Live answers | A plain TypeScript Worker calling Workers AI |
 | Tests | pytest, Hypothesis, Playwright |
@@ -121,7 +121,7 @@ Version 1 is nine sessions. Each does one job, and the next one starts only when
 | --- | --- | --- | --- |
 | 1 | Repo skeleton, CLAUDE.md, CI, fact schema | Online | CI is green; a fact with no source fails the build |
 | 2 | Knowledge base: rules, sources, search | Online | Every rule links to its RBI paragraph; you check 20 by hand |
-| 3 | Price history and source checks | Online, then local if blocked | No unexplained gaps; sources agree within 1% or are flagged |
+| 3 | Price history and source checks | Online | The full NBP history has no unexplained gap or flag; NBP’s exchange rate is within 1% of the Federal Reserve’s or is flagged; the falls of April 2013 and January 2026, and both later duty changes, land on the right day |
 | 4 | Loan maths: LTV, valuation, top-up | Online | Hand-worked cases match to the rupee |
 | 5 | Forecast and both baselines | Online | Matches the reference table within simulation error |
 | 6 | Backtest and validation report | Online | **Go or no-go:** candidate beats both baselines, or a baseline ships |
@@ -147,9 +147,10 @@ Each failure below becomes an automated test, and the page must still look finis
 
 | What is switched off | What the user sees |
 | --- | --- |
-| Today’s IBJA price | Result from MCX, labelled with its source |
+| Today’s price | Last good price, with its date, or the lender’s rate that the user types |
 | Every price source | Last good price with its date; after 3 days, a clear “prices are old” notice |
-| Price sources disagree by more than 1% | Last agreed price, with its date |
+| Exchange-rate sources disagree by more than 1% | Last agreed price, with its date |
+| No price at all | “No price yet. Type your lender’s rate.” |
 | Daily job | Yesterday’s odds, dated |
 | Cloudflare API | Calculator still works from tables already loaded |
 | Workers AI, or its daily free limit | The matching rule and its RBI link |
@@ -171,10 +172,15 @@ Price data rights are the biggest risk, because the product needs a daily rupee 
 | --- | --- |
 | [IBJA offers its rates as an API service](https://www.indiagoldratesapi.com/Faqs.aspx), including for gold-loan software | Read its terms before session 3 and email IBJA; never publish the raw series |
 | Free history has unclear licences | Use it for private testing only; publish code and scores, not prices |
+| The test prices are not Indian prices | Testing uses an estimate: the National Bank of Poland’s (NBP) gold price and rupee rate, plus import duty. It leaves out GST and local premiums. At launch the user types the lender’s rate, until an Indian source is licensed |
+| NBP changed its method in November 2025 without notice that we could find | Each price is labelled before, uncertain or after. Session 6 can leave the uncertain days out and must compare both sides |
+| Gold has one source only | Say it is not cross-checked. Only the exchange rate is |
+| A backtest could look ahead | Each price has a `published_on` date. A backtest may use it only from that day |
 | The candidate fails to beat the baselines | Ship the baseline and publish the result |
 | Lenders apply breach rules differently | Let users enter the limit and notice period from their own agreement |
 | Rules change | Each fact has a recheck date; the daily job lists overdue ones |
 
+- [ ] Do NBP’s terms allow private testing? Read them before the full fetch.
 - [ ] Does IBJA allow a free, non-commercial tool to show its rate?
 - [ ] Do the older rules still apply to loans sanctioned before a lender adopted the new ones? RBI’s current text is silent. For commercial banks and NBFCs the older rules were 75%, on the 30-day average of 22 carat gold.
 - [ ] Has any RBI circular since 2025 restricted NBFCs from hedging gold on MCX?

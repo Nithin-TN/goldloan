@@ -35,6 +35,7 @@ uv run pytest
 uv run goldloan build
 uv run goldloan search "reserve price" --lender nbfc
 uv run goldloan check-sources    # opens every source; runs weekly, not in CI
+uv run goldloan prices fetch     # new days only, into data/; also prices check and prices latest
 ```
 
 ## Loan maths
@@ -44,6 +45,19 @@ uv run goldloan check-sources    # opens every source; runs weekly, not in CI
 - Limits and methods come from `facts/`. Look current rules up by valuation date and older
   ones by sanction date. Never merge the two scenarios or pick one.
 - Every assumption goes in the result, in plain words.
+
+## Prices
+
+- An estimate for private testing: NBP's zloty gold price / its rupee rate x (1 + duty). Say so
+  wherever it is shown. NBP and the H.10 exchange-rate check are the only allowed downloads.
+- `prices.py` and `duty.py` are pure. `price_store.py` does the network and files.
+- Three dates: `published_on`, `price_date` (picks the duty) and `rate_date` (picks the rupee
+  rate). Anything that looks back in time may use a price only from `published_on`.
+- Checks flag; they never change, smooth or convert a price. A value we cannot trust is not used
+  and is listed.
+- Tests use made-up responses. No real price goes in git, logs, tests or pull requests.
+- Duty is three facts with no lender: basic duty, cess and surcharge. A missing part gives no
+  estimate, never zero.
 
 ## Facts
 
