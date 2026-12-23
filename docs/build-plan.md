@@ -130,7 +130,7 @@ Version 1 is nine sessions. Each does one job, and the next one starts only when
 | 4 | Loan maths: LTV, valuation, top-up | Online | Hand-worked cases match to the rupee |
 | 5 | Forecast and both baselines | Online | Matches the reference table within simulation error |
 | 6 | Backtest and validation report | Online | **Go or no-go:** candidate beats both baselines, or a baseline ships. *Done: baseline A ships* |
-| 7 | Daily job and saved tables | Online + GitHub Actions | A bad price day publishes nothing and keeps the last good table |
+| 7 | Daily job and saved tables | Online + GitHub Actions | A bad price day publishes nothing and keeps the last good table. *Built; its first real run on GitHub comes after merging* |
 | 8 | Borrower page and calculator | Online | TypeScript and Python give the same answers on 1,000 random loans |
 | 9 | Failure tests, design polish, launch | Local + online | Every failure test passes; 5 of 10 real borrowers understand it unaided |
 
@@ -169,6 +169,27 @@ Each failure below becomes an automated test, and the page must still look finis
 - Every number shows its date, and every estimate says it is one.
 - Odds appear as “about 3 in 10” beside the percentage, never as a promise.
 
+## The saved table and the record
+
+Built in session 7. The `tables` branch holds four files, written once a day by `daily.yml`.
+
+| File | What it holds |
+| --- | --- |
+| `table.json` | For each rule set and each day from 1 to 90, the limit price at which the odds reach 1%, 1.4% and so on to 99%, as a share of the last close. No price |
+| `status.json` | The last run and its reason if it failed, the last good table, missed days, facts to recheck |
+| `forecasts.csv` | Model A’s odds on each day with a new price, for room of 5, 10, 15 and 20%. Never changed |
+| `outcomes.csv` | What happened, added after each period ends. Doubtful prices give “left out” |
+
+**Reading the table.** Divide the loan’s limit price by the last close, or by the lender’s typed rate, at the same purity. If today’s value is below it, the loan is already over. Otherwise read between the two nearest levels. `table.read` in Python is the reference for the website.
+
+**A table that is one to seven days old (proposed, for session 8)**
+
+1. Find the period by its end date, not by counting days from the table. A loan that matures on 6 February is read at 6 February.
+2. Do not go past the table’s day 90. Show the real end date, such as “by 23 March”, not “in 90 days”.
+3. Say “odds as of” with the forecast date. They include the days since then, so they are slightly high if the loan has not gone over.
+4. After `prices_old_after`, show “prices are old”. After `no_odds_after`, show no odds, only the top-up from a typed rate.
+5. If the typed rate has moved far from the last close, the 30-day average in the table is stale too. Say that the odds are less certain.
+
 ## Backtest rules set before any forecast exists
 
 Written on 23 December 2026, in session 3, for session 6. Some days are labelled “rupee rate doubtful”.
@@ -198,7 +219,10 @@ Price data rights are the biggest risk, because the product needs a daily rupee 
 | Rules change | Each fact has a recheck date; the daily job lists overdue ones |
 
 - [ ] Session 8: model A’s 60 and 90 day odds ran 11 and 16 points too high for a loan with room for a 5% fall. Decide how to say so beside them.
-- [ ] Session 8: a typed lender’s rate gives a top-up but no odds, because odds need 30 days of closes. Scale the nbp.pl closes to the typed rate, so the user still gets odds.
+- [ ] Session 8: a typed lender’s rate gives a top-up but no odds. The saved table now solves this: divide the limit price by the typed rate. See “Reading the table”.
+- [ ] Session 8: approve or change the rules for a table that is one to seven days old, above.
+- [ ] Session 8: the table assumes the amount owed stays the same. For a loan that grows, use its highest limit, which gives odds that are too high rather than too low.
+- [ ] After merging session 7: does nbp.pl accept GitHub’s servers? Only the first run can tell.
 - [x] Do NBP’s terms allow private testing? Yes, with conditions; see `SESSION_LOG.md`.
 - [ ] Does IBJA allow a free, non-commercial tool to show its rate?
 - [ ] Do the older rules still apply to loans sanctioned before a lender adopted the new ones? RBI’s current text is silent. For commercial banks and NBFCs the older rules were 75%, on the 30-day average of 22 carat gold.

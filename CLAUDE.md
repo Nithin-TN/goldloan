@@ -38,6 +38,7 @@ uv run goldloan check-sources    # opens every source; runs weekly, not in CI
 uv run goldloan prices fetch     # new days only, into data/; also prices check and prices latest
 uv run goldloan forecast         # odds for three made-up loans, without prices
 uv run goldloan backtest score   # needs prices; reads docs/backtest-results.csv
+uv run goldloan daily --state S --out O --commit SHA   # makes the day's table; never pushes
 ```
 
 ## Loan maths
@@ -45,8 +46,7 @@ uv run goldloan backtest score   # needs prices; reads docs/backtest-results.csv
 - `src/goldloan/loan.py` is pure: no network, clock or printing. `assess(loan, facts)` never
   raises; bad input returns a message. Use Decimal, and round only at the end.
 - Limits and methods come from `facts/`. Look current rules up by valuation date and older
-  ones by sanction date. Never merge the two scenarios or pick one.
-- Every assumption goes in the result, in plain words.
+  ones by sanction date. Never merge the two scenarios or pick one. List every assumption made.
 
 ## Prices
 
@@ -86,6 +86,13 @@ uv run goldloan backtest score   # needs prices; reads docs/backtest-results.csv
 - The test on 2023 to 2026 has been run, once. Never run it again, and never change the rule in
   `backtest.py` or `docs/backtest-results.csv`. Those years can no longer give a fair test.
 - Scores come only from that file. If you find a bug in it, stop and tell the user first.
+
+## Daily job
+
+- The table must agree with `forecast()` within 0.5 points. Never hold it back for a large fall.
+- On any failure only `status.json` changes. Messages never hold a price, not even error messages.
+- The record only grows. Never edit, replace or fill in a forecast later, in code or by hand.
+- In `daily.yml`, the job that can write runs no project code. Only a run may change `tables`.
 
 ## Facts
 

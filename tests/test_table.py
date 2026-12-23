@@ -193,7 +193,7 @@ def test_hand_case_b_a_loan_that_matures_on_day_45(same_paths: None) -> None:
 
 
 def flat(on: date) -> Book:
-    """Closes of exactly 100 for over 30 days, so a day with no new close leaves the value at 100."""
+    """Closes of exactly 100 for over 30 days, so a day with no new close leaves it at 100."""
     before = [p / 100 for p in random_prices(270, 6, 0.012)]
     return book_of([*before, *[100] * 30], on)
 

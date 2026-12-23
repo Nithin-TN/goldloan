@@ -1,5 +1,79 @@
 # Session log
 
+## Session 7: the daily job (2026-12-23)
+
+**Done**
+
+- `table.py` makes, reads and checks the saved table. `record.py` keeps the accuracy record.
+  `daily.py` runs the day, and `.github/workflows/daily.yml` runs that at 18:13 and 21:13 in India.
+- `forecast.py`: the valuation inside `over_limit` moved to `gold_values`, so the table and
+  `forecast()` share it. The settings and odds are unchanged, by the test from session 5.
+- `price_store.fetch` gained `since`, for a short fetch. Its saving error no longer repeats DuckDB's
+  message, which could have held a price.
+
+**How to run it by hand, after merging**
+
+1. On GitHub: Actions, "Daily table", "Run workflow", branch `main`.
+2. A good run is green. The `tables` branch has a new commit with four files, and `status.json` says
+   `published`.
+3. A bad run is red, and GitHub emails you. Only `status.json` has changed, and `reason` in it says
+   why. The table and the record are as they were. If the run is red and `status.json` did not
+   change either, read the run's log: a step broke before or during the push.
+4. On a weekend or holiday a green run updates the odds, but adds no forecast to the record.
+
+**Decisions, approved by the user**
+
+- The table holds limit prices by level of odds, not odds on a fixed grid of prices. On the first
+  days a move of 0.25 per cent in the limit can change the odds from 3 to 64 per cent.
+- 449 days of gold prices, in the same 15 requests to nbp.pl as 400 would take.
+- Forecasts are recorded only on days with a new price. The first of a day stands. Missed days are
+  listed and never filled in.
+- An outcome waits until H.10 shows that no doubtful stretch can still reach the period, or 14 days.
+  After 14 days it is filled in with a note. A doubtful price gives "left out".
+- The `tables` branch keeps its history, to show that no forecast was edited.
+
+**Measured**
+
+- 1,000 random loans on 10 made-up markets: the table and `forecast()` agree within 0.5 points on
+  every period.
+- Size on 23 December 2026: 376 KB, 105 KB compressed. The average of 20 recent days was 94 KB, so
+  about 34 MB a year, and up to about 10 MB more for the record. Prices that are not shared by many
+  paths have 5 decimal places where that costs at most 0.1 points, and 6 elsewhere.
+- One practice run with real prices, with a repository on disk in place of GitHub: price published
+  on 23 December, all checks passed. For room of 5, 10, 15 and 20 per cent under the current rules,
+  the 30-day odds were 48.2, 18.3, 4.6 and 0.7 per cent.
+- With real prices, the short fetch (311 estimates) and the full history (3,526) gave exactly the
+  same table and the same odds for the record.
+- A search for 8,607 spellings of the prices used found one match, a coincidence: one of the table's
+  fixed levels of odds equals a rupee rate rounded to two places.
+
+**Deliberate mistakes, each caught.** They were made in copies, so nothing had to be undone here.
+
+- (a) Publish after a failed check. (b) Hold a table back for a large fall. (c) Overwrite an old
+  forecast. (d) Use the last close where the average is needed. (e) A second run replaces the first
+  forecast. (f) Fill in an outcome for a period with a doubtful price.
+
+**Assumptions**
+
+- "Today" is the date in India.
+- On a weekday with no new price we cannot tell a holiday from a late price, so neither is a failure.
+  After 7 days without one the run fails.
+- If H.10 is down, a wrong rupee rate would not be noticed. The table says so.
+- Exactly at a price that many paths share, the table gives the odds just below the jump, up to 0.4
+  points high.
+- nbp.pl's exchange rates come out between 11:45 and 12:15 in Warsaw, by a search result of its page.
+  We found no time for gold.
+
+**Not verified**
+
+- Whether nbp.pl accepts GitHub's servers, and whether the workflow runs there. Its scripts were
+  tested on disk. Only the first run after merging can show the rest.
+- `main` is not protected, and GitHub cannot limit a workflow's write permission to one branch. The
+  writing job checks that it is on `tables`, but the permission itself reaches `main`.
+
+**Next:** run the workflow by hand once, then session 8, the borrower page. It must approve the rules
+for a table that is one to seven days old, in the plan.
+
 ## Session 6: the backtest (2026-12-23)
 
 **Fixed before any price of 2023 to 2026 was fetched for this test**
