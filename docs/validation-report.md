@@ -59,6 +59,8 @@ had been scored on these years.
 - The rule and code were locked in commit `e4cc452`. The results were committed in `5419b68`, before
   any score was worked out. Every score below comes from
   [`backtest-results.csv`](backtest-results.csv).
+- Session 6 was squashed when it was merged, so neither commit is in `main`. Both are kept under the
+  tag `session-06-evidence` and in pull request #5.
 - 981 forecast dates for 30 days, 961 for 60 and 940 for 90. None was left out. The 33 "rupee rate
   doubtful" prices are all from 2021, so they touch no period in the test.
 - Loans have room for a fall of 5, 10, 15 or 20 per cent in the value on the forecast date.

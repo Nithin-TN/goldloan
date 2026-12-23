@@ -57,6 +57,8 @@ nothing about the models.
 
 - Rule and code: commit `e4cc452`, pushed before any price from 2023 on was fetched. Results:
   commit `5419b68`, pushed before any score was worked out. There was no crash and no restart.
+- The merge squashed both commits. They are kept under the tag `session-06-evidence`, which points
+  at `ce6a81a`, and in pull request #5.
 - The two fetches join with no gap. The first price of 2023, published on 2 January, uses the rate
   of 30 December 2022. 3,526 prices in all, as in session 3, with none dated twice.
 - 981, 961 and 940 forecast dates for 30, 60 and 90 days, none left out.
