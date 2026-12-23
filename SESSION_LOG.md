@@ -4,12 +4,12 @@
 
 **Done**
 
-- 38 rules with 230 citations, covering commercial, small finance, local area, regional rural,
+- 39 rules with 237 citations, covering commercial, small finance, local area, regional rural,
   urban and rural co-operative banks, and NBFCs. The commercial bank text was read in full on
   rbi.org.in; for the other six, the quotes were matched by script, including the LTV table. Two
   press claims are marked `reported`.
 - Every rule carries its source's exact words. `goldloan check-sources` opens each page and
-  confirms the words are still in the cited paragraph. All 230 passed on 2026-12-23.
+  confirms the words are still in the cited paragraph. All 237 passed on 2026-12-23.
 - Search by words, paragraph or lender type.
 - `docs/session-02-checklist.md`: 20 rules for a person to check. **The gate needs this.**
 
@@ -31,6 +31,9 @@
   one, session 4 should calculate both and show the user which is which.
 - Bullet loans are capped at 12 months, so unrenewed ones sanctioned before 1 April 2026 all
   end by 31 March 2027. The question mostly affects longer instalment loans after that.
+
+- For bullet loans, the total repayable at maturity also decides which LTV limit applies, not
+  only the LTV itself (`bullet-loan-tier-basis`). Session 4 needs this.
 
 **Decisions**
 

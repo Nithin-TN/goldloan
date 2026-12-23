@@ -83,7 +83,8 @@
   statement: >-
     The maximum LTV for a consumption loan depends on the total consumption loans of the
     borrower: 85 per cent up to ₹2.5 lakh, 80 per cent above ₹2.5 lakh and up to ₹5 lakh,
-    and 75 per cent above ₹5 lakh.
+    and 75 per cent above ₹5 lakh. For a bullet repayment loan, the amount that sets the
+    limit is the total repayable at maturity.
   quote: >-
     The maximum LTV ratio in respect of consumption loans against the eligible collateral
     shall not exceed LTV ratios as provided in the table below: Total consumption loan amount
@@ -118,6 +119,28 @@
     total repayable at maturity instead of the amount outstanding.
   quote: >-
     In case of bullet repayment loans, however, the LTV calculation
+  value: "total_repayable_at_maturity"
+  unit: null
+  cite:
+    cb-credit: "44"
+    sfb-credit: "44"
+    lab-credit: "43"
+    rrb-credit: "43"
+    ucb-credit: "43"
+    rcb-credit: "43"
+    nbfc-credit: "43"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: bullet-loan-tier-basis
+  topic: Loan to value
+  statement: >-
+    For a bullet repayment loan, the loan amount that decides which LTV limit applies is the
+    total repayable at maturity, not the amount outstanding.
+  quote: >-
+    amount, shall take into account the total amount
   value: "total_repayable_at_maturity"
   unit: null
   cite:
@@ -456,7 +479,8 @@
   topic: Borrower rights
   statement: >-
     If the lender is at fault for returning the gold late, it must compensate the borrower
-    ₹5,000 for each day of delay beyond the seven working days.
+    ₹5,000 for each day of delay beyond the time allowed for returning it. That time is the
+    same day, and at most seven working days, after full repayment.
   quote: >-
     at the rate of ₹5,000 for each day of delay
   value: 5000
