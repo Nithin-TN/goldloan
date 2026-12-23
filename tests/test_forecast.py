@@ -725,3 +725,15 @@ def test_the_report_without_prices(tmp_path: Path) -> None:
     (line,) = forecast_report(NOTHING, list(FACTS), ON, QUICK)
     assert "no closing price" in line
     assert main(["forecast", "--data", str(tmp_path)]) == 0
+
+
+def test_the_odds_have_not_changed_since_session_5() -> None:
+    # Taken from session 5's code, before the backtest made one of its functions public.
+    before = {
+        Model.CONSTANT: [0.0155, 0.08775, 0.1745],
+        Model.HISTORY: [0.0403899721448468, 0.15250696378830084, 0.23607242339832868],
+        Model.FILTERED: [0.019, 0.092, 0.1695],
+    }
+    found = run()
+    for model, expected in before.items():
+        assert odds(found, model) == pytest.approx(expected, abs=1e-12)

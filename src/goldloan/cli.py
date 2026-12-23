@@ -10,7 +10,7 @@ from datetime import date, timedelta
 from decimal import Decimal
 from pathlib import Path
 
-from goldloan import price_store, prices, sources, store, tuning
+from goldloan import backtest, backtest_run, price_store, prices, sources, store, tuning
 from goldloan.duty import DutyTable
 from goldloan.facts import Fact, FactError, Lender, OverdueFactWarning, load_facts
 from goldloan.forecast import FINAL, OUR_PRICES, Settings, forecast, known_on, largest_fall
@@ -35,6 +35,9 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     price = commands.add_parser("prices", help="fetch gold prices, check them, or show the latest")
     price.add_argument("action", choices=["fetch", "check", "latest"])
+    price.add_argument(
+        "--until", type=date.fromisoformat, help="with fetch: store nothing dated after this day"
+    )
     price.add_argument("--data", type=Path, default=Path("data"))
     price.add_argument("--facts", type=Path, default=Path("facts"))
 
@@ -46,12 +49,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     odds.add_argument("--data", type=Path, default=Path("data"))
     odds.add_argument("--facts", type=Path, default=Path("facts"))
 
+    test = commands.add_parser("backtest", help="the test on 2023 to 2026, and its rehearsal")
+    test.add_argument("action", choices=["rehearse", "final", "score"])
+    test.add_argument("--results", type=Path, help="where the results are saved, or read by score")
+    test.add_argument("--data", type=Path, default=Path("data"))
+    test.add_argument("--facts", type=Path, default=Path("facts"))
+
     args = parser.parse_args(argv)
     if args.command == "search":
         return _search(args.db, args.text, args.lender)
 
     if args.command == "prices" and args.action == "fetch":
-        return _fetch_prices(args.data)
+        return _fetch_prices(args.data, args.until)
 
     facts = _load(args.facts)
     if facts is None:
@@ -62,6 +71,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _tune(args.data, facts)
     if args.command == "forecast":
         return _forecast(args.data, facts)
+    if args.command == "backtest":
+        try:
+            lines = _backtest(args.action, args.results, args.data, facts)
+        except (price_store.PriceError, backtest_run.BacktestError) as error:
+            print(error, file=sys.stderr)
+            return 1
+        print("\n".join(lines))
+        return 0
     if args.command == "build":
         store.build(facts, args.db)
         print(f"Built {args.db}: {len({f.id for f in facts})} rules, {len(facts)} citations")
@@ -116,9 +133,9 @@ def _check_sources(facts: list[Fact]) -> int:
     return 1 if problems else 0
 
 
-def _fetch_prices(data: Path) -> int:
+def _fetch_prices(data: Path, until: date | None) -> int:
     try:
-        fetched = price_store.fetch(data, date.today())
+        fetched = price_store.fetch(data, date.today(), until=until)
     except price_store.PriceError as error:
         print(f"FETCH FAILED. The stored prices are unchanged.\n{error}", file=sys.stderr)
         return 1
@@ -168,6 +185,39 @@ def tune_report(found: tuning.Comparison) -> list[str]:
         f"Model C: {tuning.ewma_name(found.decay)}",
         f"Model A: {tuning.constant_name(found.volatility_moves)}",
     ]
+
+
+def _backtest(action: str, results: Path | None, data: Path, facts: list[Fact]) -> list[str]:
+    """The two runs say only what they covered. Scores come from the saved file, by score."""
+    raw = price_store.read(data)
+    duty = DutyTable(facts)
+    past = prices.build_book(raw, duty, today=backtest.REHEARSAL_END)
+    if action == "rehearse":
+        backtest_run.check_rehearsal(price_store.read_rows(data))
+        rows, left = backtest_run.run(past, backtest.REHEARSAL_FIRST)
+        path = results or backtest_run.REHEARSAL
+        backtest_run.save(rows, path)
+        return [f"REHEARSAL, saved to {path}", *backtest_run.coverage(rows, left)]
+    book = prices.build_book(raw, duty, today=date.today())
+    if action == "final":
+        if results:
+            raise backtest_run.BacktestError("The final run always saves to the same file.")
+        path = backtest_run.RESULTS
+        commit = backtest_run.check_final(path, Path.cwd())
+        rows, left = backtest_run.run(book, backtest.FIRST)
+        backtest_run.save(rows, path)
+        return [
+            f"Saved to {path}. Commit it before scoring it.",
+            f"Code and rule: {commit}",
+            *backtest_run.coverage(rows, left),
+        ]
+    rows = backtest_run.load(results or backtest_run.RESULTS)
+    if any(row.case.on < backtest.FIRST for row in rows):
+        note = (
+            "REHEARSAL. These years were used for tuning, so this shows nothing about the models."
+        )
+        return [note, "", *backtest_run.report(rows, book, None)]
+    return backtest_run.report(rows, book, past)
 
 
 def _forecast(data: Path, facts: list[Fact]) -> int:

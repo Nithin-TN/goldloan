@@ -411,7 +411,7 @@ class Forecast:
 
 
 @dataclass(frozen=True)
-class _Outlook:
+class Outlook:
     """The days to check and the closes they need."""
 
     days: list[Day]
@@ -474,7 +474,7 @@ def forecast(
         notes.append(SAME_AMOUNT_NOTE)
     if matures_on is None:
         notes.append(NO_MATURITY_NOTE)
-    outlook = _outlook(known, recent, settings, matures_on)
+    outlook = outlook_for(known, recent, settings, matures_on)
     scenarios = tuple(
         _scenario(today, loan, facts, outlook, settings, owed or {}) for today in result.scenarios
     )
@@ -495,9 +495,9 @@ def _rate_notes(recent: Sequence[Estimate]) -> list[str]:
     return notes
 
 
-def _outlook(
+def outlook_for(
     known: Known, recent: Sequence[Estimate], settings: Settings, matures_on: date | None
-) -> _Outlook:
+) -> Outlook:
     longest = max(HORIZONS)
     last = recent[-1].dates.price_date
     # Every weekday after the last real close, including any between it and today.
@@ -507,7 +507,7 @@ def _outlook(
     days = valuation_days(dates, known.on, longest)
     if matures_on is not None:
         days = [day for day in days if day.on <= matures_on]
-    return _Outlook(
+    return Outlook(
         days=days,
         history=np.array([float(e.per_gram) for e in recent]),
         paths={model: make(known, len(coming), settings) for model, make in PATHS.items()},
@@ -520,7 +520,7 @@ def _scenario(
     today: Scenario,
     loan: Loan,
     facts: Sequence[Fact],
-    outlook: _Outlook,
+    outlook: Outlook,
     settings: Settings,
     owed: Mapping[date, Decimal],
 ) -> ScenarioOdds:
@@ -576,7 +576,7 @@ def lowest_prices(
 
 
 def _model(
-    model: Model, rules: RuleSet, lowest: list[float], outlook: _Outlook, settings: Settings
+    model: Model, rules: RuleSet, lowest: list[float], outlook: Outlook, settings: Settings
 ) -> ModelOdds:
     paths, used, notes = outlook.paths[model], model, list[str]()
     if model is Model.FILTERED and isinstance(paths, str):
