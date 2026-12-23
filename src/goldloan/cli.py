@@ -1,4 +1,4 @@
-"""Command line: the fact database, its source check, and gold prices."""
+"""Command line: facts, prices, forecasts, the daily job, and the checks around it."""
 
 import argparse
 import sys
@@ -13,12 +13,14 @@ from pathlib import Path
 from goldloan import (
     backtest,
     backtest_run,
+    backup,
     daily,
     price_store,
     prices,
     sources,
     store,
     tuning,
+    watch,
 )
 from goldloan.duty import DutyTable
 from goldloan.facts import Fact, FactError, Lender, OverdueFactWarning, load_facts
@@ -74,7 +76,32 @@ def main(argv: Sequence[str] | None = None) -> int:
     day.add_argument("--data", type=Path, default=Path("data/daily"))
     day.add_argument("--facts", type=Path, default=Path("facts"))
 
+    save = commands.add_parser("backup", help="save main, tables and the evidence tag in one file")
+    save.add_argument("--out", type=Path, required=True)
+    save.add_argument("--remote", help="where to copy from, if not the remote named origin")
+
+    restore = commands.add_parser("restore-check", help="restore a backup elsewhere and compare")
+    restore.add_argument("file", type=Path)
+
+    look = commands.add_parser("watch", help="is the last good table, or main, too old?")
+    kinds = look.add_subparsers(dest="what", required=True)
+    kinds.add_parser("tables").add_argument(
+        "--state", type=Path, required=True, help="the published files"
+    )
+    kinds.add_parser("main").add_argument(
+        "--last-commit", type=date.fromisoformat, required=True, help="its date"
+    )
+
     args = parser.parse_args(argv)
+    if args.command == "backup":
+        return _backup(args.out, args.remote)
+    if args.command == "restore-check":
+        return _restore_check(args.file)
+    if args.command == "watch":
+        today = datetime.now(INDIA).date()
+        if args.what == "tables":
+            return _say(watch.tables(args.state, today), "the last good table is recent.")
+        return _say(watch.main_branch(args.last_commit, today), "main is active.")
     if args.command == "daily":
         return _daily(args)
     if args.command == "search":
@@ -189,6 +216,30 @@ def _daily(args: argparse.Namespace) -> int:
     result = daily.run(daily.Job(args.state, args.out, args.data, args.facts, today, args.commit))
     print("\n".join(result.lines), file=sys.stdout if result.good else sys.stderr)
     return 0 if result.good else 1
+
+
+def _say(wrong: list[str], fine: str) -> int:
+    print("\n".join(wrong) or f"OK: {fine}", file=sys.stderr if wrong else sys.stdout)
+    return 1 if wrong else 0
+
+
+def _backup(out: Path, remote: str | None) -> int:
+    try:
+        lines = backup.make(out, remote=remote)
+    except backup.BackupError as error:
+        print(f"NO BACKUP MADE. {error}", file=sys.stderr)
+        return 1
+    print("\n".join([f"Saved {out} and {backup.sums_of(out)}", *lines]))
+    return 0
+
+
+def _restore_check(bundle: Path) -> int:
+    checks = backup.restore_check(bundle)
+    for check in checks:
+        print(f"{'FAILED' if check.problem else 'ok'}: {check.name}. {check.problem}".rstrip())
+    good = not any(check.problem for check in checks)
+    print("The backup restores." if good else "DO NOT RELY ON THIS BACKUP.")
+    return 0 if good else 1
 
 
 def _tune(data: Path, facts: list[Fact]) -> int:
