@@ -53,6 +53,39 @@ nothing about the models.
 - A new test: the backtest gives the same odds as `forecast()` for the same loan.
 - The chart's labels and axes, because the labels overlapped.
 
+**The final run, once, on 2026-12-23**
+
+- Rule and code: commit `e4cc452`, pushed before any price from 2023 on was fetched. Results:
+  commit `5419b68`, pushed before any score was worked out. There was no crash and no restart.
+- The two fetches join with no gap. The first price of 2023, published on 2 January, uses the rate
+  of 30 December 2022. 3,526 prices in all, as in session 3, with none dated twice.
+- 981, 961 and 940 forecast dates for 30, 60 and 90 days, none left out.
+- Separate code agreed on all 23,056 outcomes, on the main scores and their intervals, and on B's
+  odds on 4 dates.
+
+| Model | Main score (95% interval) | Safety check |
+| --- | --- | --- |
+| **A** | 0.0641 (0.0254 to 0.1096) | passes |
+| B | 0.0763 (0.0248 to 0.1407) | passes |
+| C | 0.0707 (0.0297 to 0.1201) | passes |
+
+- C's improvement: over A -0.0066 (-0.0166 to +0.0010), over B +0.0056 (-0.0080 to +0.0222). It
+  does not qualify. **Model A ships**, set by `SHIPS` in `forecast.py`.
+- Thin evidence: the 10 per cent loan went over on 47 dates, all in 2026, from about 3 falls.
+- A is too cautious at 60 and 90 days: 11.2 and 16.1 points too high for the 5 per cent loan.
+- The interval for A against B, in the report, was worked out after the scores were seen.
+- After the scores: only `SHIPS`, its test, the report and other documents were added. No code that
+  makes odds, outcomes or scores changed.
+
+**For later sessions**
+
+- 2023 to 2026 has now been used. Any new model needs new data to be tested fairly.
+- Session 7 should publish model A's odds. `forecast()` still returns all three models.
+- Session 8 has to decide how to show that the 60 and 90 day odds have run high.
+
+**Next:** the user rechecks the scores from the results file and merges the pull request, then
+session 7, the daily job.
+
 ## Session 5: the forecast (2026-12-23)
 
 **Done**

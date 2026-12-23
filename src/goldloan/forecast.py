@@ -98,6 +98,11 @@ FINAL = Settings(
     close_share=2522 / 2607,  # closes and weekdays from January 2013 to December 2022
 )
 
+# The model that users see, and the only place that says so. In session 6's test on 2023 to 2026,
+# A had the best main score (0.0641; C 0.0707, B 0.0763) and passed the safety check. C could ship
+# only by clearly beating both A and B, and it scored worse than A. See docs/validation-report.md.
+SHIPS = Model.CONSTANT
+
 
 # What was known
 

@@ -37,6 +37,7 @@ from goldloan.forecast import (
     FINAL,
     HORIZONS,
     OUR_PRICES,
+    SHIPS,
     Floats,
     Model,
     forecast,
@@ -435,6 +436,16 @@ def test_the_rule_is_as_agreed() -> None:
     assert (BLOCK, backtest.RESAMPLES, backtest.SEED) == (63, 10_000, 6)
     assert backtest.MAIN_METHOD is CURRENT and backtest.MARGIN == 0.05
     assert FINAL.paths == 120_000
+
+
+def test_the_model_that_ships_is_the_one_the_saved_results_choose() -> None:
+    rows = backtest_run.load(backtest_run.RESULTS)
+    found = decide(table_of(rows, 30))
+    assert found.ships is SHIPS
+    # Typed in from the report.
+    scores = [round(found.scores[model].value, 4) for model in Model]
+    assert scores == [0.0641, 0.0763, 0.0707]
+    assert len(rows) == (981 + 961 + 940) * 8
 
 
 def test_uncertain_method_dates() -> None:
