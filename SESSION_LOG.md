@@ -6,7 +6,7 @@
 
 - `src/goldloan/loan.py`: LTV, top-up, extra gold and further fall, under the current rules and,
   for loans sanctioned before 1 April 2026, the older ones as a separate scenario.
-- Hand-worked cases A to I match to the rupee. Property tests cover any loan and any input.
+- Hand-worked cases A to I match to the rupee. Property tests cover random loans and junk input.
 - `older-ltv-limit` for commercial banks now has three versions: 75, then 90 for loans
   sanctioned from 6 August 2020 to 31 March 2021, then 75 (RBI/2020-21/19, paragraph 2). This
   closes the gap session 2 found.
