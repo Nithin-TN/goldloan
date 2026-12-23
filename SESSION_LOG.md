@@ -1,5 +1,107 @@
 # Session log
 
+## Session 2, second pass: fixes after review (2026-12-23)
+
+**Done**
+
+- 53 rules with 326 citations. `check-sources` confirmed 471 quotes in 323 citations. It lists
+  the other three as not checked: two in an ICRA PDF, and one archived RBI page with no text.
+- Corrected rules 4, 6, 12, 13, 17 and 20 on the checklist, after the user's review.
+- `quote` can be a list, and the build fails if a number in `value` is in no quote. The one
+  exception is the 0 that starts the first LTV tier.
+- `tests/test_critical_values.py` holds the numbers a result depends on, typed in by hand.
+- New rules: loan definitions, no LTV limit set for income-generating loans, four borrower
+  rights, the RBI Ombudsman, and the June 2025 meaning of "current value".
+- Reported, not rules: bank farm loans above 75%, how NBFCs measured LTV, and one lender's
+  view of older loans.
+
+**What RBI said about loans sanctioned before a lender adopted the new rules**
+
+| Lender | 6 June to 27 November 2025 | 28 November 2025 to 31 March 2026 | Since 1 April 2026 |
+| --- | --- | --- | --- |
+| Local area banks | Stay under the older rules | Silent | Silent |
+| Commercial banks | Stay under the older rules | Not confirmed: the archived page has no text | Silent |
+| The other five | Stay under the older rules | Stay under the older rules | Silent |
+
+The June 2025 circular was repealed on 28 November 2025, "with immediate effect"
+(RBI/2025-26/100, paragraph 3). Paragraph 4 says action already taken under a repealed circular
+stays governed by it. The directions have a similar clause. RBI does not say whether that
+covers loans already sanctioned, so the plan stays: calculate both.
+
+**Found on the way**
+
+- For bullet loans, the NBFC and urban co-operative texts say "the amount", where most say "the
+  loan amount". The June 2025 circular said plainly that the amount deciding the LTV limit is
+  the total payable at maturity (footnote 3 to paragraph 19). So `bullet-loan-tier-basis` stands.
+- From 6 August 2020 to 31 March 2021, RBI let banks lend up to 90% on non-farm gold loans
+  ([circular](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11944)).
+  `older-ltv-limit` does not show this. Those loans should have ended long ago.
+- RBI's list of repealed circulars, at the end of the June 2025 circular, names the older
+  circulars for regional rural and co-operative banks. Start there for their older rules.
+- "30 days in breach" extra provisioning is not in the current gold chapters, so it was left out.
+
+**For session 4**
+
+- Valuation is now `{"method", "inputs", "average_days": 30}`; the older rule has `average_days`
+  and `carat`.
+- Ask whether the loan is for consumption or income. For income-generating loans, including farm
+  credit, there is no RBI limit in these facts; the user must enter the lender's.
+
+**Next: session 4**, the loan maths. Prices (session 3) come later.
+
+## Session 2: knowledge base (2026-12-23)
+
+**Done**
+
+- 39 rules with 237 citations, covering commercial, small finance, local area, regional rural,
+  urban and rural co-operative banks, and NBFCs. The commercial bank text was read in full on
+  rbi.org.in; for the other six, the quotes were matched by script, including the LTV table. Two
+  press claims are marked `reported`.
+- Every rule carries its source's exact words. `goldloan check-sources` opens each page and
+  confirms the words are still in the cited paragraph. All 237 passed on 2026-12-23.
+- Search by words, paragraph or lender type.
+- `docs/session-02-checklist.md`: 20 rules for a person to check. **The gate needs this.**
+
+**Answers to open questions**
+
+- *Which directions apply now?* Since 28 November 2025, each lender type has its own Credit
+  Facilities directions (LTV, valuation) and Responsible Business Conduct directions
+  (auctions, borrower rights). Session 1's facts cited RBI/2025-26/47; they now cite these.
+- *Do the auction rules read the same?* Yes, for all seven lender types.
+- *What were the older rules?* For commercial banks and NBFCs: 75% LTV at any loan size, on
+  the 30-day average of 22 carat gold, with no previous-close test. Read in the 2013 and 2014
+  circulars. Banks measured LTV on the outstanding amount including accrued interest.
+
+**This changes the plan**
+
+- The plan says older loans stay under the older rules (NBFC paragraph 31). RBI deleted that
+  paragraph with effect from 1 April 2026, and the current text does not say what applies to
+  those loans. The tool must not state either answer as fact. Until RBI or a lender confirms
+  one, session 4 should calculate both and show the user which is which.
+- Bullet loans are capped at 12 months, so unrenewed ones sanctioned before 1 April 2026 all
+  end by 31 March 2027. The question mostly affects longer instalment loans after that.
+
+- For bullet loans, the total repayable at maturity also decides which LTV limit applies, not
+  only the LTV itself (`bullet-loan-tier-basis`). Session 4 needs this.
+
+**Decisions**
+
+- A rule is written once and cites a paragraph per lender type, so `source_url` and
+  `source_paragraph` in the YAML became `cite`. A built fact still has exactly one of each.
+- `check-sources` is not in CI: an RBI outage should not block a merge. Session 7's daily job
+  should run it.
+
+- For rural co-operative banks, RBI's current page has a blank where the 75% limit should be.
+  We cite its November 2025 version, which shows 75.
+
+**Open questions**
+
+- How are loans sanctioned before 1 April 2026 treated now?
+- Older rules for regional rural, local area and co-operative banks.
+- Does Annex II (the older rules, as a PDF) match our older rules? RBI's document server
+  blocks automated readers, so a person has to open it. Links are in the checklist.
+- Does IBJA allow a free, non-commercial tool to show its rate? Needed before session 3.
+
 ## Session 1: skeleton, CI and fact schema (2026-12-23)
 
 **Done**

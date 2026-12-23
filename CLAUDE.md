@@ -33,16 +33,30 @@ uv run ruff check .
 uv run pyright
 uv run pytest
 uv run goldloan build
-uv run goldloan search "paragraph 20"
+uv run goldloan search "reserve price" --lender nbfc
+uv run goldloan check-sources    # opens every source; needs the network, not in CI
 ```
 
 ## Facts
 
-- `facts/*.yaml` holds the facts, `src/goldloan/facts.py` the schema and checks, and
-  `src/goldloan/store.py` the SQLite build. `build/facts.db` is an output: never commit it.
+- `facts/documents.yaml` lists the sources; the other files in `facts/` hold the rules.
+  `cite` maps a document key to a paragraph, and each citation becomes one fact.
+- `src/goldloan/facts.py` has the schema and checks, `store.py` the SQLite build, and
+  `sources.py` the source check. `build/facts.db` is an output: never commit it.
+- `quote` is the source's exact words, as one string or a list. Run `check-sources` after
+  adding or changing one.
+- Every number in `value` must appear in a quote, or be listed in `unquoted_numbers` with a
+  reason. Store numbers as numbers, never inside a name or text. Ask the user before adding
+  exceptions.
+- That check cannot see two numbers swapped. `tests/test_critical_values.py` can: its values
+  are typed in by hand. Open the source before changing one, and never read them from `facts/`.
+- For a source the checker cannot read, such as a PDF, set `checked_by_hand` on the document.
+- RBI writes separate directions for each lender type, with different paragraph numbers. Cite
+  the current consolidated page (`BS_ViewMasDirections.aspx`), not the original circular.
+- Do not work around the bot check on `rbidocs.rbi.org.in`. Ask the user to open the PDF.
 - `as_of` is the day someone read the source. Change it only after reading it again.
 - When a rule changes, keep the old version: set its `effective_to`, then add a new entry
-  with the same `id` and `supersedes` set to that id. Versions of one id may not overlap.
+  with the same `id` and `supersedes` set to that id. Versions may not overlap for a lender.
 - `effective_from` is not enough to pick a loan's rule set. Lenders adopted the 2025 rules
-  on different dates, and older loans stay under the older rules.
+  on different dates, and how RBI now treats older loans is an open question.
 - An overdue `recheck_by` warns and does not fail the build.

@@ -1,0 +1,97 @@
+# Claims from the press, a rating agency and a lender. Show them as reported, never as rules.
+
+- id: auction-delay-reported
+  topic: Auction
+  statement: >-
+    Lenders may delay gold-loan auctions by up to two months, according to press reports. No
+    formal order suspends auctions or sets a period.
+  quote: >-
+    Any formal directive, however, has not been issued to suspend auctions or specify a
+    period of deferment. As a result, lenders may delay auctions for up to two months
+  value: 2
+  unit: months
+  cite:
+    bt-auction-delay: "opening section"
+  as_of: 2026-12-23
+  effective_from: 2026-12-23
+  confidence: reported
+  recheck_by: 2027-01-31
+
+- id: margin-call-share-by-state
+  topic: Market
+  statement: >-
+    Tamil Nadu, Telangana and Odisha accounted for nearly 71 per cent of the 53,406
+    margin-call notices that public-sector banks issued from April to September 2026.
+  quote:
+    - >-
+      Public sector banks (PSBs) issued 53,406 margin-call notices and 12,111 auction
+      notices during April-September FY27
+    - Tamil Nadu, Telangana and Odisha accounted for nearly 71% of these notices.
+  value: {"notices": 53406, "three_state_share_per_cent": 71}
+  unit: null
+  cite:
+    bt-margin-calls: "opening section"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  effective_to: 2026-09-30
+  confidence: reported
+  recheck_by: 2027-01-31
+
+- id: older-bank-farm-loans
+  topic: Loan to value
+  statement: >-
+    ICRA reported in April 2025 that banks could lend above the usual 75 per cent on farm
+    loans against gold, at a level set by their own policy. This is how ICRA described
+    practice under the older rules, not an RBI rule.
+  quote:
+    - >-
+      At present, banks can offer ‘agri gold loans’
+    - >-
+      at higher loan-to-value (LTV) ratio, as determined by their internal policy, vis-à-vis
+      other forms of gold loans.
+  value: "set_by_lender_policy"
+  unit: null
+  cite:
+    icra-banks: "PDF page 2"
+  as_of: 2026-12-23
+  effective_from: null
+  effective_to: 2026-03-31
+  confidence: reported
+  recheck_by: 2027-03-31
+
+- id: older-nbfc-ltv-practice
+  topic: Loan to value
+  statement: >-
+    ICRA reported in April 2025 that NBFCs read the older 75 per cent limit in different
+    ways, and that some worked out LTV only when the loan was given. This is reported
+    practice, not an RBI rule.
+  quote: >-
+    different practices are currently prevalent among NBFCs due to varied interpretations.
+    Some NBFCs have been adhering to the practice of calculating LTVs at the time of
+    origination.
+  value: "varied"
+  unit: null
+  cite:
+    icra-nbfcs: "PDF page 7"
+  as_of: 2026-12-23
+  effective_from: null
+  effective_to: 2026-03-31
+  confidence: reported
+  recheck_by: 2027-03-31
+
+- id: older-loans-lender-view
+  topic: Which rules apply
+  statement: >-
+    L&T Finance, an NBFC, says that loans sanctioned before a lender adopted the new rules
+    stay under the older ones. This is the view of one lender, not the RBI.
+  quote: >-
+    Loans sanctioned before a lender adopted the new directions continue to be governed by
+    the applicable earlier framework.
+  value: null
+  unit: null
+  cite:
+    lt-finance-2026-10: "FAQ on when the rules take effect"
+  as_of: 2026-12-23
+  effective_from: 2026-10-23
+  confidence: reported
+  recheck_by: 2027-01-31

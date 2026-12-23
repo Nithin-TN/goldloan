@@ -1,0 +1,244 @@
+# Rules that applied before the 2025 directions, for commercial banks and NBFCs.
+#
+# effective_to is the last day a lender could still be on these rules. Many moved earlier.
+# Not covered yet: older rules for regional rural, local area and co-operative banks.
+
+- id: older-ltv-limit
+  topic: Loan to value
+  statement: >-
+    Under the older rules, a bank could lend at most 75 per cent of the value of gold
+    jewellery, whatever the loan size. The circular does not mention farm loans, and banks
+    reportedly lent above 75 per cent on those (see older-bank-farm-loans).
+  quote: >-
+    75 per cent of the value of gold ornaments and jewellery
+  value: 75
+  unit: per cent
+  cite:
+    cb-2014-01: "2"
+  as_of: 2026-12-23
+  effective_from: 2014-01-20
+  effective_to: 2026-03-31
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: older-ltv-limit
+  topic: Loan to value
+  statement: >-
+    Under the older rules, a loan against gold jewellery could not exceed 75 per cent of its
+    value, whatever the loan size.
+  quote: >-
+    raise the LTV ratio to upto 75 percent for loans against the collateral of gold
+    jewellery
+  value: 75
+  unit: per cent
+  cite:
+    nbfc-2014-01: "2(i)"
+  as_of: 2026-12-23
+  effective_from: 2014-01-08
+  effective_to: 2026-03-31
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: older-gold-valuation-method
+  topic: Valuation
+  statement: >-
+    Under the older rules, gold jewellery was valued at the average closing price of 22
+    carat gold over the preceding 30 days, with lower purity valued in proportion. The
+    previous close was not used.
+  quote: >-
+    valued at the average of the closing price of 22 carat gold for the preceding 30 days as
+    quoted by
+  value: {"method": "average_close", "average_days": 30, "carat": 22}
+  unit: null
+  cite:
+    cb-2014-01: "3"
+  as_of: 2026-12-23
+  effective_from: 2014-01-20
+  effective_to: 2026-03-31
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: older-gold-valuation-method
+  topic: Valuation
+  statement: >-
+    Under the older rules, gold jewellery was valued at the average closing price of 22
+    carat gold over the preceding 30 days, with lower purity valued in proportion. The
+    previous close was not used.
+  quote: >-
+    valued at the average of the closing price of 22 carat gold for the preceding 30 days as
+    quoted by
+  value: {"method": "average_close", "average_days": 30, "carat": 22}
+  unit: null
+  cite:
+    nbfc-2013-09: "2(iii)"
+  as_of: 2026-12-23
+  effective_from: 2013-09-16
+  effective_to: 2026-03-31
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: older-ltv-maintained
+  topic: Loan to value
+  statement: >-
+    Under the older rules for non-agricultural loans, banks had to keep LTV at 75 per cent
+    throughout the loan, measured on the total outstanding including accrued interest.
+  quote: >-
+    LTV of 75 per cent shall be maintained throughout the tenure of the loan for all loans
+    extended against pledge of gold ornaments and jewellery for non-agricultural end uses.
+    The LTV ratio shall be computed against the total outstanding in the account, including
+    accrued interest
+  value: 75
+  unit: per cent
+  cite:
+    cb-2014-07: "3"
+  as_of: 2026-12-23
+  effective_from: 2014-07-22
+  effective_to: 2026-03-31
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: older-auction-reserve-price
+  topic: Auction
+  statement: >-
+    Under the older rules, the reserve price at an NBFC auction had to be at least 85 per
+    cent of the previous 30-day average closing price of 22 carat gold.
+  quote: >-
+    should not be less than 85% of the previous 30 day average closing price of 22 carat
+    gold
+  value: 85
+  unit: per cent
+  cite:
+    nbfc-2013-09: "2(v)"
+  as_of: 2026-12-23
+  effective_from: 2013-09-16
+  effective_to: 2026-03-31
+  confidence: verified
+  recheck_by: 2027-03-31
+
+# The June 2025 circular. The RBI repealed it on 28 November 2025 "with immediate effect"
+# (withdrawal-2025-11, paragraph 3), so its last day was 27 November 2025.
+
+- id: auction-current-value
+  topic: Auction
+  statement: >-
+    From 6 June to 27 November 2025, the RBI defined the "current value" behind an auction
+    reserve price as the value under its gold valuation rules. This is not today's rule: the
+    current directions use the term without defining it.
+  quote:
+    - shall not be less than 90 per cent of its current value
+    - Calculated in accordance with paragraphs 17 and 18 of these Directions.
+  value: "gold-valuation-method"
+  unit: null
+  cite:
+    circular-2025-06: "footnote 8 to paragraph 40"
+  as_of: 2026-12-23
+  effective_from: 2025-06-06
+  effective_to: 2025-11-27
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: older-loans-transition
+  topic: Which rules apply
+  statement: >-
+    From 6 June to 27 November 2025, the RBI's circular for all lenders said that loans
+    sanctioned before a lender adopted the new rules stayed under the older ones. Separate
+    directions for each type of lender replaced it on 28 November 2025.
+  quote: >-
+    Loans sanctioned prior to the date of adoption of the Directions by the RE shall continue
+    to be governed by the extant guidelines applicable before the issuance of these
+    Directions.
+  value: null
+  unit: null
+  cite:
+    circular-2025-06: "4"
+  as_of: 2026-12-23
+  effective_from: 2025-06-06
+  effective_to: 2025-11-27
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: older-loans-transition
+  topic: Which rules apply
+  statement: >-
+    From 28 November 2025 to 31 March 2026, the directions said that loans sanctioned before a
+    lender adopted the new rules stayed under the older ones. The RBI deleted this paragraph
+    with effect from 1 April 2026, and the current text does not say how those loans are now
+    treated.
+  quote: >-
+    shall be complied with as expeditiously as possible but no later than April 1, 2026.
+    Loans sanctioned prior to the date of adoption of
+  value: null
+  unit: null
+  cite:
+    sfb-credit-2025-11: "32"
+    rrb-credit-2025-11: "31"
+    ucb-credit-2025-11: "31"
+    rcb-credit-2025-11: "31"
+    nbfc-credit-2025-11: "31"
+  as_of: 2026-12-23
+  effective_from: 2025-11-28
+  effective_to: 2026-03-31
+  confidence: verified
+  recheck_by: 2027-03-31
+  supersedes: older-loans-transition
+
+- id: older-loans-transition
+  topic: Which rules apply
+  statement: >-
+    From 28 November 2025, the directions for local area banks left out the sentence that kept
+    earlier loans under the older rules. They gave only the deadline of 1 April 2026. The
+    RBI's text for these banks has been silent on earlier loans since then.
+  quote: >-
+    Instructions contained in this Chapter shall be complied with as expeditiously as possible
+    but no later than April 1, 2026.
+  value: null
+  unit: null
+  cite:
+    lab-credit-2025-11: "31"
+  as_of: 2026-12-23
+  effective_from: 2025-11-28
+  effective_to: 2026-03-31
+  confidence: verified
+  recheck_by: 2027-03-31
+  supersedes: older-loans-transition
+
+# The RBI's archived page for commercial banks loads without its text.
+- id: older-loans-transition
+  topic: Which rules apply
+  statement: >-
+    What the November 2025 directions for commercial banks said about loans sanctioned earlier
+    is not confirmed on the RBI's site. The RBI deleted the paragraph with effect from 1 April
+    2026, and the current text does not say how those loans are now treated.
+  quote: null
+  value: null
+  unit: null
+  cite:
+    cb-credit-2025-11: "32"
+  as_of: 2026-12-23
+  effective_from: 2025-11-28
+  effective_to: 2026-03-31
+  confidence: unverified
+  recheck_by: 2027-03-31
+  supersedes: older-loans-transition
+
+- id: june-2025-circular-repealed
+  topic: Which rules apply
+  statement: >-
+    On 28 November 2025 the RBI repealed the circulars that its new directions replaced, with
+    immediate effect. Its list of withdrawn circulars includes the June 2025 gold loan
+    circular. Action already taken under a repealed circular stays governed by it; the RBI
+    does not say whether that covers loans already sanctioned.
+  quote:
+    - are withdrawn by the Reserve Bank with immediate effect and are hereby repealed.
+    - >-
+      any action taken or purported to have been taken, or initiated under the repealed
+      Directions, instructions, or guidelines shall continue to be governed by the provisions
+      thereof.
+  value: null
+  unit: null
+  cite:
+    withdrawal-2025-11: "3 and 4"
+  as_of: 2026-12-23
+  effective_from: 2025-11-28
+  confidence: verified
+  recheck_by: 2027-03-31

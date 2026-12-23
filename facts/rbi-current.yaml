@@ -1,0 +1,1033 @@
+# The RBI's rules for loans against gold and silver, in force from 1 April 2026.
+#
+# The RBI writes separate directions for each type of lender. The rules are the same in
+# all seven; only the paragraph numbers differ. Loan and LTV rules are in the Credit
+# Facilities directions, and auction and borrower rules in Responsible Business Conduct.
+#
+# Lenders could adopt these rules earlier than 1 April 2026.
+
+- id: gold-valuation-method
+  topic: Valuation
+  statement: >-
+    Gold or silver is valued at the reference price for its actual purity: the lower of the
+    average closing price over the preceding 30 days and the closing price on the preceding
+    day. The price must be published by IBJA or by a commodity exchange regulated by SEBI.
+  quote:
+    - >-
+      shall be valued based on the reference price corresponding to its actual purity
+      (caratage). For this purpose, the lower of
+    - >-
+      the average closing price for gold or silver, as the case may be, of that specific
+      purity over the preceding 30 days
+    - >-
+      the closing price for gold or silver, as the case may be, of that specific purity on
+      the preceding day
+  value: {"method": "lower_of", "inputs": ["average_close", "preceding_day_close"], "average_days": 30}
+  unit: null
+  cite:
+    cb-credit: "41"
+    sfb-credit: "41"
+    lab-credit: "40"
+    rrb-credit: "40"
+    ucb-credit: "40"
+    rcb-credit: "40"
+    nbfc-credit: "40"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+  supersedes: older-gold-valuation-method
+
+- id: gold-purity-adjustment
+  topic: Valuation
+  statement: >-
+    If no price is published for the exact purity, the lender uses the price for the nearest
+    available purity and adjusts the weight in proportion.
+  quote: >-
+    the lender shall use the published price available for the nearest available purity and
+    proportionately adjust the weight of the collateral based on its actual purity
+  value: true
+  unit: null
+  cite:
+    cb-credit: "42"
+    sfb-credit: "42"
+    lab-credit: "41"
+    rrb-credit: "41"
+    ucb-credit: "41"
+    rcb-credit: "41"
+    nbfc-credit: "41"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: gold-intrinsic-value-only
+  topic: Valuation
+  statement: >-
+    Only the gold or silver content counts towards the value. Stones, gems and other costs
+    add nothing.
+  quote: >-
+    only the intrinsic value of the gold or silver contained in the eligible collateral
+    shall be reckoned and no other cost elements, such as precious stones or gems, shall be
+    added thereto.
+  value: true
+  unit: null
+  cite:
+    cb-credit: "43"
+    sfb-credit: "43"
+    lab-credit: "42"
+    rrb-credit: "42"
+    ucb-credit: "42"
+    rcb-credit: "42"
+    nbfc-credit: "42"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: ltv-limits
+  topic: Loan to value
+  statement: >-
+    The maximum LTV for a consumption loan depends on the total consumption loans of the
+    borrower: 85 per cent up to ₹2.5 lakh, 80 per cent above ₹2.5 lakh and up to ₹5 lakh,
+    and 75 per cent above ₹5 lakh. For a bullet repayment loan, the amount that sets the
+    limit is the total repayable at maturity.
+  quote: >-
+    The maximum LTV ratio in respect of consumption loans against the eligible collateral
+    shall not exceed LTV ratios as provided in the table below: Total consumption loan amount
+    per borrower Maximum LTV ratio ≤ ₹2.5 lakh 85 per cent > ₹2.5 lakh & ≤ ₹5 lakh 80 per
+    cent > ₹5 lakh 75 per cent
+  value:
+    - {above_inr: 0, up_to_inr: 250000, max_ltv: 85}
+    - {above_inr: 250000, up_to_inr: 500000, max_ltv: 80}
+    - {above_inr: 500000, up_to_inr: null, max_ltv: 75}
+  unquoted_numbers: {0: The table gives no lower bound for its first row}
+  unit: per cent
+  cite:
+    cb-credit: "44"
+    sfb-credit: "44"
+    lab-credit: "43"
+    rrb-credit: "43"
+    ucb-credit: "43"
+    nbfc-credit: "43"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+  supersedes: older-ltv-limit
+
+# All six other lender types say 75.
+- id: ltv-limits
+  topic: Loan to value
+  statement: >-
+    The maximum LTV for a consumption loan depends on the total consumption loans of the
+    borrower: 85 per cent up to ₹2.5 lakh, 80 per cent above ₹2.5 lakh and up to ₹5 lakh,
+    and 75 per cent above ₹5 lakh. For a bullet repayment loan, the amount that sets the
+    limit is the total repayable at maturity. This comes from the RBI's November 2025 text for
+    rural co-operative banks, because its current page has a blank where 75 should be.
+  quote: >-
+    The maximum LTV ratio in respect of consumption loans against the eligible collateral
+    shall not exceed LTV ratios as provided in the table below: Total consumption loan amount
+    per borrower Maximum LTV ratio ≤ ₹2.5 lakh 85 per cent > ₹2.5 lakh & ≤ ₹5 lakh 80 per
+    cent > ₹5 lakh 75 per cent
+  value:
+    - {above_inr: 0, up_to_inr: 250000, max_ltv: 85}
+    - {above_inr: 250000, up_to_inr: 500000, max_ltv: 80}
+    - {above_inr: 500000, up_to_inr: null, max_ltv: 75}
+  unquoted_numbers: {0: The table gives no lower bound for its first row}
+  unit: per cent
+  cite:
+    rcb-credit-2025-11: "43"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+  supersedes: older-ltv-limit
+
+- id: bullet-loan-ltv-basis
+  topic: Loan to value
+  statement: >-
+    LTV is the outstanding loan divided by the value of the pledged gold on that day. For a
+    bullet repayment loan, where principal and interest are both due at the end, it uses the
+    total repayable at maturity instead of the amount outstanding.
+  # The lenders' texts differ: "the loan amount" or "the amount", "repayable" or "payable".
+  quote:
+    - In case of bullet repayment loans, however, the LTV calculation, and
+    - amount, shall take into account the total amount
+    - payable at maturity.
+  value: "total_repayable_at_maturity"
+  unit: null
+  cite:
+    cb-credit: "44"
+    sfb-credit: "44"
+    lab-credit: "43"
+    rrb-credit: "43"
+    ucb-credit: "43"
+    rcb-credit: "43"
+    nbfc-credit: "43"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: bullet-loan-tier-basis
+  topic: Loan to value
+  statement: >-
+    For a bullet repayment loan, the loan amount that decides which LTV limit applies is the
+    total repayable at maturity, not the amount outstanding.
+  # The lenders' texts differ: "the loan amount" or "the amount", "repayable" or "payable".
+  quote:
+    - In case of bullet repayment loans, however, the LTV calculation, and
+    - amount, shall take into account the total amount
+    - payable at maturity.
+  value: "total_repayable_at_maturity"
+  unit: null
+  cite:
+    cb-credit: "44"
+    sfb-credit: "44"
+    lab-credit: "43"
+    rrb-credit: "43"
+    ucb-credit: "43"
+    rcb-credit: "43"
+    nbfc-credit: "43"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: ltv-maintained-through-tenor
+  topic: Loan to value
+  statement: >-
+    For consumption loans, the LTV limit applies throughout the loan, not only on the day it
+    is sanctioned.
+  quote: >-
+    The prescribed LTV ratio shall be maintained on an ongoing basis throughout the tenor of
+    the loan.
+  value: true
+  unit: null
+  cite:
+    cb-credit: "45"
+    sfb-credit: "45"
+    lab-credit: "44"
+    rrb-credit: "44"
+    ucb-credit: "44"
+    rcb-credit: "44"
+    nbfc-credit: "44"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+  supersedes: older-ltv-maintained
+
+- id: ltv-breach-action-is-lender-policy
+  topic: Loan to value
+  statement: >-
+    The lender's own credit policy must say what it does when the LTV limit is breached. The
+    RBI sets no fixed steps or number of days here.
+  quote: >-
+    action to be taken in cases of breach of LTV ratio
+  value: null
+  unit: null
+  cite:
+    cb-credit: "33"
+    sfb-credit: "33"
+    lab-credit: "32"
+    rrb-credit: "32"
+    ucb-credit: "32"
+    rcb-credit: "32"
+    nbfc-credit: "32"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: renewal-and-top-up-conditions
+  topic: Loan terms
+  statement: >-
+    A loan may be renewed or topped up only at the formal request of the borrower, after a
+    credit assessment, within the LTV limit, and while the loan is classified as standard. A
+    bullet repayment loan may be renewed only after the accrued interest is paid.
+  quote: >-
+    Such renewal or top-up shall be permitted only within the permissible LTV, and provided
+    the loan is classified as standard. Further, renewal of bullet repayment loan shall be
+    allowed only after payment of accrued interest, if any.
+  value: null
+  unit: null
+  cite:
+    cb-credit: "35"
+    sfb-credit: "35"
+    lab-credit: "34"
+    rrb-credit: "34"
+    ucb-credit: "34"
+    rcb-credit: "34"
+    nbfc-credit: "34"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: bullet-loan-tenor
+  topic: Loan terms
+  statement: >-
+    A consumption loan with bullet repayment may run for at most 12 months, and may then be
+    renewed.
+  quote: >-
+    Tenor of consumption loans in the nature of bullet repayment loans shall be capped at 12
+    months
+  value: 12
+  unit: months
+  cite:
+    cb-credit: "39"
+    sfb-credit: "39"
+    lab-credit: "38"
+    rrb-credit: "38"
+    ucb-credit: "38"
+    rcb-credit: "38"
+    nbfc-credit: "38"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: collateral-weight-limits
+  topic: Loan terms
+  statement: >-
+    Across all loans to one borrower, pledged ornaments may weigh at most 1 kg of gold or 10
+    kg of silver, and pledged coins at most 50 g of gold or 500 g of silver.
+  quote:
+    - shall not exceed 1 kilogram for gold ornaments, and 10 kilograms for silver ornaments.
+    - shall not exceed 50 grams in case of gold coins, and 500 grams in case of silver coins.
+  value: {"gold_ornaments": 1000, "silver_ornaments": 10000, "gold_coins": 50, "silver_coins": 500}
+  unit: grams
+  cite:
+    cb-credit: "40"
+    sfb-credit: "40"
+    lab-credit: "39"
+    rrb-credit: "39"
+    ucb-credit: "39"
+    rcb-credit: "39"
+    nbfc-credit: "39"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: credit-assessment-threshold
+  topic: Loan terms
+  statement: >-
+    A detailed credit assessment, including repayment capacity, is required when total loans
+    against gold or silver to a borrower are above ₹2.5 lakh.
+  quote: >-
+    shall be undertaken in case the total loan amount against eligible collateral is above
+    ₹2.5 lakh to a borrower.
+  value: 250000
+  unit: INR
+  cite:
+    cb-credit: "34"
+    sfb-credit: "34"
+    lab-credit: "33"
+    rrb-credit: "33"
+    ucb-credit: "33"
+    rcb-credit: "33"
+    nbfc-credit: "33"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: no-loans-against-bullion
+  topic: Loan terms
+  statement: >-
+    Lenders may not lend against primary gold or silver, such as bars, or against financial
+    assets backed by it. Jewellery, ornaments and coins are allowed.
+  quote: >-
+    against primary gold or silver or financial assets backed by primary gold or silver.
+  value: true
+  unit: null
+  cite:
+    cb-credit: "36"
+    sfb-credit: "36"
+    lab-credit: "35"
+    rrb-credit: "35"
+    ucb-credit: "35"
+    rcb-credit: "35"
+    nbfc-credit: "35"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: no-repledging
+  topic: Borrower rights
+  statement: >-
+    A lender may not raise its own loans by re-pledging the gold or silver its borrowers
+    pledged.
+  quote: >-
+    Avail loans by re-pledging gold or silver pledged to it by its borrowers.
+  value: true
+  unit: null
+  cite:
+    cb-credit: "38"
+    sfb-credit: "38"
+    lab-credit: "37"
+    rrb-credit: "37"
+    ucb-credit: "37"
+    rcb-credit: "37"
+    nbfc-credit: "37"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: published-valuation-method
+  topic: Borrower rights
+  statement: >-
+    The lender must show on its website how it works out net weight and which price it uses
+    to value the gold for LTV.
+  quote: >-
+    display on its website the methodology adopted by it for determination of net weight
+  value: true
+  unit: null
+  cite:
+    cb-conduct: "365"
+    sfb-conduct: "365"
+    lab-conduct: "184"
+    rrb-conduct: "384"
+    ucb-conduct: "273"
+    rcb-conduct: "325"
+    nbfc-conduct: "45"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: assay-with-borrower-present
+  topic: Borrower rights
+  statement: >-
+    The borrower must be present when the gold is tested at sanction, and deductions for
+    stones and fastenings must be explained.
+  quote: >-
+    ensure presence of the borrower(s) while assaying the collateral at the time of
+    sanctioning the loan.
+  value: true
+  unit: null
+  cite:
+    cb-conduct: "366"
+    sfb-conduct: "366"
+    lab-conduct: "185"
+    rrb-conduct: "385"
+    ucb-conduct: "274"
+    rcb-conduct: "326"
+    nbfc-conduct: "46"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: loan-agreement-contents
+  topic: Borrower rights
+  statement: >-
+    The loan agreement must describe the gold and its value, the auction procedure and what
+    leads to one, the notice period before an auction, when the gold is returned, the refund
+    of any surplus, and all charges.
+  quote: >-
+    the notice period which shall be allowed to the borrower for repayment or settlement of
+    loan before the auction is conducted
+  value: null
+  unit: null
+  cite:
+    cb-conduct: "369"
+    sfb-conduct: "369"
+    lab-conduct: "188"
+    rrb-conduct: "388"
+    ucb-conduct: "277"
+    rcb-conduct: "329"
+    nbfc-conduct: "49"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: assay-certificate
+  topic: Borrower rights
+  statement: >-
+    The lender must give the borrower a certificate of the purity, gross and net weight,
+    deductions, damage, image and value of the gold at sanction.
+  quote: >-
+    prepare a certificate or e-certificate in duplicate on its letterhead regarding the
+    assay of the collateral
+  value: true
+  unit: null
+  cite:
+    cb-conduct: "370"
+    sfb-conduct: "370"
+    lab-conduct: "189"
+    rrb-conduct: "389"
+    ucb-conduct: "278"
+    rcb-conduct: "330"
+    nbfc-conduct: "50"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: communication-language
+  topic: Borrower rights
+  statement: >-
+    The lender must communicate with the borrower in the language of the region or one the
+    borrower chooses.
+  quote: >-
+    shall be in the language of the region or in a language as chosen by the borrower.
+  value: true
+  unit: null
+  cite:
+    cb-conduct: "371"
+    sfb-conduct: "371"
+    lab-conduct: "190"
+    rrb-conduct: "390"
+    ucb-conduct: "279"
+    rcb-conduct: "331"
+    nbfc-conduct: "51"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: collateral-release-time
+  topic: Borrower rights
+  statement: >-
+    After full repayment or settlement, the gold must be returned the same day, and in any
+    case within seven working days.
+  quote: >-
+    on the same day but in any case, not exceeding a maximum period of seven working days
+    upon full repayment or settlement of the loan.
+  value: 7
+  unit: working days
+  cite:
+    cb-conduct: "377"
+    sfb-conduct: "377"
+    lab-conduct: "196"
+    rrb-conduct: "397"
+    ucb-conduct: "285"
+    rcb-conduct: "338"
+    nbfc-conduct: "58"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: late-release-compensation
+  topic: Borrower rights
+  statement: >-
+    If the lender is at fault for returning the gold late, it must compensate the borrower
+    ₹5,000 for each day of delay beyond the time allowed for returning it. That time is the
+    same day, and at most seven working days, after full repayment.
+  quote: >-
+    at the rate of ₹5,000 for each day of delay
+  value: 5000
+  unit: INR per day
+  cite:
+    cb-conduct: "388"
+    sfb-conduct: "388"
+    lab-conduct: "207"
+    rrb-conduct: "408"
+    ucb-conduct: "296"
+    rcb-conduct: "349"
+    nbfc-conduct: "69"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: damaged-gold-repair
+  topic: Borrower rights
+  statement: >-
+    If the lender damages the pledged gold during the loan, the lender pays for the repair.
+  quote: >-
+    the cost of repair shall be borne by the
+  value: true
+  unit: null
+  cite:
+    cb-conduct: "386"
+    sfb-conduct: "386"
+    lab-conduct: "205"
+    rrb-conduct: "406"
+    ucb-conduct: "294"
+    rcb-conduct: "347"
+    nbfc-conduct: "67"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: lost-gold-compensation
+  topic: Borrower rights
+  statement: >-
+    If the pledged gold is lost, or found short in quantity or purity, the lender must
+    suitably compensate the borrower.
+  quote: >-
+    shall suitably compensate the borrower(s)
+  value: true
+  unit: null
+  cite:
+    cb-conduct: "387"
+    sfb-conduct: "387"
+    lab-conduct: "206"
+    rrb-conduct: "407"
+    ucb-conduct: "295"
+    rcb-conduct: "348"
+    nbfc-conduct: "68"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: auction-policy-contents
+  topic: Auction
+  statement: >-
+    The lender's own policy must set what triggers an auction, when notice is served, how
+    the auction is held, and how long the borrower has to settle before it.
+  quote: >-
+    auction procedure specifying, inter alia, the trigger event for the auction of eligible
+    collateral
+  value: null
+  unit: null
+  cite:
+    cb-conduct: "363"
+    sfb-conduct: "363"
+    lab-conduct: "182"
+    rrb-conduct: "382"
+    ucb-conduct: "271"
+    rcb-conduct: "323"
+    nbfc-conduct: "43"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: auction-notice
+  topic: Auction
+  statement: >-
+    The lender must give the borrower, or the legal heirs, adequate notice to repay before
+    starting an auction. The RBI sets no number of days. If the lender cannot find them
+    despite its best efforts, the auction may go ahead only one month after a public notice.
+  quote:
+    - shall give adequate notice to the borrower(s) / legal heir(s)
+    - >-
+      unable to locate the borrower(s) / legal heir(s) despite best efforts and even after
+      issuance of a public notice, it may proceed with the auction, provided that a period of
+      one month has lapsed from the date of the public notice.
+  value: {"notice_days": null, "months_after_public_notice": 1}
+  unit: null
+  cite:
+    cb-conduct: "379"
+    sfb-conduct: "379"
+    lab-conduct: "198"
+    rrb-conduct: "399"
+    ucb-conduct: "287"
+    rcb-conduct: "340"
+    nbfc-conduct: "60"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: auction-advertisement
+  topic: Auction
+  statement: >-
+    The auction must be advertised in at least two newspapers: one in the regional language
+    and one national daily.
+  quote: >-
+    at least two newspapers, one in the regional language and another in a national daily.
+  value: 2
+  unit: newspapers
+  cite:
+    cb-conduct: "380"
+    sfb-conduct: "380"
+    lab-conduct: "199"
+    rrb-conduct: "400"
+    ucb-conduct: "288"
+    rcb-conduct: "341"
+    nbfc-conduct: "61"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: auction-reserve-price
+  topic: Auction
+  statement: >-
+    The reserve price must be at least 90 per cent of the current value of the gold, or at
+    least 85 per cent once auctions have failed twice. The current directions do not define
+    "current value".
+  quote:
+    - which shall not be less than 90 per cent of its current value.
+    - >-
+      in case auctions fail twice, a reserve price not less than 85 per cent of its current
+      value shall be adopted.
+  value: {"first_auctions": 90, "after_two_failed": 85}
+  unit: per cent
+  cite:
+    cb-conduct: "382"
+    sfb-conduct: "382"
+    lab-conduct: "201"
+    rrb-conduct: "402"
+    ucb-conduct: "290"
+    rcb-conduct: "343"
+    nbfc-conduct: "63"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+  supersedes: older-auction-reserve-price
+
+- id: auction-location
+  topic: Auction
+  statement: >-
+    The first auction must be held in person in the district of the lending branch. If it
+    fails, the next may be in an adjoining district or online.
+  quote:
+    - >-
+      The first auction shall be conducted physically in the same district in which the
+      lending branch is located.
+    - in case of failure of first auction,
+    - may conduct the auction in an adjoining district or conduct online auction.
+  value: null
+  unit: null
+  cite:
+    cb-conduct: "383"
+    sfb-conduct: "383"
+    lab-conduct: "202"
+    rrb-conduct: "403"
+    ucb-conduct: "291"
+    rcb-conduct: "344"
+    nbfc-conduct: "64"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: auction-no-related-bidders
+  topic: Auction
+  statement: >-
+    The lender and its related parties may not take part in the auction.
+  quote: >-
+    shall not participate in the auctions to ensure that there is no potential conflict of
+    interest.
+  value: true
+  unit: null
+  cite:
+    cb-conduct: "384"
+    sfb-conduct: "384"
+    lab-conduct: "203"
+    rrb-conduct: "404"
+    ucb-conduct: "292"
+    rcb-conduct: "345"
+    nbfc-conduct: "65"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: auction-surplus-refund
+  topic: Auction
+  statement: >-
+    After the auction the lender must give the borrower full details, and refund any surplus
+    within seven working days of receiving the full proceeds.
+  quote: >-
+    within a maximum period of seven working days from the date of receipt of the full
+    auction proceeds.
+  value: 7
+  unit: working days
+  cite:
+    cb-conduct: "385"
+    sfb-conduct: "385"
+    lab-conduct: "204"
+    rrb-conduct: "405"
+    ucb-conduct: "293"
+    rcb-conduct: "346"
+    nbfc-conduct: "66"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: auction-shortfall
+  topic: Auction
+  statement: >-
+    If the auction does not cover the dues, the lender may recover the shortfall from the
+    borrower under the terms of the loan agreement.
+  quote: >-
+    may recover shortfall, if any, as per terms of the loan agreement.
+  value: true
+  unit: null
+  cite:
+    cb-conduct: "385"
+    sfb-conduct: "385"
+    lab-conduct: "204"
+    rrb-conduct: "405"
+    ucb-conduct: "293"
+    rcb-conduct: "346"
+    nbfc-conduct: "66"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: unclaimed-gold
+  topic: Borrower rights
+  statement: >-
+    Gold still with the lender two years after full repayment is treated as unclaimed.
+  quote: >-
+    beyond two years from the date of full repayment or settlement of loan shall be treated
+    as unclaimed.
+  value: 2
+  unit: years
+  cite:
+    cb-conduct: "390"
+    sfb-conduct: "390"
+    lab-conduct: "209"
+    rrb-conduct: "410"
+    ucb-conduct: "298"
+    rcb-conduct: "351"
+    nbfc-conduct: "71"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: bullet-loan-definition
+  topic: Loan terms
+  statement: >-
+    A bullet repayment loan is one where both principal and interest are due when the loan
+    matures.
+  quote: >-
+    means loans where both principal and interest are due for payment at the maturity of the
+    loan.
+  value: null
+  unit: null
+  cite:
+    cb-credit: "4(1)(v)"
+    sfb-credit: "4(1)(v)"
+    lab-credit: "4(1)(iii)"
+    rrb-credit: "4(1)(iii)"
+    ucb-credit: "4(1)(v)"
+    rcb-credit: "4(1)(iii)"
+    nbfc-credit: "4(1)(iv)"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: consumption-loan-definition
+  topic: Loan terms
+  statement: >-
+    A consumption loan is any permitted loan that is not an income-generating loan.
+  quote: >-
+    means any permissible loan that does not fit the definition of ‘income generating loan’
+  value: null
+  unit: null
+  cite:
+    cb-credit: "4(1)(viii)"
+    sfb-credit: "4(1)(viii)"
+    lab-credit: "4(1)(vi)"
+    rrb-credit: "4(1)(vi)"
+    ucb-credit: "4(1)(viii)"
+    rcb-credit: "4(1)(vi)"
+    nbfc-credit: "4(1)(vi)"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: income-generating-loan-definition
+  topic: Loan terms
+  statement: >-
+    An income-generating loan is one for productive economic activity, such as farm credit,
+    business loans, or loans to create or buy productive assets.
+  quote: >-
+    means loans extended for the purpose of productive economic activities, such as farm
+    credit, loans for business or commercial purposes, loans for creation or acquisition of
+    productive assets etc.
+  value: null
+  unit: null
+  cite:
+    cb-credit: "4(1)(xviii)"
+    sfb-credit: "4(1)(xix)"
+    lab-credit: "4(1)(xiii)"
+    rrb-credit: "4(1)(xii)"
+    ucb-credit: "4(1)(xviii)"
+    rcb-credit: "4(1)(xiii)"
+    nbfc-credit: "4(1)(xv)"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: no-ltv-limit-for-income-generating
+  topic: Loan to value
+  statement: >-
+    The limits of 85, 80 and 75 per cent cover only consumption loans. These directions set
+    no LTV limit for income-generating loans, such as farm credit. The lender's own policy
+    must set one.
+  quote:
+    - >-
+      maximum LTV ratio permissible for such loans
+    - >-
+      The maximum LTV ratio in respect of consumption loans against the eligible collateral
+  value: "set_by_lender_policy"
+  unit: null
+  cite:
+    cb-credit: "33 and 44"
+    sfb-credit: "33 and 44"
+    lab-credit: "32 and 43"
+    rrb-credit: "32 and 43"
+    ucb-credit: "32 and 43"
+    rcb-credit: "32 and 43"
+    nbfc-credit: "32 and 43"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: loss-reported-to-borrower
+  topic: Borrower rights
+  statement: >-
+    If pledged gold is lost, or found damaged or short in quantity or purity, the lender
+    must record it, and promptly tell the borrower or legal heirs. It must also tell them
+    how they will be compensated.
+  quote:
+    - >-
+      cases involving loss of gold or silver collateral and any deterioration or discrepancy
+      in quantity or purity
+    - >-
+      shall be recorded and communicated promptly to the borrower(s) / legal heir(s). The
+      process for making reimbursement or compensation as per the policy or SOP shall also
+      be communicated
+  value: true
+  unit: null
+  cite:
+    cb-conduct: "367"
+    sfb-conduct: "367"
+    lab-conduct: "186"
+    rrb-conduct: "386"
+    ucb-conduct: "275"
+    rcb-conduct: "327"
+    nbfc-conduct: "47"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: witness-for-illiterate-borrower
+  topic: Borrower rights
+  statement: >-
+    If the borrower cannot read, the important terms must be explained in front of a witness
+    who does not work for the lender.
+  quote: >-
+    For an illiterate borrower, important terms and conditions shall be explained in the
+    presence of a witness, who shall not be an employee of the
+  value: true
+  unit: null
+  cite:
+    cb-conduct: "371"
+    sfb-conduct: "371"
+    lab-conduct: "190"
+    rrb-conduct: "390"
+    ucb-conduct: "279"
+    rcb-conduct: "331"
+    nbfc-conduct: "51"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: late-release-reasons
+  topic: Borrower rights
+  statement: >-
+    If the gold is returned late and the lender is not at fault, the lender must tell the
+    borrower or legal heirs why.
+  quote: >-
+    it shall communicate reasons for such delay to the borrower(s) / legal heir(s).
+  value: true
+  unit: null
+  cite:
+    cb-conduct: "388"
+    sfb-conduct: "388"
+    lab-conduct: "207"
+    rrb-conduct: "408"
+    ucb-conduct: "296"
+    rcb-conduct: "349"
+    nbfc-conduct: "69"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: other-compensation-still-available
+  topic: Borrower rights
+  statement: >-
+    Compensation under these directions does not stop a borrower or legal heir from claiming
+    any other compensation the law allows.
+  quote: >-
+    shall be without prejudice to the rights of a borrower / legal heir to get any other
+    compensation as per any applicable law.
+  value: true
+  unit: null
+  cite:
+    cb-conduct: "389"
+    sfb-conduct: "389"
+    lab-conduct: "208"
+    rrb-conduct: "409"
+    ucb-conduct: "297"
+    rcb-conduct: "350"
+    nbfc-conduct: "70"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: ombudsman-complaint
+  topic: Borrower rights
+  statement: >-
+    A borrower can complain to the RBI Ombudsman free of charge, after first complaining to
+    the lender. They can go once the lender has not replied for 30 days, or sooner if they
+    are unhappy with its reply. They must do so within 90 days of the end of that wait or of
+    the lender's last message, whichever is later. Another RBI rule may set a longer wait.
+    The Ombudsman does not take complaints about a lender's commercial judgment, which a
+    lender may argue covers an auction or a margin call. The FAQ covers commercial, regional
+    rural, state co-operative and central co-operative banks, urban co-operative banks that
+    are scheduled or have deposits of ₹50 crore or more, and NBFCs that take deposits, or
+    that deal with customers and have assets of ₹100 crore or more. Housing finance
+    companies are not covered. Small finance banks and local area banks are not named in the
+    FAQ. Check on the RBI's complaint site, https://cms.rbi.org.in.
+  quote:
+    - >-
+      Banks: all Commercial Banks, Regional Rural Banks, State Co-operative Banks, Central
+      Co-operative Banks, Scheduled Primary (Urban) Co-operative Banks, and Non-Scheduled
+      Primary (Urban) Co-operative Banks with deposit size of Rs 50 crore and above
+    - >-
+      NBFCs: all NBFCs registered with RBI, excluding Housing Finance Companies,
+    - >-
+      which either are authorized to accept deposits or have customer interface with asset
+      size of Rs 100 crore and above
+    - >-
+      Matters relating to commercial judgment or decision of a Regulated Entity.
+    - >-
+      if the complainant has not received any reply within 30 days or within the time
+      specified by RBI, NPCI or Card Network guidelines, if any, whichever is higher, after
+      the Regulated Entity received the complaint; or if the complainant is not satisfied
+      with the reply/resolution
+    - >-
+      within 90 days from the date on which the above timeline expires or the date of the
+      last communication from the concerned Regulated Entity, whichever is later.
+    - >-
+      There is no charge or fee for filing or resolving complaints
+  value: {"reply_wait_days": 30, "file_within_days": 90, "free": true}
+  unit: null
+  cite:
+    ombudsman-faq: "13, 16, 17 and 21"
+  as_of: 2026-12-23
+  effective_from: 2026-07-01
+  confidence: verified
+  recheck_by: 2027-03-31

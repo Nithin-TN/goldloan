@@ -1,0 +1,152 @@
+# Every document a fact may cite.
+#
+# The RBI pages under "Current directions" always show the latest text, so an amendment
+# can change a paragraph or its number. `goldloan check-sources` catches that.
+
+# Current directions
+- key: cb-credit
+  title: RBI Commercial Banks Credit Facilities Directions 2025
+  url: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13156
+  lender: commercial-bank
+- key: sfb-credit
+  title: RBI Small Finance Banks Credit Facilities Directions 2025
+  url: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13124
+  lender: small-finance-bank
+- key: lab-credit
+  title: RBI Local Area Banks Credit Facilities Directions 2025
+  url: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13078
+  lender: local-area-bank
+- key: rrb-credit
+  title: RBI Regional Rural Banks Credit Facilities Directions 2025
+  url: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13053
+  lender: regional-rural-bank
+- key: ucb-credit
+  title: RBI Urban Co-operative Banks Credit Facilities Directions 2025
+  url: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13028
+  lender: urban-cooperative-bank
+- key: rcb-credit
+  title: RBI Rural Co-operative Banks Credit Facilities Directions 2025
+  url: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13002
+  lender: rural-cooperative-bank
+- key: nbfc-credit
+  title: RBI Non-Banking Financial Companies Credit Facilities Directions 2025
+  url: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12957
+  lender: nbfc
+- key: cb-conduct
+  title: RBI Commercial Banks Responsible Business Conduct Directions 2025
+  url: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13140
+  lender: commercial-bank
+- key: sfb-conduct
+  title: RBI Small Finance Banks Responsible Business Conduct Directions 2025
+  url: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13108
+  lender: small-finance-bank
+- key: lab-conduct
+  title: RBI Local Area Banks Responsible Business Conduct Directions 2025
+  url: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13063
+  lender: local-area-bank
+- key: rrb-conduct
+  title: RBI Regional Rural Banks Responsible Business Conduct Directions 2025
+  url: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13039
+  lender: regional-rural-bank
+- key: ucb-conduct
+  title: RBI Urban Co-operative Banks Responsible Business Conduct Directions 2025
+  url: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13013
+  lender: urban-cooperative-bank
+- key: rcb-conduct
+  title: RBI Rural Co-operative Banks Responsible Business Conduct Directions 2025
+  url: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12987
+  lender: rural-cooperative-bank
+- key: nbfc-conduct
+  title: RBI Non-Banking Financial Companies Responsible Business Conduct Directions 2025
+  url: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12942
+  lender: nbfc
+
+# The same directions as first issued on 28 November 2025, archived by the RBI
+- key: cb-credit-2025-11
+  title: RBI Commercial Banks Credit Facilities Directions as of 28 November 2025
+  url: https://www.rbi.org.in/Scripts/NotificationPreVersion.aspx?id=13156&Histid=19
+  lender: commercial-bank
+- key: lab-credit-2025-11
+  title: RBI Local Area Banks Credit Facilities Directions as of 28 November 2025
+  url: https://www.rbi.org.in/Scripts/NotificationPreVersion.aspx?id=13078&Histid=39
+  lender: local-area-bank
+- key: sfb-credit-2025-11
+  title: RBI Small Finance Banks Credit Facilities Directions as of 28 November 2025
+  url: https://www.rbi.org.in/Scripts/NotificationPreVersion.aspx?id=13124&Histid=20
+  lender: small-finance-bank
+- key: rrb-credit-2025-11
+  title: RBI Regional Rural Banks Credit Facilities Directions as of 28 November 2025
+  url: https://www.rbi.org.in/Scripts/NotificationPreVersion.aspx?id=13053&Histid=40
+  lender: regional-rural-bank
+- key: ucb-credit-2025-11
+  title: RBI Urban Co-operative Banks Credit Facilities Directions as of 28 November 2025
+  url: https://www.rbi.org.in/Scripts/NotificationPreVersion.aspx?id=13028&Histid=53
+  lender: urban-cooperative-bank
+- key: rcb-credit-2025-11
+  title: RBI Rural Co-operative Banks Credit Facilities Directions as of 28 November 2025
+  url: https://www.rbi.org.in/Scripts/NotificationPreVersion.aspx?id=13002&Histid=96
+  lender: rural-cooperative-bank
+- key: nbfc-credit-2025-11
+  title: RBI Non-Banking Financial Companies Credit Facilities Directions as of 28 November 2025
+  url: https://www.rbi.org.in/Scripts/NotificationPreVersion.aspx?id=12957&Histid=64
+  lender: nbfc
+
+# RBI circulars and guidance for every type of lender
+- key: circular-2025-06
+  title: RBI/2025-26/47, Lending Against Gold and Silver Collateral, of 6 June 2025
+  url: https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12859
+  lender: all
+- key: withdrawal-2025-11
+  title: RBI/2025-26/100, Withdrawal of circulars, of 28 November 2025
+  url: https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13170
+  lender: all
+- key: ombudsman-faq
+  title: RBI FAQ on the Integrated Ombudsman Scheme 2026
+  url: https://www.rbi.org.in/scripts/FS_FAQs.aspx?Id=153
+  lender: all
+
+# Older circulars
+- key: nbfc-2013-09
+  title: RBI/2013-14/260 of 16 September 2013
+  url: https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=8418
+  lender: nbfc
+- key: nbfc-2014-01
+  title: RBI/2013-14/435 of 8 January 2014
+  url: https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=8679
+  lender: nbfc
+- key: cb-2014-01
+  title: RBI/2013-14/453 of 20 January 2014
+  url: https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=8701
+  lender: commercial-bank
+- key: cb-2014-07
+  title: RBI/2014-15/142 of 22 July 2014
+  url: https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=9124
+  lender: commercial-bank
+
+# News reports
+- key: bt-auction-delay
+  title: Business Today on delayed auctions, 23 December 2026
+  url: https://www.businesstoday.in/personal-finance/story/missed-your-gold-loan-repayment-nbfcs-may-give-borrowers-two-extra-months-before-auction-report-575211-2026-12-23
+  lender: null
+- key: bt-margin-calls
+  title: Business Today on margin calls, 23 December 2026
+  url: https://www.businesstoday.in/personal-finance/story/bt-explainer-why-timely-gold-loan-repayments-may-not-save-your-pledged-jewellery-from-auction-575247-2026-12-23
+  lender: null
+
+# Research and lender pages
+#
+# check-sources cannot read a PDF. checked_by_hand is the day someone last opened it.
+- key: icra-banks
+  title: ICRA on the RBI's draft gold loan directions, April 2025 (about banks)
+  url: https://www.icra.in/Rating/DownloadResearchSpecialCommentReport?id=6284
+  lender: commercial-bank
+  checked_by_hand: 2026-12-23
+- key: icra-nbfcs
+  title: ICRA on the RBI's draft gold loan directions, April 2025 (about NBFCs)
+  url: https://www.icra.in/Rating/DownloadResearchSpecialCommentReport?id=6284
+  lender: nbfc
+  checked_by_hand: 2026-12-23
+- key: lt-finance-2026-10
+  title: L&T Finance on the 2026 gold loan rules, updated 23 October 2026
+  url: https://www.ltfinance.com/blog/gold-loan/rbi-gold-loan-rules-2026
+  lender: null
