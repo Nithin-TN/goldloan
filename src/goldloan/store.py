@@ -11,6 +11,7 @@ from pathlib import Path
 from goldloan.facts import Fact, Lender
 
 _COLUMNS = tuple(Fact.model_fields)
+_JSON_COLUMNS = ("value", "quote", "unquoted_numbers")
 _SCHEMA = f"""
 CREATE TABLE facts ({", ".join(_COLUMNS)});
 CREATE VIRTUAL TABLE facts_fts
@@ -28,7 +29,8 @@ def build(facts: Iterable[Fact], path: Path) -> None:
             db.executescript(_SCHEMA)
             for rowid, fact in enumerate(facts, start=1):
                 row = fact.model_dump(mode="json")
-                row["value"] = json.dumps(row["value"], ensure_ascii=False)
+                for column in _JSON_COLUMNS:
+                    row[column] = json.dumps(row[column], ensure_ascii=False)
                 marks = ", ".join("?" * (len(_COLUMNS) + 1))
                 db.execute(
                     f"INSERT INTO facts (rowid, {', '.join(_COLUMNS)}) VALUES ({marks})",
@@ -41,7 +43,7 @@ def build(facts: Iterable[Fact], path: Path) -> None:
                         rowid,
                         fact.topic,
                         fact.statement,
-                        fact.quote,
+                        " ".join(fact.quote),
                         f"paragraph {fact.source_paragraph}",
                     ),
                 )
@@ -93,6 +95,7 @@ def _query(path: Path, sql: str, *parameters: str | None) -> list[Fact]:
     facts: list[Fact] = []
     for row in rows:
         fields = dict(zip(_COLUMNS, row, strict=True))
-        fields["value"] = json.loads(fields["value"])
+        for column in _JSON_COLUMNS:
+            fields[column] = json.loads(fields[column])
         facts.append(Fact.model_validate(fields))
     return facts

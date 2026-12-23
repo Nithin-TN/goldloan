@@ -73,11 +73,18 @@ def _search(db: Path, text: str, lender: Lender | None) -> int:
 
 
 def _check_sources(facts: list[Fact]) -> int:
-    problems = sources.check(facts)
+    readable = [fact for fact in facts if fact.quote and not fact.checked_by_hand]
+    problems = sources.check(readable)
     for problem in problems:
         print(problem, file=sys.stderr)
-    quoted = sum(fact.quote is not None for fact in facts)
-    print(f"{quoted} quotes checked, {len(problems)} problems")
+    quotes = sum(len(fact.quote) for fact in readable)
+    print(f"{quotes} quotes in {len(readable)} citations checked, {len(problems)} problems")
+    for fact in facts:
+        if not fact.quote:
+            print(f"NOT CHECKED, no quote ({fact.confidence}): {fact.id}, {fact.source_url}")
+        elif fact.checked_by_hand:
+            read = f"last read by hand on {fact.checked_by_hand}"
+            print(f"NOT CHECKED, {read}: {fact.id}, {fact.source_url}")
     return 1 if problems else 0
 
 

@@ -12,10 +12,17 @@
     Gold or silver is valued at the reference price for its actual purity: the lower of the
     average closing price over the preceding 30 days and the closing price on the preceding
     day. The price must be published by IBJA or by a commodity exchange regulated by SEBI.
-  quote: >-
-    shall be valued based on the reference price corresponding to its actual purity
-    (caratage). For this purpose, the lower of
-  value: {"method": "lower_of", "inputs": ["average_close_preceding_30_days", "close_preceding_day"]}
+  quote:
+    - >-
+      shall be valued based on the reference price corresponding to its actual purity
+      (caratage). For this purpose, the lower of
+    - >-
+      the average closing price for gold or silver, as the case may be, of that specific
+      purity over the preceding 30 days
+    - >-
+      the closing price for gold or silver, as the case may be, of that specific purity on
+      the preceding day
+  value: {"method": "lower_of", "inputs": ["average_close", "preceding_day_close"], "average_days": 30}
   unit: null
   cite:
     cb-credit: "41"
@@ -94,6 +101,7 @@
     - {above_inr: 0, up_to_inr: 250000, max_ltv: 85}
     - {above_inr: 250000, up_to_inr: 500000, max_ltv: 80}
     - {above_inr: 500000, up_to_inr: null, max_ltv: 75}
+  unquoted_numbers: {0: The table gives no lower bound for its first row}
   unit: per cent
   cite:
     cb-credit: "44"
@@ -117,8 +125,11 @@
     LTV is the outstanding loan divided by the value of the pledged gold on that day. For a
     bullet repayment loan, where principal and interest are both due at the end, it uses the
     total repayable at maturity instead of the amount outstanding.
-  quote: >-
-    In case of bullet repayment loans, however, the LTV calculation
+  # The lenders' texts differ: "the loan amount" or "the amount", "repayable" or "payable".
+  quote:
+    - In case of bullet repayment loans, however, the LTV calculation, and
+    - amount, shall take into account the total amount
+    - payable at maturity.
   value: "total_repayable_at_maturity"
   unit: null
   cite:
@@ -139,8 +150,11 @@
   statement: >-
     For a bullet repayment loan, the loan amount that decides which LTV limit applies is the
     total repayable at maturity, not the amount outstanding.
-  quote: >-
-    amount, shall take into account the total amount
+  # The lenders' texts differ: "the loan amount" or "the amount", "repayable" or "payable".
+  quote:
+    - In case of bullet repayment loans, however, the LTV calculation, and
+    - amount, shall take into account the total amount
+    - payable at maturity.
   value: "total_repayable_at_maturity"
   unit: null
   cite:
@@ -254,8 +268,9 @@
   statement: >-
     Across all loans to one borrower, pledged ornaments may weigh at most 1 kg of gold or 10
     kg of silver, and pledged coins at most 50 g of gold or 500 g of silver.
-  quote: >-
-    shall not exceed 50 grams in case of gold coins, and 500 grams in case of silver coins.
+  quote:
+    - shall not exceed 1 kilogram for gold ornaments, and 10 kilograms for silver ornaments.
+    - shall not exceed 50 grams in case of gold coins, and 500 grams in case of silver coins.
   value: {"gold_ornaments": 1000, "silver_ornaments": 10000, "gold_coins": 50, "silver_coins": 500}
   unit: grams
   cite:
@@ -614,9 +629,11 @@
   statement: >-
     The reserve price must be at least 90 per cent of the current value of the gold, or at
     least 85 per cent once auctions have failed twice.
-  quote: >-
-    in case auctions fail twice, a reserve price not less than 85 per cent of its current
-    value shall be adopted.
+  quote:
+    - which shall not be less than 90 per cent of its current value.
+    - >-
+      in case auctions fail twice, a reserve price not less than 85 per cent of its current
+      value shall be adopted.
   value: {"first_auctions": 90, "after_two_failed": 85}
   unit: per cent
   cite:
@@ -638,9 +655,12 @@
   statement: >-
     The first auction must be held in person in the district of the lending branch. If it
     fails, the next may be in an adjoining district or online.
-  quote: >-
-    The first auction shall be conducted physically in the same district in which the
-    lending branch is located.
+  quote:
+    - >-
+      The first auction shall be conducted physically in the same district in which the
+      lending branch is located.
+    - in case of failure of first auction,
+    - may conduct the auction in an adjoining district or conduct online auction.
   value: null
   unit: null
   cite:

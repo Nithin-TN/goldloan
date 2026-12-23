@@ -7,14 +7,16 @@ turns it into one Fact per citation, so every fact has exactly one source.
 import warnings
 from collections.abc import Hashable
 from datetime import date
+from decimal import Decimal
 from enum import StrEnum
 from itertools import pairwise
 from pathlib import Path
-from typing import Annotated, Any, Self, cast
+from typing import Annotated, Any, Literal, Self, cast
 
 import yaml
 from pydantic import (
     BaseModel,
+    BeforeValidator,
     ConfigDict,
     Field,
     HttpUrl,
@@ -24,10 +26,20 @@ from pydantic import (
     model_validator,
 )
 
+from goldloan import numbers
+
 DOCUMENTS_FILE = "documents.yaml"
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 Slug = Annotated[str, StringConstraints(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")]
+
+
+def _as_list(quote: object) -> object:
+    """YAML may give one quote, several, or none."""
+    return [] if quote is None else [quote] if isinstance(quote, str) else quote
+
+
+Quotes = Annotated[tuple[Text, ...], BeforeValidator(_as_list)]
 
 
 class FactError(Exception):
@@ -66,15 +78,17 @@ class Document(_Strict):
     key: Slug
     title: Text
     url: HttpUrl
-    lender: Lender | None  # None: not specific to one type of lender
+    lender: Lender | Literal["all"] | None  # None: not a rule for any type of lender
+    checked_by_hand: date | None = None  # set when check-sources cannot read it, e.g. a PDF
 
 
 class _Statement(_Strict):
     id: Slug
     topic: Text
     statement: Text
-    quote: Text | None = None  # exact words from the source, so the claim can be rechecked
+    quote: Quotes = ()  # one or more exact extracts, so the claim can be rechecked
     value: JsonValue
+    unquoted_numbers: dict[Decimal, Text] = {}  # in value but not in a quote, and why
     unit: Text | None
     as_of: date
     effective_from: date | None  # None: not known
@@ -89,9 +103,20 @@ class _Statement(_Strict):
             raise ValueError("effective_to is before effective_from")
         if self.recheck_by < self.as_of:
             raise ValueError("recheck_by is before as_of")
-        if self.quote is None and self.confidence is not Confidence.UNVERIFIED:
+        if not self.quote and self.confidence is not Confidence.UNVERIFIED:
             raise ValueError(f"a {self.confidence} fact needs a quote from its source")
+        self._check_numbers()
         return self
+
+    def _check_numbers(self) -> None:
+        """Every number in the value must be in a quote, or be explained."""
+        # This cannot see two numbers swapped; tests/test_critical_values.py covers that.
+        missing = set(numbers.in_value(self.value)) - numbers.in_text(" | ".join(self.quote))
+        if unexplained := missing - set(self.unquoted_numbers):
+            listed = ", ".join(str(number) for number in sorted(unexplained))
+            raise ValueError(f"value has {listed}, which no quote contains")
+        if set(self.unquoted_numbers) - missing:
+            raise ValueError("unquoted_numbers lists a number that needs no exception")
 
     @property
     def starts(self) -> date:
@@ -119,6 +144,7 @@ class Fact(_Statement):
     source_title: Text
     source_url: HttpUrl
     source_paragraph: Text
+    checked_by_hand: date | None
 
 
 class _StrictLoader(yaml.SafeLoader):
@@ -165,15 +191,17 @@ def load_facts(directory: Path, *, today: date | None = None) -> list[Fact]:
                 problems.append(f"{rule.id}: cites {key}, which is not in {DOCUMENTS_FILE}")
                 continue
             source = by_key[key]
-            facts.append(
-                Fact(
-                    **shared,
-                    lender=source.lender,
-                    source_title=source.title,
-                    source_url=source.url,
-                    source_paragraph=paragraph,
+            for lender in Lender if source.lender == "all" else [source.lender]:
+                facts.append(
+                    Fact(
+                        **shared,
+                        lender=lender,
+                        source_title=source.title,
+                        source_url=source.url,
+                        source_paragraph=paragraph,
+                        checked_by_hand=source.checked_by_hand,
+                    )
                 )
-            )
     # Cross-checks on a partial set would report problems that are not there.
     if not problems:
         problems = _check_versions(facts)

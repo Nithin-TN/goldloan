@@ -30,7 +30,7 @@ def entry(**changes: Any) -> dict[str, Any]:
         "id": "example-rule",
         "topic": "Example",
         "statement": "An example rule.",
-        "quote": "an example",
+        "quote": "an example of 75 per cent",
         "value": 75,
         "unit": "per cent",
         "cite": {"bank-rules": "1"},
@@ -86,9 +86,68 @@ def test_bad_documents_fail(tmp_path: Path, documents: list[dict[str, Any]], mes
 
 
 def test_only_unverified_facts_may_lack_a_quote(tmp_path: Path) -> None:
-    load_facts(write(tmp_path, entry(quote=None, confidence="unverified")), today=TODAY)
+    load_facts(write(tmp_path, entry(quote=None, value=None, confidence="unverified")), today=TODAY)
     with pytest.raises(FactError, match="needs a quote"):
-        load_facts(write(tmp_path, entry(quote=None)), today=TODAY)
+        load_facts(write(tmp_path, entry(quote=None, value=None)), today=TODAY)
+
+
+@pytest.mark.parametrize(
+    ("quote", "value"),
+    [
+        ("seven working days", 7),
+        ("above ₹2.5 lakh", 250000),
+        ("₹5,000 for each day", 5000),
+        ("1 kilogram for gold", {"grams": 1000}),
+        (["not less than 90 per cent", "less than 85%"], [{"first": 90}, {"later": 85}]),
+        ("no numbers", None),
+        ("no numbers", True),
+        ("no numbers", "words_only"),
+    ],
+)
+def test_numbers_found_in_a_quote_pass(tmp_path: Path, quote: Any, value: Any) -> None:
+    load_facts(write(tmp_path, entry(quote=quote, value=value)), today=TODAY)
+
+
+@pytest.mark.parametrize(
+    ("quote", "value", "message"),
+    [
+        ("the preceding 30 days", {"days": 31}, "value has 31, which no quote contains"),
+        ("at least 175 or 7.5 or 75A", 75, "value has 75,"),
+        ("30 days", "average_30_days", "hides a number in text"),
+        ("30 days", {"average_30_days": True}, "hides a number in text"),
+    ],
+)
+def test_numbers_not_in_a_quote_fail(tmp_path: Path, quote: str, value: Any, message: str) -> None:
+    with pytest.raises(FactError, match=message):
+        load_facts(write(tmp_path, entry(quote=quote, value=value)), today=TODAY)
+
+
+def test_a_number_may_be_excepted_only_with_a_reason_and_a_need(tmp_path: Path) -> None:
+    allowed = entry(value=[0, 75], unquoted_numbers={0: "The table has no lower bound"})
+    load_facts(write(tmp_path, allowed), today=TODAY)
+    with pytest.raises(FactError, match="unquoted_numbers"):
+        load_facts(write(tmp_path, allowed | {"unquoted_numbers": {0: ""}}), today=TODAY)
+    with pytest.raises(FactError, match="needs no exception"):
+        load_facts(write(tmp_path, allowed | {"value": 75}), today=TODAY)
+
+
+def test_a_document_for_all_lenders_gives_each_a_fact(tmp_path: Path) -> None:
+    documents = [DOCUMENTS[0] | {"lender": "all"}]
+    facts = load_facts(write(tmp_path, entry(), documents=documents), today=TODAY)
+    assert {fact.lender for fact in facts} == set(Lender)
+
+
+def test_sources_nobody_can_check_are_listed_and_not_counted(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    documents = [DOCUMENTS[0] | {"checked_by_hand": date(2026, 12, 23)}]
+    unread = entry(id="unread-rule", quote=None, value=None, confidence="unverified")
+    write(tmp_path, entry(), unread, documents=documents)
+    assert main(["check-sources", "--facts", str(tmp_path)]) == 0
+    printed = capsys.readouterr().out
+    assert "0 quotes in 0 citations checked" in printed
+    assert "NOT CHECKED, last read by hand on 2026-12-23: example-rule" in printed
+    assert "NOT CHECKED, no quote (unverified): unread-rule" in printed
 
 
 def test_each_citation_becomes_a_fact_for_its_lender(tmp_path: Path) -> None:
@@ -140,7 +199,9 @@ def test_recheck_due_today_or_on_a_closed_version_does_not_warn(tmp_path: Path) 
 
 
 def test_superseded_fact_stays_readable(tmp_path: Path) -> None:
-    old = entry(effective_from=date(2020, 1, 1), effective_to=date(2026, 3, 31), value=70)
+    old = entry(
+        effective_from=date(2020, 1, 1), effective_to=date(2026, 3, 31), value=70, quote="70"
+    )
     new = entry(supersedes="example-rule")
     db = tmp_path / "facts.db"
     store.build(load_facts(write(tmp_path, new, old), today=TODAY), db)

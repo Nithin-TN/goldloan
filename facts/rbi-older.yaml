@@ -47,7 +47,7 @@
   quote: >-
     valued at the average of the closing price of 22 carat gold for the preceding 30 days as
     quoted by
-  value: {"method": "average_close_preceding_30_days", "carat": 22}
+  value: {"method": "average_close", "average_days": 30, "carat": 22}
   unit: null
   cite:
     cb-2014-01: "3"
@@ -66,7 +66,7 @@
   quote: >-
     valued at the average of the closing price of 22 carat gold for the preceding 30 days as
     quoted by
-  value: {"method": "average_close_preceding_30_days", "carat": 22}
+  value: {"method": "average_close", "average_days": 30, "carat": 22}
   unit: null
   cite:
     nbfc-2013-09: "2(iii)"

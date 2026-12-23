@@ -1,4 +1,4 @@
-"""Checks that each fact's quote still stands in the paragraph it cites."""
+"""Checks that each fact's quotes still stand in the paragraph it cites."""
 
 import re
 import urllib.request
@@ -46,24 +46,26 @@ def page_lines(html: str) -> list[str]:
     return [line for line in lines if line]
 
 
-def quote_stands(fact: Fact, lines: list[str]) -> bool:
-    """Whether the quote is in the cited paragraph.
+def missing_quotes(fact: Fact, lines: list[str]) -> list[str]:
+    """The fact's quotes that are not in the cited paragraph.
 
-    A citation that starts with a number, such as "2(i)", is looked up in paragraph 2.
-    Any other, such as a heading in a news story, is looked up in the whole page.
+    "2(i)" is looked up in paragraph 2, and "13, 16 and 17" in those three. A citation that
+    does not start with a number, such as "opening section", means the whole page.
     """
-    if fact.quote is None:
-        return True
-    cited = re.match(r"\d+[A-Z]*", fact.source_paragraph)
-    inside = cited is None
+    cited: set[str] = set()
+    if fact.source_paragraph[0].isdigit():
+        parts = re.split(r",\s*|\s+and\s+", fact.source_paragraph)
+        cited = {number[0] for part in parts if (number := re.match(r"\d+[A-Z]*", part))}
+    inside = not cited
     kept: list[str] = []
     for line in lines:
         if cited and (number := _NUMBER.match(line)):
-            inside = number[1] == cited[0]
+            inside = number[1] in cited
         if inside:
             kept.append(line)
     # The RBI spaces its tables unevenly ("≤₹2.5" and "≤ ₹2.5"), so spaces are ignored.
-    return "".join(fact.quote.split()) in "".join("".join(kept).split())
+    text = "".join("".join(kept).split())
+    return [quote for quote in fact.quote if "".join(quote.split()) not in text]
 
 
 def fetch(url: str) -> str:
@@ -73,7 +75,10 @@ def fetch(url: str) -> str:
 
 
 def check(facts: Iterable[Fact], get: Callable[[str], str] = fetch) -> list[str]:
-    """Open every source and describe each quote that could not be confirmed."""
+    """Open every source and describe each quote that could not be confirmed.
+
+    Pass only facts whose sources can be read here: not those marked checked_by_hand.
+    """
     by_url: dict[str, list[Fact]] = {}
     for fact in facts:
         by_url.setdefault(str(fact.source_url), []).append(fact)
@@ -84,9 +89,9 @@ def check(facts: Iterable[Fact], get: Callable[[str], str] = fetch) -> list[str]
         except OSError as error:
             return [f"{url}: could not be opened ({error}); {len(by_url[url])} facts unchecked"]
         return [
-            f"{fact.id}: quote not found in paragraph {fact.source_paragraph} of {url}"
+            f'{fact.id}: not found in paragraph {fact.source_paragraph} of {url}: "{quote}"'
             for fact in by_url[url]
-            if not quote_stands(fact, lines)
+            for quote in missing_quotes(fact, lines)
         ]
 
     # A few at a time, to go easy on the RBI's servers.

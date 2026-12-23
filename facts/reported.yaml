@@ -22,10 +22,13 @@
   statement: >-
     Tamil Nadu, Telangana and Odisha accounted for nearly 71 per cent of the 53,406
     margin-call notices that public-sector banks issued from April to September 2026.
-  quote: >-
-    Tamil Nadu, Telangana and Odisha accounted for nearly 71% of these notices.
-  value: 71
-  unit: per cent
+  quote:
+    - >-
+      Public sector banks (PSBs) issued 53,406 margin-call notices and 12,111 auction
+      notices during April-September FY27
+    - Tamil Nadu, Telangana and Odisha accounted for nearly 71% of these notices.
+  value: {"notices": 53406, "three_state_share_per_cent": 71}
+  unit: null
   cite:
     bt-margin-calls: "opening section"
   as_of: 2026-12-23
