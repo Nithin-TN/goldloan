@@ -113,6 +113,7 @@ class Scenario:
     rbi_limit: Decimal | None = None
     agreement_limit: Decimal | None = None
     limit_used: Decimal | None = None
+    lowest_value: Decimal | None = None  # below this gold value the loan is over; not rounded
     top_up: Decimal | None = None
     smaller_top_up: Decimal | None = None  # enough if the lender then applies the higher limit
     extra_gold_value: Decimal | None = None
@@ -764,10 +765,11 @@ def _finish(
 ) -> Scenario:
     """Round and gather whatever could be worked out."""
     loan = draft.loan
-    ltv = top_up = extra = grams = fall = fall_from = over = None
+    ltv = lowest = top_up = extra = grams = fall = fall_from = over = None
     if value and basis is not None:
         ltv = _round(basis * _HUNDRED / value.amount, _CENT, ROUND_CEILING)
         if limit is not None:
+            lowest = basis * _HUNDRED / limit
             short = _short(basis, value.amount, limit)
             over = short > 0
             top_up = _top_up(loan, basis, value.amount, limit)
@@ -788,6 +790,7 @@ def _finish(
         rbi_limit=rbi_limit,
         agreement_limit=loan.agreement_limit,
         limit_used=limit,
+        lowest_value=lowest,
         top_up=top_up,
         smaller_top_up=smaller,
         extra_gold_value=extra,

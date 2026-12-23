@@ -5,13 +5,16 @@ import sys
 import warnings
 from collections import Counter
 from collections.abc import Sequence
-from datetime import date
+from dataclasses import replace
+from datetime import date, timedelta
 from decimal import Decimal
 from pathlib import Path
 
-from goldloan import price_store, prices, sources, store
+from goldloan import price_store, prices, sources, store, tuning
 from goldloan.duty import DutyTable
 from goldloan.facts import Fact, FactError, Lender, OverdueFactWarning, load_facts
+from goldloan.forecast import FINAL, OUR_PRICES, Settings, forecast, known_on, largest_fall
+from goldloan.loan import Loan, Purpose, Repayment, assess
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -35,6 +38,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     price.add_argument("--data", type=Path, default=Path("data"))
     price.add_argument("--facts", type=Path, default=Path("facts"))
 
+    tune = commands.add_parser("tune", help="score the forecast's settings on prices to 2022")
+    tune.add_argument("--data", type=Path, default=Path("data"))
+    tune.add_argument("--facts", type=Path, default=Path("facts"))
+
+    odds = commands.add_parser("forecast", help="odds for three made-up loans, without prices")
+    odds.add_argument("--data", type=Path, default=Path("data"))
+    odds.add_argument("--facts", type=Path, default=Path("facts"))
+
     args = parser.parse_args(argv)
     if args.command == "search":
         return _search(args.db, args.text, args.lender)
@@ -47,6 +58,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
     if args.command == "prices":
         return _show_prices(args.action, args.data, facts)
+    if args.command == "tune":
+        return _tune(args.data, facts)
+    if args.command == "forecast":
+        return _forecast(args.data, facts)
     if args.command == "build":
         store.build(facts, args.db)
         print(f"Built {args.db}: {len({f.id for f in facts})} rules, {len(facts)} citations")
@@ -123,6 +138,132 @@ def _show_prices(action: str, data: Path, facts: list[Fact]) -> int:
     book = prices.build_book(raw, DutyTable(facts), today=today)
     print("\n".join(check_report(book) if action == "check" else latest_report(book, today)))
     return 0
+
+
+def _tune(data: Path, facts: list[Fact]) -> int:
+    try:
+        raw = price_store.read(data)
+    except price_store.PriceError as error:
+        print(error, file=sys.stderr)
+        return 1
+    # Later prices never reach the book, and tuning refuses a book that has any.
+    book = prices.build_book(raw, DutyTable(facts), today=tuning.CUTOFF)
+    if not book.estimates:
+        print(prices.NO_PRICE, file=sys.stderr)
+        return 1
+    print("\n".join(tune_report(tuning.compare(book))))
+    return 0
+
+
+def tune_report(found: tuning.Comparison) -> list[str]:
+    """Scores only, so it is safe to share."""
+    return [
+        f"{found.dates} forecast dates, {found.first} to {found.last}."
+        f" {found.removed} more left out because a move is missing.",
+        "QLIKE for the next 30 days, lower is better:",
+        *(f"  {name}: {score:.5f}" for name, score in found.qlike.items()),
+        "Brier score for falls of 5 and 10 per cent in 30 days. It decides nothing:",
+        *(f"  {name}: {score:.5f}" for name, score in found.brier.items()),
+        f"Closes: {found.closes} on {found.weekdays} weekdays",
+        f"Model C: {tuning.ewma_name(found.decay)}",
+        f"Model A: {tuning.constant_name(found.volatility_moves)}",
+    ]
+
+
+def _forecast(data: Path, facts: list[Fact]) -> int:
+    today = date.today()
+    try:
+        raw = price_store.read(data)
+    except price_store.PriceError as error:
+        print(f"{error}\n{prices.NO_PRICE}", file=sys.stderr)
+        return 1
+    book = prices.build_book(raw, DutyTable(facts), today=today)
+    print("\n".join(forecast_report(book, facts, today, FINAL)))
+    return 0
+
+
+def forecast_report(
+    book: prices.Book, facts: list[Fact], today: date, settings: Settings
+) -> list[str]:
+    """Odds for three made-up loans. No price or rupee amount, so it is safe to share."""
+    small = Loan(
+        lender=Lender.NBFC,
+        sanctioned_on=date(2026, 6, 1),
+        valued_on=today,
+        repayment=Repayment.OTHER,
+        purpose=Purpose.CONSUMPTION,
+        outstanding=Decimal(1),
+        gold=prices.closing_prices(book, today).prices,
+        net_weight=Decimal(10),
+        purity=Decimal(22),
+    )
+    found = assess(small, facts)
+    now = found.scenarios[0] if found.scenarios else None
+    if now is None or now.gold_value is None or now.limit_used is None:
+        return [found.message or (now and now.message) or prices.NO_PRICE]
+    most = now.gold_value * now.limit_used / 100
+
+    def owing(share: str) -> Decimal:
+        return (most * Decimal(share)).quantize(Decimal("0.01"))
+
+    ends = today + timedelta(days=45)
+    loans: list[tuple[str, Loan, date | None]] = [
+        (
+            "Loan 1: from June 2026, owes 95% of the most allowed",
+            replace(small, outstanding=owing("0.95"), gold=OUR_PRICES),
+            None,
+        ),
+        (
+            "Loan 2: from June 2025, owes 80% of the most allowed today",
+            replace(
+                small, sanctioned_on=date(2025, 6, 1), outstanding=owing("0.80"), gold=OUR_PRICES
+            ),
+            None,
+        ),
+        (
+            f"Loan 3: bullet, matures on {ends}, will owe 90% of the most allowed",
+            replace(
+                small,
+                repayment=Repayment.BULLET,
+                outstanding=owing("0.87"),
+                payable_at_maturity=owing("0.90"),
+                gold=OUR_PRICES,
+            ),
+            ends,
+        ),
+    ]
+    lines: list[str] = []
+    notes: list[str] = []
+    for title, loan, matures_on in loans:
+        lines += ["", title]
+        result = forecast(loan, book, facts, settings, on=today, matures_on=matures_on)
+        if result.message:
+            lines.append(f"  {result.message}")
+        for scenario in result.scenarios:
+            fall = scenario.today.further_fall
+            room = f": room for a {fall}% fall in {scenario.today.fall_measured_from}"
+            lines.append(f"  {scenario.rules}{room if fall is not None else ''}")
+            if scenario.message:
+                lines.append(f"    {scenario.message}")
+            for model in scenario.models:
+                each = ", ".join(
+                    f"{o.days} days {100 * o.probability:.1f}% [{o.text}]" for o in model.odds
+                )
+                lines.append(f"    {model.model}: {each or model.message}")
+                notes += [f"{model.model}: {note}" for note in model.notes]
+        notes += result.notes
+    if extreme := largest_fall(known_on(book, today), settings):
+        lines += [
+            "",
+            f"Largest one-day fall model C can draw today: {extreme.fall:.1f}%, from the move to"
+            f" {extreme.from_day}. Largest real one: {extreme.real_fall:.1f}%, {extreme.real_day}.",
+        ]
+    return [
+        f"Forecast of {today}. Unrounded odds are for checking, not for users.",
+        *lines,
+        "",
+        *(f"- {note}" for note in dict.fromkeys(notes)),
+    ]
 
 
 def check_report(book: prices.Book) -> list[str]:

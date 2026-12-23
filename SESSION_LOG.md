@@ -1,5 +1,145 @@
 # Session log
 
+## Session 5: the forecast (2026-12-23)
+
+**Done**
+
+- `forecast.py` (three models, one over-limit test), `tuning.py` (the 2022 cut-off and the choice
+  of settings), `goldloan tune` and `goldloan forecast`. NumPy added.
+- `loan.py` gained one field, `lowest_value`: the gold value below which the loan is over.
+- The reference tables and hand cases a to e match. The over-limit test agrees with `loan.py` on
+  1,000 random loans and price paths with missing days, under both rule sets.
+- Six deliberate mistakes were each caught: (a) a price used before its `published_on`, (b) history
+  periods that had not ended, (c) the previous close alone, (d) tuning on 2023, (e) centring model C
+  on log moves, (f) counting the last price again on a day with no close.
+
+**The selection rule, written before it was run on any real price**
+
+- Data: prices published by 31 December 2022. `tuning.py` raises an error if given a later one.
+- Dates scored: every publication day from 1 January 2016 whose next 30 calendar days end by the
+  cut-off. A date is dropped if any move in its 30 days is missing.
+- Score: QLIKE of the variance predicted for those 30 days, against the sum of squared moves.
+- Model C: EWMA with a decay of 0.94, 0.97 or 0.99, whichever scores best.
+- Model A: all past moves or the last 250, by the same QLIKE on the same dates.
+- Brier score, logged for each decay but deciding nothing: falls of 5 and 10 per cent below the
+  last close within 30 days, averaged, using model C's redraws (20,000 paths, seed 20221231, the
+  same draws for every decay).
+- An answer at the edge of a list, such as 0.94 or 0.99, is accepted.
+- It is run once. Every score is logged. The lists are not widened afterwards.
+- Changed before the run: the first version, in commit 85e9765, also let GARCH(1,1) replace EWMA
+  if a block-bootstrap interval and the Brier score both favoured it. GARCH then failed its own
+  check, below, so that part and its code are gone.
+
+**GARCH check, run once on made-up data (seeds 1000 to 1039)**
+
+| True alpha, beta | Moves | Middle error, alpha | Middle error, alpha + beta |
+| --- | --- | --- | --- |
+| 0.05, 0.93 | 750 | 0.0104 | 0.0089 |
+| 0.05, 0.93 | 2,500 | 0.0067 | 0.0045 |
+| 0.10, 0.85 | 750 | **0.0254** | 0.0174 |
+| 0.10, 0.85 | 2,500 | 0.0102 | 0.0119 |
+
+The limits, committed beforehand, were 0.025 for alpha and 0.03 for alpha + beta, in all four
+cases. One is over, only just, so GARCH is dropped. The user agreed, and it was not retried.
+
+**The selection run, once, on 2026-12-23**
+
+1,691 forecast dates, 4 January 2016 to 30 November 2022. 54 more were left out because a move in
+their 30 days is missing. Lower is better.
+
+| Candidate | QLIKE | Brier |
+| --- | --- | --- |
+| C: EWMA 0.94 | 0.24330 | 0.05522 |
+| **C: EWMA 0.97** | **0.21842** | 0.05311 |
+| C: EWMA 0.99 | 0.21985 | 0.05004 |
+| A: all past moves | 0.30085 | |
+| **A: last 250 moves** | **0.24401** | |
+
+EWMA 0.97 beat 0.99 only narrowly, and 0.99 had the better Brier score, which decides nothing.
+
+**Final settings, committed before any forecast on real prices. Session 6 may not change them.**
+
+- All: 30, 60 and 90 days, seed 5, 120,000 paths, checked against 30-day averages as in `loan.py`.
+- A: normal moves, volatility of the last 250 moves, at least 250 moves of history.
+- B: every past run of weekdays that had ended, at least 10 that do not overlap.
+- C: EWMA with a decay of 0.97, started on 60 moves, at least 750 moves of history. Each past move
+  is divided by the volatility expected before it, so its own size does not shrink it.
+- A and C: a weekday has a close with a chance of 2,522 / 2,607, the share up to 2022.
+
+**Days with no close**
+
+- 96.7 per cent of weekdays to 2022 have a close. A new close every weekday added 0.7 points to
+  the odds of a 5 per cent fall in 30 days, over the user's limit of 0.5, so days with no close
+  were added. Scaling volatility down instead would have shrunk the crashes that C redraws.
+- Model A for that fall, at the volatility of 2013 to 2022: 22.4 per cent before, 21.7 in the first
+  test of the fix, 21.75 now. At 24.8 per cent a year: 41.9 before, 41.1 in that test, 41.05 now.
+- Hand case e, 20 closes at 100, then 88, then a weekday with no close. On the next day the average
+  is (20 x 100 + 88) / 21 = 99.43, or (19 x 100 + 88) / 20 = 99.40 once the oldest close has left.
+  The previous close is 88. With a limit at 90: over under the current rules, not under the older.
+
+**Known weaknesses of model C, for session 6 to look at, not to fix**
+
+- On 23 December 2026 it can draw a one-day fall of 19.6 per cent: the move to 15 April 2013, from
+  a calmer time, at today's volatility. The largest real one-day fall is 9.0 per cent, 30 January
+  2026. So C can draw falls bigger than any in the history. They are not capped.
+- Volatility stays constant along each path and days are redrawn one at a time. Both lose runs of
+  bad days, which could make its 60 and 90 day odds too low.
+
+**What we have seen of 2023 to 2026 before the backtest.** So the test is not fully blind.
+
+- From session 3's log: the size of daily moves before and after November 2025 (spread 0.98 and
+  1.76 per cent), the dates and sizes of the moves over 5 per cent in 2026, and the duty changes.
+- From the plan: gold's fall from the January 2026 peak, and an option volatility of 24.8 per cent
+  on 2 December 2026.
+- From session 5: the live forecast of 23 December 2026, made once, after the settings were
+  committed in 610d34b. It uses recent prices, so it shows that volatility is now high.
+- No model has been scored on 2023 to 2026.
+
+| Live odds, 23 December 2026 | 30 days | 60 days | 90 days |
+| --- | --- | --- | --- |
+| Loan 1, room for a 5% fall: A | 48.2 | 62.1 | 69.0 |
+| B | 15.0 | 27.5 | 34.9 |
+| C | 41.4 | 56.4 | 64.1 |
+| Loan 2, current rules, room for 20%: A | 0.7 | 5.6 | 12.1 |
+| B | 0.0 | 0.1 | 0.7 |
+| C | 0.7 | 3.6 | 8.3 |
+| Loan 2, older rules, room for 11.16% in the average: A | 2.7 | 19.2 | 30.3 |
+| B | 0.1 | 1.9 | 4.7 |
+| C | 1.9 | 15.3 | 25.5 |
+| Loan 3, bullet, 45 days left, room for 10%: A | 18.3 | 28.2 | 28.2 |
+| B | 2.6 | 4.1 | 4.1 |
+| C | 13.0 | 21.7 | 21.7 |
+
+B is far lower because most of its 3,367 past periods were calmer. Only 55 of them do not overlap,
+and 96 were left out because a move in them is missing.
+
+**Assumptions**
+
+- Every calendar day is checked, weekends included, as `loan.py` would value it.
+- "Method uncertain" days, disputed days and possible repeats are kept. After a repeat, the next
+  move catches up, so dropping either would distort the total. A move over a gap counts as one.
+- B replays runs from any weekday, on today's real last 30 days, and keeps gold's past trend.
+- All of B's periods use the same runs, so a longer one can never look safer. This leaves out
+  starts from about the last 90 days.
+- If prices are a few days old, the missing days are simulated too. No odds after 7 days, because
+  nbp.pl's longest usual break is 6. No odds with fewer than 15 closes in the last 30 days.
+- The minimum histories (250 moves, 10 separate periods, 750 moves) are our judgement.
+- The amount owed stays the same unless the caller gives it by date. A bullet loan needs its
+  maturity date; without one, it is assumed to run past the period.
+- For bullet loans the older rules use the amount outstanding, as `loan.py` does.
+- An income-generating loan with no limit given gets no odds under the current rules. The older
+  rules still give odds, because `loan.py` applies a limit there.
+- A single typed rate gets a message, not odds. This is an open item for session 8 in the plan.
+
+**For session 6**
+
+- Under the current rules, `loan.py` refuses valuation dates before 1 April 2026. To test that rule
+  on earlier dates, call `over_limit` with a price limit directly.
+- The plan's rules on doubtful days still apply: a forecast whose last 30 days hold one gives odds
+  with a warning, so the backtest has to leave those dates out itself.
+
+**Next:** the user checks and merges the pull request, then session 6, the backtest.
+
 ## Session 3: prices (in progress, 2026-12-23)
 
 - The weekly source check ran on GitHub (run 51321532005): 474 quotes, 0 problems, and 3

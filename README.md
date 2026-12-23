@@ -3,8 +3,9 @@
 Tells an Indian gold-loan borrower the top-up needed now, and the odds of a further
 top-up in 30, 60 and 90 days. So far it has a searchable
 knowledge base of the RBI's rules, each quoting its source, the loan maths for the top-up
-needed now (`src/goldloan/loan.py`), and a gold price estimate for private testing. There are
-no forecasts or website yet; see the [build plan](docs/build-plan.md).
+needed now (`src/goldloan/loan.py`), a gold price estimate for private testing, and three models
+for the odds (`src/goldloan/forecast.py`). The odds have not been tested against what happened,
+and there is no website yet; see the [build plan](docs/build-plan.md).
 
 The price is an estimate, not an Indian market price. It adds import duty to the gold price and
 rupee rate published by [nbp.pl](https://nbp.pl), and leaves out GST and local premiums. nbp.pl
@@ -18,6 +19,8 @@ uv run goldloan check-sources          # is every quote still on the source page
 uv run goldloan prices fetch           # new days only, into data/
 uv run goldloan prices check           # what looks wrong; shows no prices
 uv run goldloan prices latest          # the last good estimate, with its dates
+uv run goldloan forecast               # odds for three made-up loans, without prices
+uv run goldloan tune                   # how the settings were chosen, on prices to 2022
 ```
 
 Rules for working here are in [CLAUDE.md](CLAUDE.md); progress is in
