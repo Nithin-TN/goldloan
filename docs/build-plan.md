@@ -149,7 +149,7 @@ Each failure below becomes an automated test, and the page must still look finis
 | --- | --- |
 | Today’s price | Last good price, with its date, or the lender’s rate that the user types |
 | Every price source | Last good price with its date; after 3 days, a clear “prices are old” notice |
-| Exchange-rate sources disagree by more than 1% | Last agreed price, with its date |
+| Exchange-rate sources disagree by more than 1% | The price is kept, with a note that the exchange rate is disputed. Above 5%, that day is not used |
 | No price at all | “No price yet. Type your lender’s rate.” |
 | Daily job | Yesterday’s odds, dated |
 | Cloudflare API | Calculator still works from tables already loaded |
@@ -180,7 +180,7 @@ Price data rights are the biggest risk, because the product needs a daily rupee 
 | Lenders apply breach rules differently | Let users enter the limit and notice period from their own agreement |
 | Rules change | Each fact has a recheck date; the daily job lists overdue ones |
 
-- [ ] Do NBP’s terms allow private testing? Read them before the full fetch.
+- [x] Do NBP’s terms allow private testing? Yes, with conditions; see `SESSION_LOG.md`.
 - [ ] Does IBJA allow a free, non-commercial tool to show its rate?
 - [ ] Do the older rules still apply to loans sanctioned before a lender adopted the new ones? RBI’s current text is silent. For commercial banks and NBFCs the older rules were 75%, on the 30-day average of 22 carat gold.
 - [ ] Has any RBI circular since 2025 restricted NBFCs from hedging gold on MCX?

@@ -74,7 +74,7 @@ def test_the_first_fetch_gets_everything_and_the_next_only_new_days(tmp_path: Pa
     assert min(v.on for v in stored[Series.RUPEE]) == date(2012, 12, 17)
     assert str(stored[Series.GOLD][0].amount) == "150.25000000"
     assert [v.on for v in stored[Series.H10]] == [date(2013, 6, 25), date(2013, 6, 27)]
-    assert len(server.waits) == len(server.asked) and min(server.waits) > 0
+    assert len(server.waits) == len(server.asked) and min(server.waits) >= 2
 
     before = (tmp_path / price_store.FILE).read_bytes()
     server.asked.clear()
@@ -90,7 +90,7 @@ def test_the_first_fetch_gets_everything_and_the_next_only_new_days(tmp_path: Pa
 def test_each_row_keeps_its_source_day_and_hash(tmp_path: Path) -> None:
     Server().fetch(tmp_path)
     rows = read_rows(tmp_path)
-    assert {row.source for row in rows} == {"NBP", "Federal Reserve H.10"}
+    assert {row.source for row in rows} == {"nbp.pl", "Federal Reserve H.10"}
     assert {row.fetched_on for row in rows} == {TODAY}
     assert all(len(row.response_hash) == 64 for row in rows)
 
@@ -108,10 +108,11 @@ def test_brief_failures_are_tried_again(tmp_path: Path) -> None:
     assert server.waits[:3] == sorted(server.waits[:3]) and server.waits[2] > server.waits[0]
 
 
-def test_a_refusal_is_not_tried_again(tmp_path: Path) -> None:
+@pytest.mark.parametrize("code", [403, 429])
+def test_a_refusal_is_not_tried_again(tmp_path: Path, code: int) -> None:
     server = Server()
-    server.failures = [failure(403)]
-    with pytest.raises(PriceError, match="it answered 403"):
+    server.failures = [failure(code)]
+    with pytest.raises(PriceError, match=f"it answered {code}"):
         server.fetch(tmp_path)
     assert len(server.asked) == 1
 
@@ -207,7 +208,7 @@ def test_the_commands(
     assert "gold 128" in capsys.readouterr().out
     assert main(["prices", "latest", "--data", str(tmp_path)]) == 0
     shown = capsys.readouterr().out
-    assert "PRICES ARE OLD" in shown and "published 2013-06-28" in shown and "GST" in shown
+    assert "PRICES ARE OLD" in shown and "obtained 28.06.2013" in shown and "GST" in shown
     assert main(["prices", "check", "--data", str(tmp_path)]) == 0
     shown = capsys.readouterr().out
     assert "150.25" not in shown and "2 days compared with H.10" in shown

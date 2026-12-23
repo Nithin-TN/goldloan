@@ -32,7 +32,10 @@ PURE = Decimal(24)
 MAX_RATE_AGE = 7  # days; NBP's longest usual break, at Christmas, is 6
 MAX_GAP = 4
 BIG_MOVE = Decimal(5)  # per cent
-MAX_DIFFERENCE = Decimal(1)  # per cent, between two sources
+# Per cent between two exchange-rate sources. They are set hours apart, so fast days differ by
+# more than 1 without either being wrong. Beyond 5 a data error is likelier.
+MAX_DIFFERENCE = Decimal(1)
+DATA_ERROR = Decimal(5)
 OLD_AFTER = 3  # days since publication
 SAME_PRICE_RUN = 3
 UNIT_JUMP = 5  # a change of 5 times or more looks like a wrong unit, not a market
@@ -55,12 +58,11 @@ NOTES = (
     "The gold price and the rupee rate are not always set at the same time of day, so daily moves"
     " carry some timing noise.",
     "The gold price is not cross-checked. Only the exchange rate is.",
-    "Gold price and rupee rate: Narodowy Bank Polski (NBP), https://nbp.pl",
 )
 NEW_METHOD_NOTE = (
-    "NBP changed how it sets this price in November 2025. Since then it may differ from London's"
+    "nbp.pl changed how it sets this price in November 2025. Since then it may differ from London's"
     " afternoon price by 1 to 2 per cent on volatile days. The dates of the change are our"
-    " inference, not NBP's."
+    " inference, not nbp.pl's."
 )
 OLDER_CESS_NOTE = (
     "An extra cess on the duty may have applied before 2 February 2018. It is not proven, so it is"
@@ -70,6 +72,10 @@ REPORTED_DUTY_NOTE = (
     "Part of the duty rate was read in a reprint, not in the official notification."
 )
 UNCERTAIN_DATE_NOTE = "The day some prices belong to is uncertain, because of a Polish holiday."
+DISPUTED_NOTE = (
+    "The exchange rate is disputed on some days: nbp.pl and the US Federal Reserve differ by more"
+    " than 1 per cent. They are set hours apart, so this is common when the rupee moves fast."
+)
 REPEAT_NOTE = (
     "Some prices may repeat the one before because London was closed. Do not read them as a calm"
     " market."
@@ -112,7 +118,8 @@ class Kind(StrEnum):
     NO_ESTIMATE = "no estimate"
     MOVE = "big move"
     DUTY_CHANGE = "duty change"
-    DISAGREE = "exchange rates disagree, not used"
+    DISAGREE = "exchange rate disputed"
+    RATE_ERROR = "exchange rates too far apart, not used"
     UNCERTAIN = "uncertain"
 
 
@@ -122,6 +129,7 @@ class Value:
 
     on: date
     amount: Decimal
+    obtained_on: date | None = None
 
 
 @dataclass(frozen=True)
@@ -149,6 +157,12 @@ class Estimate:
     per_gram: Decimal  # rupees, 24 carat, not rounded
     duty: Rate
     possible_repeat: bool = False
+    rate_difference: Decimal | None = None  # per cent, where the exchange rate was checked
+    obtained_on: date | None = None
+
+    @property
+    def disputed(self) -> bool:
+        return self.rate_difference is not None and self.rate_difference > MAX_DIFFERENCE
 
     def at(self, purity: Decimal) -> Decimal:
         with localcontext(_CONTEXT):
@@ -174,8 +188,7 @@ class Book:
     flags: tuple[Flag, ...]
     moves: tuple[Moves, ...]
     counts: dict[Series, int]
-    rates_compared: int
-    largest_rate_difference: Decimal | None
+    rate_differences: dict[date, Decimal]  # per cent, on days that both sources cover
 
 
 @dataclass(frozen=True)
@@ -295,9 +308,9 @@ def _gaps_and_runs(
         if (length := (on - before).days) > MAX_GAP:
             missing = bisect_left(others, on) - bisect_left(others, before + timedelta(days=1))
             why = (
-                f"NBP's other tables have {missing} days in between, so values are missing."
+                f"nbp.pl's other tables have {missing} days in between, so values are missing."
                 if missing
-                else "NBP's other tables have nothing in between either, so it was closed."
+                else "nbp.pl's other tables have nothing in between either, so it was closed."
             )
             text = f"{length} days after {before}. {why}"
             flags.append(Flag(Kind.GAP, series, on, text))
@@ -350,12 +363,18 @@ def _build(raw: Mapping[Series, Sequence[Value]], duty: DutyTable, today: date |
     for series, days in seen.items():
         for on in working_days:
             if on not in days and on >= min(days, default=date.max):
-                text = "NBP published other values this day, but not this one."
+                text = "nbp.pl published other values this day, but not this one."
                 work.flag(Kind.MISSING, on, text, series)
 
-    disputed, compared, largest = _check_rates(work, rupee, dollar, h10)
+    differences = _check_rates(work, rupee, dollar, h10)
     dated = _date_prices(work, gold, working_days)
     repeats = _find_repeats(work, gold, dated, dollar)
+
+    obtained: dict[tuple[Series, date], date] = {}
+    for series in (Series.GOLD, Series.RUPEE):
+        for value in raw.get(series, ()):
+            if value.obtained_on:
+                obtained[series, value.on] = value.obtained_on
 
     estimates: list[Estimate] = []
     for dates in dated:
@@ -363,13 +382,28 @@ def _build(raw: Mapping[Series, Sequence[Value]], duty: DutyTable, today: date |
         rate = duty.on(dates.price_date)
         if isinstance(rate, str):
             work.flag(Kind.NO_ESTIMATE, on, rate)
-        elif dates.rate_date in disputed:
-            work.flag(Kind.NO_ESTIMATE, on, f"The rupee rate of {dates.rate_date} is disputed.")
+        elif differences.get(dates.rate_date, Decimal(0)) > DATA_ERROR:
+            text = f"The rupee rate of {dates.rate_date} is probably a data error."
+            work.flag(Kind.NO_ESTIMATE, on, text)
         elif dates.rate_date not in rupee:
             work.flag(Kind.NO_ESTIMATE, on, f"No usable rupee rate for {dates.rate_date}.")
         else:
             price = rupees_per_gram(gold[on], rupee[dates.rate_date], rate.total)
-            estimates.append(Estimate(dates, price, rate, on in repeats))
+            fetched = [
+                day
+                for key in ((Series.GOLD, on), (Series.RUPEE, dates.rate_date))
+                if (day := obtained.get(key))
+            ]
+            estimates.append(
+                Estimate(
+                    dates=dates,
+                    per_gram=price,
+                    duty=rate,
+                    possible_repeat=on in repeats,
+                    rate_difference=differences.get(dates.rate_date),
+                    obtained_on=max(fetched, default=None),
+                )
+            )
 
     moves = _check_moves(work, estimates)
     _check_raw_moves(work, gold, {e.dates.published_on for e in estimates})
@@ -378,25 +412,23 @@ def _build(raw: Mapping[Series, Sequence[Value]], duty: DutyTable, today: date |
         flags=tuple(sorted(work.flags, key=lambda f: (f.on, f.series, f.kind))),
         moves=moves,
         counts={series: len(good[series]) for series in Series},
-        rates_compared=compared,
-        largest_rate_difference=largest,
+        rate_differences=differences,
     )
 
 
 def _check_rates(
     work: _Work, rupee: dict[date, Decimal], dollar: dict[date, Decimal], h10: dict[date, Decimal]
-) -> tuple[set[date], int, Decimal | None]:
-    """Rupees per dollar, NBP's against the Federal Reserve's, on days that have both."""
-    disputed: set[date] = set()
-    differences: list[Decimal] = []
+) -> dict[date, Decimal]:
+    """How far NBP's rupees per dollar are from the Federal Reserve's, on days that have both."""
+    differences: dict[date, Decimal] = {}
     for on in sorted(rupee.keys() & dollar.keys() & h10.keys()):
         apart = difference(dollar[on] / rupee[on], h10[on])
-        differences.append(apart)
+        differences[on] = apart
         if apart > MAX_DIFFERENCE:
-            disputed.add(on)
-            text = f"NBP and H.10 are {apart:.2f} per cent apart."
-            work.flag(Kind.DISAGREE, on, text, Series.RUPEE)
-    return disputed, len(differences), max(differences, default=None)
+            kind = Kind.RATE_ERROR if apart > DATA_ERROR else Kind.DISAGREE
+            text = f"nbp.pl and H.10 are {apart:.2f} per cent apart."
+            work.flag(kind, on, text, Series.RUPEE)
+    return differences
 
 
 def _date_prices(work: _Work, gold: dict[date, Decimal], working_days: list[date]) -> list[Dates]:
@@ -404,12 +436,12 @@ def _date_prices(work: _Work, gold: dict[date, Decimal], working_days: list[date
     for on in gold:
         dates = dates_for(on, working_days)
         if dates is None:
-            text = f"No NBP rate table in the {MAX_RATE_AGE} days before it."
+            text = f"No nbp.pl rate table in the {MAX_RATE_AGE} days before it."
             work.flag(Kind.NO_ESTIMATE, on, text)
             continue
         dated.append(dates)
         if dates.method is Method.UNCERTAIN:
-            work.flag(Kind.UNCERTAIN, on, "NBP's method may be the old or the new one.")
+            work.flag(Kind.UNCERTAIN, on, "nbp.pl's method may be the old or the new one.")
         if dates.price_date_uncertain:
             text = f"Published after a Polish holiday. price_date {dates.price_date} is uncertain."
             work.flag(Kind.UNCERTAIN, on, text)
@@ -564,5 +596,18 @@ def _notes(estimates: Sequence[Estimate]) -> tuple[str, ...]:
         (REPORTED_DUTY_NOTE, lambda e: e.duty.reported),
         (UNCERTAIN_DATE_NOTE, lambda e: e.dates.price_date_uncertain),
         (REPEAT_NOTE, lambda e: e.possible_repeat),
+        (DISPUTED_NOTE, lambda e: e.disputed),
     ]
-    return (*NOTES, *(note for note, applies in sometimes if any(map(applies, estimates))))
+    found = (note for note, applies in sometimes if any(map(applies, estimates)))
+    return (credit(estimates), *NOTES, *found)
+
+
+def credit(estimates: Sequence[Estimate]) -> str:
+    """The source line that nbp.pl's terms ask for, dated by the newest price used."""
+    published = max(e.dates.published_on for e in estimates)
+    obtained = max((e.obtained_on for e in estimates if e.obtained_on), default=None)
+    when = f"{obtained:%d.%m.%Y}" if obtained else "on an unknown date"
+    return (
+        f"Source: nbp.pl. Data published {published:%d.%m.%Y}, obtained {when}."
+        " Processed by us: converted to rupees, with import duty added."
+    )

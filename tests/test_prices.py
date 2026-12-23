@@ -14,6 +14,7 @@ from goldloan.duty import BASIC, CESS, SURCHARGE, DutyTable
 from goldloan.facts import Lender, load_facts
 from goldloan.loan import ClosingPrices, Loan, Purpose, Repayment, assess
 from goldloan.prices import (
+    DISPUTED_NOTE,
     NEW_METHOD_NOTE,
     NO_PRICE,
     NOTES,
@@ -166,7 +167,40 @@ def test_case_g_two_sources() -> None:
     checks = {Series.H10: [Value(date(2026, 8, 4), D(101)), Value(date(2026, 8, 5), D("101.01"))]}
     found = book(first, last, extra=checks)
     assert [flag.on for flag in flags(found, Kind.DISAGREE)] == [date(2026, 8, 5)]
-    assert (found.rates_compared, found.largest_rate_difference) == (2, D("1.01"))
+    assert list(found.rate_differences.values()) == [1, D("1.01")]
+    assert "Over 1 per cent, kept: 1. Over 5 per cent, not used: 0." in "\n".join(
+        check_report(found)
+    )
+
+
+@pytest.mark.parametrize("gap", ["1.05", "1.92", "5"])
+def test_a_disputed_exchange_rate_is_flagged_and_the_price_is_kept(gap: str) -> None:
+    friday = date(2026, 8, 7)
+    checks = {Series.H10: [Value(date(2026, 8, 6), 100 + D(gap))]}
+    found = book(date(2026, 8, 3), friday, gold={friday: "500"}, extra=checks)
+    [flag] = flags(found, Kind.DISAGREE)
+    assert flag.on == date(2026, 8, 6) and f"{D(gap):.2f} per cent apart" in flag.text
+    price = published(found, friday)
+    assert price is not None and paise(price.per_gram) == "14375.00"
+    newest = latest(found, friday)
+    assert newest.estimate == price and DISPUTED_NOTE in newest.notes
+    loan = closing_prices(found, friday)
+    assert date(2026, 8, 6) in {close.on for close in loan.prices.closes}
+    assert DISPUTED_NOTE in loan.notes
+
+
+def test_a_crash_is_never_dropped_for_a_disputed_rate() -> None:
+    # The rupee loses 6 per cent in a day, and the other source sees only part of it.
+    first, last = date(2026, 8, 3), date(2026, 8, 7)
+    rates = {date(2026, 8, 5): "0.0376", date(2026, 8, 6): "0.0376", last: "0.0376"}
+    checks = {Series.H10: [Value(date(2026, 8, 5), D("104"))]}
+    data = raw(first, last, gold=flat(first, last), rupee=rates, extra=checks)
+    found = build_book(data, DUTY)
+    assert len(flags(found, Kind.DISAGREE)) == 1
+    [move] = flags(found, Kind.MOVE)
+    assert move.on == date(2026, 8, 6) and "+6.38 per cent" in move.text
+    assert published(found, date(2026, 8, 6)) is not None
+    assert len(found.estimates) == 4
 
 
 def test_case_h_a_real_fall_is_flagged_kept_and_unchanged() -> None:
@@ -236,7 +270,7 @@ def test_no_rate_table_for_a_week_means_no_estimate() -> None:
     data = raw(date(2026, 8, 3), date(2026, 8, 7), extra={Series.GOLD: [Value(monday, D(500))]})
     found = build_book(data, DUTY)
     assert published(found, monday) is None
-    assert "No NBP rate table" in flags(found, Kind.NO_ESTIMATE)[-1].text
+    assert "No nbp.pl rate table" in flags(found, Kind.NO_ESTIMATE)[-1].text
 
 
 def test_a_missing_rupee_rate_is_never_replaced_by_an_older_one() -> None:
@@ -413,20 +447,45 @@ def test_a_bad_newest_price_falls_back_to_the_last_good_one() -> None:
     assert "published on 2026-08-07 is not used" in found.notes[0]
 
 
-def test_when_sources_disagree_the_last_agreed_price_is_used() -> None:
+def test_rates_over_five_per_cent_apart_are_not_used() -> None:
     friday = date(2026, 8, 7)
-    checks = {Series.H10: [Value(date(2026, 8, 6), D(105))]}
+    checks = {Series.H10: [Value(date(2026, 8, 6), D("105.01"))]}
     found = latest(book(date(2026, 8, 3), friday, extra=checks), friday)
     assert found.estimate is not None
     assert found.estimate.dates.published_on == date(2026, 8, 6)
-    assert "is disputed" in found.notes[0]
+    assert "probably a data error" in found.notes[0]
+
+
+def test_every_result_credits_its_source_with_both_dates() -> None:
+    first, friday = date(2026, 8, 3), date(2026, 8, 7)
+    data = {
+        series: [Value(v.on, v.amount, date(2026, 8, 10)) for v in found]
+        for series, found in raw(first, friday).items()
+    }
+    found = build_book(data, DUTY)
+    line = (
+        "Source: nbp.pl. Data published 07.08.2026, obtained 10.08.2026."
+        " Processed by us: converted to rupees, with import duty added."
+    )
+    assert line in latest(found, friday).notes
+    assert line in closing_prices(found, friday).notes
+    shown = "\n".join(latest_report(found, friday))
+    assert line in shown and "Gold price of 2026-08-06" in shown
+
+
+def test_nothing_shown_uses_the_banks_full_name() -> None:
+    source = Path(__file__).parent.parent / "src" / "goldloan"
+    for name in ("prices.py", "cli.py", "price_store.py"):
+        assert "Narodowy" not in (source / name).read_text(encoding="utf-8")
+    shown = "\n".join(latest_report(book(date(2026, 8, 3), date(2026, 8, 7)), date(2026, 8, 7)))
+    assert "Bank" not in shown
 
 
 def test_every_result_carries_its_limits() -> None:
     old = latest(book(date(2013, 4, 8), date(2013, 4, 12)), date(2013, 4, 12)).notes
-    assert set(NOTES) | {OLDER_CESS_NOTE} == set(old)
+    assert set(NOTES) | {OLDER_CESS_NOTE} == set(old[1:])
     new = closing_prices(book(date(2026, 5, 25), date(2026, 6, 12)), date(2026, 6, 12)).notes
-    assert set(NOTES) | {NEW_METHOD_NOTE, REPORTED_DUTY_NOTE, UNCERTAIN_DATE_NOTE} == set(new)
+    assert set(NOTES) | {NEW_METHOD_NOTE, REPORTED_DUTY_NOTE, UNCERTAIN_DATE_NOTE} == set(new[1:])
 
 
 def test_the_check_report_holds_no_prices() -> None:

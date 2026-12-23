@@ -3,6 +3,7 @@
 import argparse
 import sys
 import warnings
+from collections import Counter
 from collections.abc import Sequence
 from datetime import date
 from decimal import Decimal
@@ -132,13 +133,20 @@ def check_report(book: prices.Book) -> list[str]:
         first, last = book.estimates[0].dates, book.estimates[-1].dates
         lines.append(f"published from {first.published_on} to {last.published_on}")
     lines.append("Gold is not cross-checked: there is only one source.")
-    if book.largest_rate_difference is None:
-        lines.append("Exchange rate: not cross-checked.")
-    else:
+    if apart := book.rate_differences:
+        disputed = {on: gap for on, gap in apart.items() if gap > prices.MAX_DIFFERENCE}
+        errors = sum(gap > prices.DATA_ERROR for gap in disputed.values())
         lines.append(
-            f"Exchange rate: {book.rates_compared} days compared with H.10, at most"
-            f" {book.largest_rate_difference:.2f} per cent apart."
+            f"Exchange rate: {len(apart)} days compared with H.10, at most"
+            f" {max(apart.values()):.2f} per cent apart."
         )
+        lines.append(
+            f"  Over {prices.MAX_DIFFERENCE} per cent, kept: {len(disputed) - errors}."
+            f" Over {prices.DATA_ERROR} per cent, not used: {errors}."
+        )
+        lines += [f"  {on}: {gap:.2f}" for on, gap in disputed.items()]
+    else:
+        lines.append("Exchange rate: not cross-checked.")
     if book.moves:
         lines.append("Daily moves without duty changes, in per cent:")
     for moves in book.moves:
@@ -150,6 +158,8 @@ def check_report(book: prices.Book) -> list[str]:
         lines.append("  Markets differ between periods too, so a gap is not proof of the change.")
         lines.append(f"  {prices.NEW_METHOD_NOTE}")
     lines.append(f"Flags: {len(book.flags)}")
+    kinds = Counter((f.series, f.kind) for f in book.flags)
+    lines += [f"  {count} x {series}, {kind}" for (series, kind), count in sorted(kinds.items())]
     lines += [f"  {f.on} {f.series}, {f.kind}: {f.text}" for f in book.flags]
     return lines
 

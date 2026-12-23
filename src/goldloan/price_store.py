@@ -12,7 +12,7 @@ import time
 import urllib.error
 import urllib.request
 from collections.abc import Callable, Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
 from decimal import Decimal, InvalidOperation
 from html.parser import HTMLParser
@@ -27,7 +27,7 @@ from goldloan.prices import SENSIBLE, Series, Value
 
 FILE = "prices.parquet"
 MAX_DAYS = 93  # NBP's limit for one request
-PAUSE = 0.5  # seconds between requests
+PAUSE = 2.0  # seconds before each request; NBP may treat heavy use as an attack
 TRIES = 3
 
 _NBP = "https://api.nbp.pl/api"
@@ -120,7 +120,7 @@ def read(directory: Path) -> dict[Series, list[Value]]:
     """The raw values, by series. Empty if nothing has been fetched."""
     values: dict[Series, list[Value]] = {series: [] for series in Series}
     for row in read_rows(directory):
-        values[row.series].append(row.value)
+        values[row.series].append(replace(row.value, obtained_on=row.fetched_on))
     return values
 
 
@@ -186,8 +186,8 @@ def _try(
             return get(url)
         except urllib.error.HTTPError as error:
             problem = f"it answered {error.code}"
-            if error.code < 500 and error.code != 429:
-                break  # asking again will not help
+            if error.code < 500:
+                break  # a refusal, or 429 for too many requests: asking again makes it worse
         except OSError as error:
             problem = str(error)
     raise PriceError(f"{url} could not be opened: {problem}.")
@@ -210,9 +210,9 @@ def _fetch_nbp(
         for value in parse_nbp(series, body):
             if not first <= value.on <= last:
                 raise PriceError(
-                    f"NBP sent a {series} value for {value.on}, which was not asked for."
+                    f"nbp.pl sent a {series} value for {value.on}, which was not asked for."
                 )
-            rows.append(Row(series, value, "NBP", end, digest))
+            rows.append(Row(series, value, "nbp.pl", end, digest))
     return rows
 
 
@@ -235,7 +235,7 @@ def parse_nbp(series: Series, body: bytes) -> list[Value]:
             for entry in cast(list[dict[str, object]], content)
         ]
     except (ValueError, KeyError, TypeError, InvalidOperation) as error:
-        raise PriceError(f"NBP's answer for {series} is not in the expected form.") from error
+        raise PriceError(f"nbp.pl's answer for {series} is not in the expected form.") from error
 
 
 def _number(value: object) -> Decimal:

@@ -7,7 +7,8 @@ needed now (`src/goldloan/loan.py`), and a gold price estimate for private testi
 no forecasts or website yet; see the [build plan](docs/build-plan.md).
 
 The price is an estimate, not an Indian market price. It adds import duty to the gold price and
-rupee rate of [Narodowy Bank Polski](https://nbp.pl) (NBP), and leaves out GST and local premiums.
+rupee rate published by [nbp.pl](https://nbp.pl), and leaves out GST and local premiums. nbp.pl
+does not endorse this project.
 
 ```bash
 uv sync

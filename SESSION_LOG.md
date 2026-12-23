@@ -19,8 +19,25 @@
   of `published_on`, and a loan seeing unpublished prices. The first was missed at first, because
   a made-up rate was the same on two days. The test now has a different rate every day.
 
-**Not done: the full history fetch.** The user is reading NBP's terms first. Its site refused our
-automated reader, so nobody here has read them.
+**Terms of nbp.pl.** The user read "Regulamin serwisu internetowego Narodowego Banku Polskiego" on
+2026-12-23. Its site refused our automated reader, so this is the user's reading, not ours:
+
+- Section 2 permits reuse, with conditions. The user found no personal or non-commercial limit.
+- It applies "unless other conditions are set for a given item".
+- Name the source as nbp.pl, say when the data was produced and obtained, and say it was
+  processed. Every estimate now shows this line.
+- The full name and logo are trademarks that need consent, so users see only "nbp.pl".
+- Do not imply that nbp.pl endorses the project. It does not.
+- Section 5: heavy automatic downloading can be treated as an attack. We send one request at a
+  time, at least 2 seconds apart, and stop at a refusal or a 429.
+
+**Disputed exchange rates (rule changed by the user)**
+
+- When NBP's and H.10's rates differ by over 1 per cent, the estimate is flagged and kept. The
+  first rule dropped it, which removed four real days of August 2013, including the peak. The two
+  rates are set hours apart, and H.10 comes out up to a week later.
+- Over 5 per cent is treated as a data error and not used.
+- Going back to the first rule was tried as a deliberate mistake, and the tests caught it.
 
 **How the price is made**
 
@@ -68,7 +85,7 @@ are read, the facts stay `reported`. Look for the rate and the start date.
   [this reprint](https://taxguru.in/custom-duty/customs-duty-gold-silver-increased-10-percent.html)
 - [ ] 16/2026-Customs, on the same site: cess 5 per cent, still no surcharge. We read
   [this reprint](https://taxguru.in/custom-duty/government-revises-sws-aidc-rates-gold-silver.html)
-- [ ] The terms on [NBP's site](https://nbp.pl)
+- [x] The terms on [nbp.pl](https://nbp.pl/regulaminy/), read by the user on 2026-12-23
 
 **Limits**
 
