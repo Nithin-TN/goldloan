@@ -357,9 +357,15 @@ def test_real_facts_survive_the_database(real_db: Path) -> None:
         assert store.in_force(real_db, fact.id, fact.lender, fact.starts) == fact
 
 
+@pytest.fixture(scope="module")
+def shared_db(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """Built before Hypothesis starts its clock. Building it inside the first example took 92 ms
+    on an idle machine and up to 348 ms on a busy one, against a limit of 200 ms."""
+    path = tmp_path_factory.mktemp("shared") / "facts.db"
+    store.build(load_facts(REAL_FACTS, today=TODAY), path)
+    return path
+
+
 @given(text=st.text())
-def test_search_accepts_any_text(tmp_path_factory: pytest.TempPathFactory, text: str) -> None:
-    db = tmp_path_factory.getbasetemp() / "any-text.db"
-    if not db.exists():
-        store.build(load_facts(REAL_FACTS, today=TODAY), db)
-    store.search(db, text)
+def test_search_accepts_any_text(shared_db: Path, text: str) -> None:
+    store.search(shared_db, text)

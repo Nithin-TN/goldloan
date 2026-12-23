@@ -92,6 +92,7 @@ def same_paths(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
 # The gate
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("seed", range(10))
 def test_a_thousand_random_loans_agree_with_forecast(seed: int, same_paths: None) -> None:
     """100 loans on each of 10 made-up books, each within 0.5 points on every period."""
@@ -142,6 +143,7 @@ def test_a_thousand_random_loans_agree_with_forecast(seed: int, same_paths: None
     assert inside > 60
 
 
+@pytest.mark.slow
 def test_the_settings_that_ship_agree_too() -> None:
     book = book_of(random_prices(300, 4, 0.014), WEDNESDAY)
     found = made(book, WEDNESDAY, FINAL)
