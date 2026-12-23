@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from loans import FACTS, D, loan
 from made_up import book_of, duty, random_prices, weekdays
 
 from goldloan import backtest, backtest_run, cli
@@ -32,7 +33,17 @@ from goldloan.backtest import (
     value_of,
 )
 from goldloan.backtest_run import BacktestError
-from goldloan.forecast import FINAL, HORIZONS, Floats, Model, known_on, over_limit, valuation_days
+from goldloan.forecast import (
+    FINAL,
+    HORIZONS,
+    OUR_PRICES,
+    Floats,
+    Model,
+    forecast,
+    known_on,
+    over_limit,
+    valuation_days,
+)
 from goldloan.loan import RuleSet
 from goldloan.price_store import Row as Stored
 from goldloan.prices import Book, Method, Series, Value
@@ -140,6 +151,26 @@ def test_the_average_can_put_a_loan_over_when_no_close_does() -> None:
 
 
 # Dates
+
+
+def test_the_odds_are_those_the_product_gives() -> None:
+    on = date(2026, 12, 23)
+    book = book_of(random_prices(1500), on)
+    closes = np.array([float(e.per_gram) for e in backtest.recent(known_on(book, on))])
+    found = odds_on(book, on, QUICK)
+    assert not isinstance(found, str)
+    # Both limits are 75 per cent for this loan, which was sanctioned under the older rules.
+    for method in METHODS:
+        owed = D(round(100 * value_of(closes, method) * 22 / 24 * 0.75 * 0.9))
+        gold = {"net_weight": D(100), "purity": D(22), "valued_on": on}
+        asked = loan(str(owed), OUR_PRICES, sanctioned_on=date(2025, 6, 1), **gold)
+        result = forecast(asked, book, FACTS, QUICK, on=on)
+        scenario = next(s for s in result.scenarios if s.rules is method)
+        assert scenario.message is None
+        for i, model in enumerate(scenario.models):
+            product = [o.probability for o in model.odds]
+            ours = [found[method, 10, days][i] for days in HORIZONS]
+            assert ours == pytest.approx(product, abs=1e-6)
 
 
 def test_the_loans_limit_is_exactly_the_room_below_todays_value() -> None:
