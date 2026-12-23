@@ -1,13 +1,15 @@
-"""Command line: build the fact database, search it, and recheck its sources."""
+"""Command line: the fact database, its source check, and gold prices."""
 
 import argparse
 import sys
 import warnings
 from collections.abc import Sequence
 from datetime import date
+from decimal import Decimal
 from pathlib import Path
 
-from goldloan import sources, store
+from goldloan import price_store, prices, sources, store
+from goldloan.duty import DutyTable
 from goldloan.facts import Fact, FactError, Lender, OverdueFactWarning, load_facts
 
 
@@ -27,13 +29,23 @@ def main(argv: Sequence[str] | None = None) -> int:
     check = commands.add_parser("check-sources", help="open every source and recheck the quotes")
     check.add_argument("--facts", type=Path, default=Path("facts"))
 
+    price = commands.add_parser("prices", help="fetch gold prices, check them, or show the latest")
+    price.add_argument("action", choices=["fetch", "check", "latest"])
+    price.add_argument("--data", type=Path, default=Path("data"))
+    price.add_argument("--facts", type=Path, default=Path("facts"))
+
     args = parser.parse_args(argv)
     if args.command == "search":
         return _search(args.db, args.text, args.lender)
 
+    if args.command == "prices" and args.action == "fetch":
+        return _fetch_prices(args.data)
+
     facts = _load(args.facts)
     if facts is None:
         return 1
+    if args.command == "prices":
+        return _show_prices(args.action, args.data, facts)
     if args.command == "build":
         store.build(facts, args.db)
         print(f"Built {args.db}: {len({f.id for f in facts})} rules, {len(facts)} citations")
@@ -86,6 +98,75 @@ def _check_sources(facts: list[Fact]) -> int:
             read = f"last read by hand on {fact.checked_by_hand}"
             print(f"NOT CHECKED, {read}: {fact.id}, {fact.source_url}")
     return 1 if problems else 0
+
+
+def _fetch_prices(data: Path) -> int:
+    try:
+        fetched = price_store.fetch(data, date.today())
+    except price_store.PriceError as error:
+        print(f"FETCH FAILED. The stored prices are unchanged.\n{error}", file=sys.stderr)
+        return 1
+    for warning in fetched.warnings:
+        print(f"warning: {warning}", file=sys.stderr)
+    print("New days: " + ", ".join(f"{s} {count}" for s, count in fetched.added.items()))
+    return 0
+
+
+def _show_prices(action: str, data: Path, facts: list[Fact]) -> int:
+    today = date.today()
+    try:
+        raw = price_store.read(data)
+    except price_store.PriceError as error:
+        print(f"{error}\n{prices.NO_PRICE}", file=sys.stderr)
+        return 1
+    book = prices.build_book(raw, DutyTable(facts), today=today)
+    print("\n".join(check_report(book) if action == "check" else latest_report(book, today)))
+    return 0
+
+
+def check_report(book: prices.Book) -> list[str]:
+    """Dates, counts and percentages only, so it is safe to share."""
+    lines = [f"{series}: {count} usable days" for series, count in book.counts.items()]
+    lines.append(f"estimates: {len(book.estimates)}")
+    if book.estimates:
+        first, last = book.estimates[0].dates, book.estimates[-1].dates
+        lines.append(f"published from {first.published_on} to {last.published_on}")
+    lines.append("Gold is not cross-checked: there is only one source.")
+    if book.largest_rate_difference is None:
+        lines.append("Exchange rate: not cross-checked.")
+    else:
+        lines.append(
+            f"Exchange rate: {book.rates_compared} days compared with H.10, at most"
+            f" {book.largest_rate_difference:.2f} per cent apart."
+        )
+    if book.moves:
+        lines.append("Daily moves without duty changes, in per cent:")
+    for moves in book.moves:
+        lines.append(
+            f"  {moves.method}: {moves.count} moves, average size {moves.average_size:.2f},"
+            f" spread {moves.spread:.2f}, largest {moves.largest:+.2f}"
+        )
+    if len(book.moves) > 1:
+        lines.append("  Markets differ between periods too, so a gap is not proof of the change.")
+        lines.append(f"  {prices.NEW_METHOD_NOTE}")
+    lines.append(f"Flags: {len(book.flags)}")
+    lines += [f"  {f.on} {f.series}, {f.kind}: {f.text}" for f in book.flags]
+    return lines
+
+
+def latest_report(book: prices.Book, today: date) -> list[str]:
+    found = prices.latest(book, today)
+    if found.estimate is None:
+        return [found.message or prices.NO_PRICE]
+    dates = found.estimate.dates
+    return [
+        *(["PRICES ARE OLD"] if found.old else []),
+        "ESTIMATE, rupees per gram:"
+        f" 24 carat {found.estimate.per_gram:.2f}, 22 carat {found.estimate.at(Decimal(22)):.2f}",
+        f"Gold price of {dates.price_date}, published {dates.published_on}",
+        f"Rupee rate of {dates.rate_date}. Duty {found.estimate.duty.total.normalize():f} per cent",
+        *(f"- {note}" for note in found.notes),
+    ]
 
 
 if __name__ == "__main__":
