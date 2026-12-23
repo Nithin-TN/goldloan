@@ -1,5 +1,91 @@
 # Session log
 
+## Session 6: the backtest (2026-12-23)
+
+**Fixed before any price of 2023 to 2026 was fetched for this test**
+
+The decision rule is at the top of `src/goldloan/backtest.py`. The user approved it, with these
+rulings:
+
+- Prices are fetched in two parts: to 31 December 2022 for the rehearsal, and the rest only after
+  the rule is committed. `prices fetch --until` does this.
+- If C does not pass its own test, it can never ship, not even when both baselines fail the safety
+  check.
+- The safety check uses the current method only.
+- "Without duty changes" keeps the same odds. Only the outcome is worked out again, with the duty
+  held at that of the last price known on the forecast date.
+- All 120,000 paths are used, so `FINAL` is unchanged.
+
+Definitions for the parts that decide nothing:
+
+- Years go by forecast date. The 2026 fall means forecast dates from 1 January to 31 March 2026.
+- Just before the fall: the forecast of 30 January 2026, which knows prices up to 29 January.
+- Before NBP's change: the period ended by 5 November 2025. After it: forecast from 14 November
+  2025. The rest is "across".
+- "Method uncertain" dates: such a price is in the last 30 days or in the period.
+- Separate falls: a group starts at the first "yes" date and takes in every later "yes" whose
+  period overlaps that first one. The evidence is thin if the two largest hold over half.
+- Calibration groups the odds to the nearest 10 per cent.
+- The yardstick is the average rate for each loan over periods that ended by 31 December 2022.
+- Slices such as single years get no intervals: a year holds only about four blocks.
+
+**Deliberate mistakes, each caught and undone**
+
+- (a) A forecast sees the next day's price: caught by hand case b.
+- (b) Unfinished periods are counted: hand case c.
+- (c) Single days are resampled, not blocks: three bootstrap and decision tests.
+- (d) The outcome uses the previous close only: hand case d, and a case where the average falls
+  below the limit but no close does.
+- The first try at (a) failed only because of a missing import, which proves nothing. It was redone.
+
+**The rehearsal, 2019 to 2022, run once.** These years were used for tuning, so its scores say
+nothing about the models.
+
+- No stored value was dated after 30 December 2022. The rehearsal refuses to run if one is.
+- 919, 879 and 836 dates for 30, 60 and 90 days. 72, 92 and 114 more were left out, all because
+  the rupee rate is doubtful in late 2021.
+- Separate, plain code agreed on all 21,072 outcomes, with and without duty changes, and on model
+  B's odds on 4 dates.
+- Main scores, for the record only: A 0.0332, B 0.0344, C 0.0369.
+
+**Changes after the rehearsal.** No bug was found, and no rule, loan, date or setting changed.
+
+- A new test: the backtest gives the same odds as `forecast()` for the same loan.
+- The chart's labels and axes, because the labels overlapped.
+
+**The final run, once, on 2026-12-23**
+
+- Rule and code: commit `e4cc452`, pushed before any price from 2023 on was fetched. Results:
+  commit `5419b68`, pushed before any score was worked out. There was no crash and no restart.
+- The two fetches join with no gap. The first price of 2023, published on 2 January, uses the rate
+  of 30 December 2022. 3,526 prices in all, as in session 3, with none dated twice.
+- 981, 961 and 940 forecast dates for 30, 60 and 90 days, none left out.
+- Separate code agreed on all 23,056 outcomes, on the main scores and their intervals, and on B's
+  odds on 4 dates.
+
+| Model | Main score (95% interval) | Safety check |
+| --- | --- | --- |
+| **A** | 0.0641 (0.0254 to 0.1096) | passes |
+| B | 0.0763 (0.0248 to 0.1407) | passes |
+| C | 0.0707 (0.0297 to 0.1201) | passes |
+
+- C's improvement: over A -0.0066 (-0.0166 to +0.0010), over B +0.0056 (-0.0080 to +0.0222). It
+  does not qualify. **Model A ships**, set by `SHIPS` in `forecast.py`.
+- Thin evidence: the 10 per cent loan went over on 47 dates, all in 2026, from about 3 falls.
+- A is too cautious at 60 and 90 days: 11.2 and 16.1 points too high for the 5 per cent loan.
+- The interval for A against B, in the report, was worked out after the scores were seen.
+- After the scores: only `SHIPS`, its test, the report and other documents were added. No code that
+  makes odds, outcomes or scores changed.
+
+**For later sessions**
+
+- 2023 to 2026 has now been used. Any new model needs new data to be tested fairly.
+- Session 7 should publish model A's odds. `forecast()` still returns all three models.
+- Session 8 has to decide how to show that the 60 and 90 day odds have run high.
+
+**Next:** the user rechecks the scores from the results file and merges the pull request, then
+session 7, the daily job.
+
 ## Session 5: the forecast (2026-12-23)
 
 **Done**

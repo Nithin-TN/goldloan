@@ -108,6 +108,8 @@ Baseline A also gives known answers to test the code against. This is the chance
 
 These are model values, not a forecast for any loan. They assume the price is watched continuously. We check once a day, which lowers the odds noticeably: for a 5% fall in 30 days, from 48.3% to 41.2%.
 
+**Result, 23 December 2026: model A ships.** Its main score was 0.0641, against 0.0707 for the candidate and 0.0763 for B. The candidate had to beat both clearly, and did not. The lead over the candidate could be chance. At 60 and 90 days model A’s odds ran too high. See `docs/validation-report.md`.
+
 **Test design**
 
 - Session 6 should look at two known weaknesses of the candidate: it can draw one-day falls larger than any real one, and it loses runs of bad days.
@@ -127,7 +129,7 @@ Version 1 is nine sessions. Each does one job, and the next one starts only when
 | 3 | Price history and source checks | Online | The full NBP history has no unexplained gap or flag; NBP’s exchange rate is within 1% of the Federal Reserve’s or is flagged; the falls of April 2013 and January 2026, and both later duty changes, land on the right day |
 | 4 | Loan maths: LTV, valuation, top-up | Online | Hand-worked cases match to the rupee |
 | 5 | Forecast and both baselines | Online | Matches the reference table within simulation error |
-| 6 | Backtest and validation report | Online | **Go or no-go:** candidate beats both baselines, or a baseline ships |
+| 6 | Backtest and validation report | Online | **Go or no-go:** candidate beats both baselines, or a baseline ships. *Done: baseline A ships* |
 | 7 | Daily job and saved tables | Online + GitHub Actions | A bad price day publishes nothing and keeps the last good table |
 | 8 | Borrower page and calculator | Online | TypeScript and Python give the same answers on 1,000 random loans |
 | 9 | Failure tests, design polish, launch | Local + online | Every failure test passes; 5 of 10 real borrowers understand it unaided |
@@ -191,10 +193,11 @@ Price data rights are the biggest risk, because the product needs a daily rupee 
 | Gold has one source only | Say it is not cross-checked. Only the exchange rate is |
 | nbp.pl’s rupee rate was wrong in November and December 2021 | 33 estimates are labelled “rupee rate doubtful” and kept. The backtest leaves them out, by the rules below. A live price could have the same fault for days before we notice |
 | A backtest could look ahead | Each price has a `published_on` date. A backtest may use it only from that day |
-| The candidate fails to beat the baselines | Ship the baseline and publish the result |
+| The candidate fails to beat the baselines | This happened in session 6. Baseline A ships, and the result is in `docs/validation-report.md` |
 | Lenders apply breach rules differently | Let users enter the limit and notice period from their own agreement |
 | Rules change | Each fact has a recheck date; the daily job lists overdue ones |
 
+- [ ] Session 8: model A’s 60 and 90 day odds ran 11 and 16 points too high for a loan with room for a 5% fall. Decide how to say so beside them.
 - [ ] Session 8: a typed lender’s rate gives a top-up but no odds, because odds need 30 days of closes. Scale the nbp.pl closes to the typed rate, so the user still gets odds.
 - [x] Do NBP’s terms allow private testing? Yes, with conditions; see `SESSION_LOG.md`.
 - [ ] Does IBJA allow a free, non-commercial tool to show its rate?

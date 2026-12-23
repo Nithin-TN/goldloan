@@ -83,27 +83,31 @@ def fetch(
     directory: Path,
     today: date,
     *,
+    until: date | None = None,
     get: Callable[[str], bytes | None] = get,
     sleep: Callable[[float], None] = time.sleep,
 ) -> Fetched:
     """Fetch the days we do not have yet, and save them all at once.
 
+    until leaves out every later day in every series: publication days for gold, rate days for
+    the currencies and H.10. A later fetch without it carries on from there.
     H.10 is only a check, so its failure is a warning. Any NBP failure raises PriceError and
     leaves the stored file as it was.
     """
+    end = min(until, today) if until else today
     stored = read_rows(directory)
     new: list[Row] = []
     warnings: list[str] = []
     for series in Series:
         last = max((row.value.on for row in stored if row.series is series), default=None)
         start = last + timedelta(days=1) if last else _START[series]
-        if start > today:
+        if start > end:
             continue
         try:
             if series is Series.H10:
-                rows = _fetch_h10(start, today, get, sleep)
+                rows = _fetch_h10(start, end, today, get, sleep)
             else:
-                rows = _fetch_nbp(series, start, today, get, sleep)
+                rows = _fetch_nbp(series, start, end, today, get, sleep)
             _check_range(series, rows)
         except PriceError as error:
             if series is not Series.H10:
@@ -197,6 +201,7 @@ def _fetch_nbp(
     series: Series,
     start: date,
     end: date,
+    today: date,
     get: Callable[[str], bytes | None],
     sleep: Callable[[float], None],
 ) -> list[Row]:
@@ -212,7 +217,7 @@ def _fetch_nbp(
                 raise PriceError(
                     f"nbp.pl sent a {series} value for {value.on}, which was not asked for."
                 )
-            rows.append(Row(series, value, "nbp.pl", end, digest))
+            rows.append(Row(series, value, "nbp.pl", today, digest))
     return rows
 
 
@@ -269,14 +274,18 @@ class _Cells(HTMLParser):
 
 
 def _fetch_h10(
-    start: date, end: date, get: Callable[[str], bytes | None], sleep: Callable[[float], None]
+    start: date,
+    end: date,
+    today: date,
+    get: Callable[[str], bytes | None],
+    sleep: Callable[[float], None],
 ) -> list[Row]:
     body = _try(_H10, get, sleep)
     if body is None:
         raise PriceError(f"{_H10} was not found.")
     digest = hashlib.sha256(body).hexdigest()
     return [
-        Row(Series.H10, value, "Federal Reserve H.10", end, digest)
+        Row(Series.H10, value, "Federal Reserve H.10", today, digest)
         for value in parse_h10(body)
         if start <= value.on <= end
     ]

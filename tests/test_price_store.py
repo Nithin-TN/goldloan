@@ -11,8 +11,10 @@ import pytest
 
 from goldloan import price_store
 from goldloan.cli import main
+from goldloan.duty import DutyTable
+from goldloan.facts import load_facts
 from goldloan.price_store import MAX_DAYS, PriceError, fetch, parse_h10, parse_nbp, read, read_rows
-from goldloan.prices import Series
+from goldloan.prices import Series, build_book
 
 TODAY = date(2013, 6, 28)
 H10_PAGE = """<h5>Historical Rates</h5><span>(Rates in Indian rupees per U.S. dollar)</span>
@@ -202,7 +204,7 @@ def test_the_commands(
     monkeypatch.setattr(
         price_store,
         "fetch",
-        lambda directory, today: server.fetch(directory),  # pyright: ignore
+        lambda directory, today, until: server.fetch(directory),  # pyright: ignore
     )
     assert main(["prices", "fetch", "--data", str(tmp_path)]) == 0
     assert "gold 128" in capsys.readouterr().out
@@ -217,7 +219,49 @@ def test_the_commands(
     monkeypatch.setattr(
         price_store,
         "fetch",
-        lambda directory, today: server.fetch(directory, TODAY + timedelta(days=7)),  # pyright: ignore
+        lambda directory, today, until: server.fetch(directory, TODAY + timedelta(days=7)),  # pyright: ignore
     )
     assert main(["prices", "fetch", "--data", str(tmp_path)]) == 1
     assert "stored prices are unchanged" in capsys.readouterr().err
+
+
+def test_until_leaves_out_every_later_day_and_the_next_fetch_joins_on(tmp_path: Path) -> None:
+    server = Server()
+    cells = [("29-DEC-22", 82), ("30-DEC-22", 82), ("3-JAN-23", 82), ("4-JAN-23", 82)]
+    rows = "".join(f"<tr><th>{day} </th><td> {rate}.0000 </td></tr>" for day, rate in cells)
+    server.h10 = H10_PAGE.replace("</table>", f"{rows}</table>")
+    end, today = date(2022, 12, 31), date(2023, 1, 6)
+    fetch(tmp_path, today, until=end, get=server.get, sleep=server.waits.append)
+    first = read_rows(tmp_path)
+    assert {row.series for row in first} == set(Series)
+    for series in Series:  # gold by publication day, the currencies and H.10 by rate day
+        assert max(r.value.on for r in first if r.series is series) == date(2022, 12, 30)
+    assert {row.fetched_on for row in first} == {today}  # the real day, not the cut-off
+    assert not any(re.search(r"/2023-", url) for url in server.asked)
+
+    server.asked.clear()
+    server.fetch(tmp_path, today)
+    both = read_rows(tmp_path)
+    assert first == [row for row in both if row.value.on <= end]
+    for series in (Series.GOLD, Series.RUPEE, Series.DOLLAR):
+        added = [r.value.on for r in both if r.series is series and r.value.on > end]
+        assert added == [date(2023, 1, n) for n in range(2, 7)]
+    assert [r.value.on for r in both if r.series is Series.H10 and r.value.on > end] == [
+        date(2023, 1, 3),
+        date(2023, 1, 4),
+    ]
+    whole = tmp_path / "whole"
+    server.fetch(whole, today)
+    assert {(r.series, r.value) for r in both} == {(r.series, r.value) for r in read_rows(whole)}
+
+    book = build_book(read(tmp_path), DutyTable(load_facts(Path("facts"))), today=today)
+    january = next(e for e in book.estimates if e.dates.published_on > end)
+    assert january.dates.published_on == date(2023, 1, 2)
+    assert january.dates.rate_date == date(2022, 12, 30)
+
+
+def test_until_after_today_changes_nothing(tmp_path: Path) -> None:
+    server = Server()
+    until = TODAY + timedelta(days=90)
+    fetch(tmp_path, TODAY, until=until, get=server.get, sleep=server.waits.append)
+    assert max(row.value.on for row in read_rows(tmp_path)) == TODAY

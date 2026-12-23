@@ -37,6 +37,7 @@ uv run goldloan search "reserve price" --lender nbfc
 uv run goldloan check-sources    # opens every source; runs weekly, not in CI
 uv run goldloan prices fetch     # new days only, into data/; also prices check and prices latest
 uv run goldloan forecast         # odds for three made-up loans, without prices
+uv run goldloan backtest score   # needs prices; reads docs/backtest-results.csv
 ```
 
 ## Loan maths
@@ -70,7 +71,8 @@ uv run goldloan forecast         # odds for three made-up loans, without prices
 
 - `forecast.py` is pure. Each model only makes price paths; `over_limit` decides for all of them,
   and must agree with `loan.py`. Limits come from `loan.py` through `lowest_value`.
-- Prices from 2023 on are session 6's test. `tuning.py` refuses them. Never tune on them, never
+- `SHIPS` is the one place that names the model users see: A, chosen by session 6's test.
+- Prices from 2023 on were session 6's test. `tuning.py` refuses them. Never tune on them, never
   widen its lists, and never change `FINAL` after seeing results.
 - Models see only what was published by the forecast date.
 - In A and C the expected price is always today's. Never cap, trim or smooth a real move.
@@ -78,6 +80,12 @@ uv run goldloan forecast         # odds for three made-up loans, without prices
 - Give odds separately for each rule set. Show the words, never 0 or 100 per cent.
 - Bad or missing input gives a message, never an error. Old prices get a warning after 3 days and
   no odds after 7.
+
+## Backtest
+
+- The test on 2023 to 2026 has been run, once. Never run it again, and never change the rule in
+  `backtest.py` or `docs/backtest-results.csv`. Those years can no longer give a fair test.
+- Scores come only from that file. If you find a bug in it, stop and tell the user first.
 
 ## Facts
 
