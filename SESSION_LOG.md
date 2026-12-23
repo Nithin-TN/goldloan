@@ -47,9 +47,11 @@
 **What a stranger will see**
 
 - No keys were found in any file, commit, pull request or log.
-- No raw price was found. The search compared 43,457 spellings of real prices and rates with every file,
-  all history, pull requests and logs. None stood beside its own date. Rupee rates such as 0.04 match
-  some odds by chance. A price planted as a control was found.
+- No raw price was found. The search compared 60,129 spellings of real prices and rates with every file,
+  all history, pull requests and logs. None stood beside its own date, and no gold price or estimate
+  with decimals appears anywhere. Some odds and version numbers equal a rate by chance.
+- The first search missed prices in CSV form. A planted price showed it. It was corrected, found all 11
+  planted forms, and was run again.
 - The user's Gmail address is in 7 early commits on `main` and 9 more in pull requests. Not removed.
 - The bank's full name is in old commits. It is gone from today's files, and a test keeps it out.
 
