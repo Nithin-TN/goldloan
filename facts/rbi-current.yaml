@@ -109,10 +109,35 @@
     lab-credit: "43"
     rrb-credit: "43"
     ucb-credit: "43"
-    # The RBI's current page for rural co-operative banks has a blank where 75 should be.
-    # Its November 2025 version, and all six other lender types, say 75.
-    rcb-credit-2025-11: "43"
     nbfc-credit: "43"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  confidence: verified
+  recheck_by: 2027-03-31
+  supersedes: older-ltv-limit
+
+# All six other lender types say 75.
+- id: ltv-limits
+  topic: Loan to value
+  statement: >-
+    The maximum LTV for a consumption loan depends on the total consumption loans of the
+    borrower: 85 per cent up to ₹2.5 lakh, 80 per cent above ₹2.5 lakh and up to ₹5 lakh,
+    and 75 per cent above ₹5 lakh. For a bullet repayment loan, the amount that sets the
+    limit is the total repayable at maturity. This comes from the RBI's November 2025 text for
+    rural co-operative banks, because its current page has a blank where 75 should be.
+  quote: >-
+    The maximum LTV ratio in respect of consumption loans against the eligible collateral
+    shall not exceed LTV ratios as provided in the table below: Total consumption loan amount
+    per borrower Maximum LTV ratio ≤ ₹2.5 lakh 85 per cent > ₹2.5 lakh & ≤ ₹5 lakh 80 per
+    cent > ₹5 lakh 75 per cent
+  value:
+    - {above_inr: 0, up_to_inr: 250000, max_ltv: 85}
+    - {above_inr: 250000, up_to_inr: 500000, max_ltv: 80}
+    - {above_inr: 500000, up_to_inr: null, max_ltv: 75}
+  unquoted_numbers: {0: The table gives no lower bound for its first row}
+  unit: per cent
+  cite:
+    rcb-credit-2025-11: "43"
   as_of: 2026-12-23
   effective_from: 2026-04-01
   confidence: verified
@@ -173,7 +198,8 @@
 - id: ltv-maintained-through-tenor
   topic: Loan to value
   statement: >-
-    The LTV limit applies throughout the loan, not only on the day it is sanctioned.
+    For consumption loans, the LTV limit applies throughout the loan, not only on the day it
+    is sanctioned.
   quote: >-
     The prescribed LTV ratio shall be maintained on an ongoing basis throughout the tenor of
     the loan.
@@ -582,11 +608,15 @@
 - id: auction-notice
   topic: Auction
   statement: >-
-    The lender must give adequate notice to repay before starting an auction. The RBI sets
-    no number of days. If the borrower cannot be found, the auction may go ahead only one
-    month after a public notice.
-  quote: >-
-    provided that a period of one month has lapsed from the date of the public notice.
+    The lender must give the borrower, or the legal heirs, adequate notice to repay before
+    starting an auction. The RBI sets no number of days. If the lender cannot find them
+    despite its best efforts, the auction may go ahead only one month after a public notice.
+  quote:
+    - shall give adequate notice to the borrower(s) / legal heir(s)
+    - >-
+      unable to locate the borrower(s) / legal heir(s) despite best efforts and even after
+      issuance of a public notice, it may proceed with the auction, provided that a period of
+      one month has lapsed from the date of the public notice.
   value: {"notice_days": null, "months_after_public_notice": 1}
   unit: null
   cite:
@@ -628,7 +658,8 @@
   topic: Auction
   statement: >-
     The reserve price must be at least 90 per cent of the current value of the gold, or at
-    least 85 per cent once auctions have failed twice.
+    least 85 per cent once auctions have failed twice. The current directions do not define
+    "current value".
   quote:
     - which shall not be less than 90 per cent of its current value.
     - >-

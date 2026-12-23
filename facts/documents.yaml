@@ -62,6 +62,14 @@
   lender: nbfc
 
 # The same directions as first issued on 28 November 2025, archived by the RBI
+- key: cb-credit-2025-11
+  title: RBI Commercial Banks Credit Facilities Directions as of 28 November 2025
+  url: https://www.rbi.org.in/Scripts/NotificationPreVersion.aspx?id=13156&Histid=19
+  lender: commercial-bank
+- key: lab-credit-2025-11
+  title: RBI Local Area Banks Credit Facilities Directions as of 28 November 2025
+  url: https://www.rbi.org.in/Scripts/NotificationPreVersion.aspx?id=13078&Histid=39
+  lender: local-area-bank
 - key: sfb-credit-2025-11
   title: RBI Small Finance Banks Credit Facilities Directions as of 28 November 2025
   url: https://www.rbi.org.in/Scripts/NotificationPreVersion.aspx?id=13124&Histid=20
@@ -82,6 +90,20 @@
   title: RBI Non-Banking Financial Companies Credit Facilities Directions as of 28 November 2025
   url: https://www.rbi.org.in/Scripts/NotificationPreVersion.aspx?id=12957&Histid=64
   lender: nbfc
+
+# RBI circulars and guidance for every type of lender
+- key: circular-2025-06
+  title: RBI/2025-26/47, Lending Against Gold and Silver Collateral, of 6 June 2025
+  url: https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12859
+  lender: all
+- key: withdrawal-2025-11
+  title: RBI/2025-26/100, Withdrawal of circulars, of 28 November 2025
+  url: https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13170
+  lender: all
+- key: ombudsman-faq
+  title: RBI FAQ on the Integrated Ombudsman Scheme 2026
+  url: https://www.rbi.org.in/scripts/FS_FAQs.aspx?Id=153
+  lender: all
 
 # Older circulars
 - key: nbfc-2013-09

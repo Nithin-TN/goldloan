@@ -314,6 +314,23 @@ def test_every_current_rule_covers_every_lender() -> None:
     assert all(lenders == set(Lender) for lenders in covered.values())
 
 
+@pytest.mark.parametrize(
+    ("on", "lender", "expected"),
+    [
+        (date(2025, 11, 27), Lender.LOCAL_AREA_BANK, "stayed under the older ones"),
+        (date(2025, 11, 27), BANK, "stayed under the older ones"),
+        (date(2025, 11, 28), Lender.LOCAL_AREA_BANK, "left out the sentence"),
+        (date(2025, 11, 28), BANK, "is not confirmed"),
+        (date(2026, 3, 31), Lender.NBFC, "stayed under the older ones"),
+    ],
+)
+def test_what_the_rbi_said_about_older_loans_depends_on_the_lender(
+    real_db: Path, on: date, lender: Lender, expected: str
+) -> None:
+    fact = store.in_force(real_db, "older-loans-transition", lender, on)
+    assert fact is not None and expected in fact.statement
+
+
 def test_real_facts_survive_the_database(real_db: Path) -> None:
     for fact in load_facts(REAL_FACTS, today=TODAY):
         assert store.in_force(real_db, fact.id, fact.lender, fact.starts) == fact
