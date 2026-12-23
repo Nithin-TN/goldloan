@@ -1,0 +1,17 @@
+{
+ "format": 1,
+ "last_run": {
+  "date": "2026-12-23",
+  "result": "published",
+  "reason": null,
+  "warnings": [],
+  "commit": "711e97143aa174c053db780a3e2284ae3719dc0c"
+ },
+ "last_good": {
+  "forecast_date": "2026-12-23",
+  "price_published_on": "2026-12-23",
+  "commit": "711e97143aa174c053db780a3e2284ae3719dc0c"
+ },
+ "missed_weekdays": [],
+ "facts_to_recheck": []
+}
