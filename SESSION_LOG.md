@@ -8,7 +8,7 @@
   commercial bank Annex II had nothing usable, so it stays unticked. No fact cites it.
 - The checklist now has items 41 and 42, for the two newer versions of `older-ltv-limit`.
 
-**Built, and tested with made-up responses only**
+**Built, and tested with made-up responses**
 
 - `prices.py`, `duty.py`, `price_store.py` and `goldloan prices fetch|check|latest`.
 - 12 dated duty rates from January 2012 to today, in `facts/gold-duty.yaml`.
@@ -99,8 +99,34 @@ are read, the facts stay `reported`. Look for the rate and the start date.
   the same confidence. A calm day could also be flagged.
 - StudyCafe and TaxGuru may refuse GitHub's weekly check.
 
-**Next:** the user reports on NBP's terms. Then fetch, run `prices check`, and explain every gap
-and flag. Delete the temporary folder at the end, whatever the terms say.
+**Full fetch, run once on 2026-12-23**
+
+- 3,526 gold prices, published 2 January 2013 to 23 December 2026, and 3,526 estimates. No value
+  was unused, and there was no unit mistake, shared price date or 3-day repeat.
+- 4 gaps, all at Christmas (2014, 2017, 2023, 2025), when nbp.pl was closed. One missing gold
+  price, 12 November 2018: a one-off Polish holiday on which it still published rates.
+- 8 moves over 5 per cent: price dates 15 April and 27 August 2013, 24 March and 11 August 2020,
+  30 January, 2 February, 19 March and 23 March 2026. All but August 2013 came mostly from gold.
+- 111 possible repeats, 110 of them before the change of method. 60 fall on UK holidays. The rest
+  are about what chance gives with rounded prices.
+- All duty changes land on the right day.
+
+**OPEN: nbp.pl's rupee rate was wrong in November and December 2021**
+
+- 41 days are over 1 per cent apart. 12 are single fast days. The other 29 lie between 4 November
+  and 17 December 2021, always in the same direction, and reach 4.14 per cent on 24 November.
+- Hours between two rates cannot explain six weeks. Against the closing rates in the Indian press
+  for 3, 17 and 24 November
+  ([one](https://www.business-standard.com/article/finance/rupee-advances-9-paise-to-74-28-against-us-dollar-as-crude-cools-off-121111700901_1.html)),
+  nbp.pl was 0.8, 3.6 and 4.4 per cent off, and H.10 at most 0.2.
+- So 31 estimates, published 5 November to 20 December 2021, are up to about 4 per cent too high.
+  They are kept and flagged. The note shown with them blames timing, which is wrong here.
+- **The user must decide** how to treat these days. Until then, do not backtest on them.
+
+**To fetch again in a new session**, since `data/` is not in git: `uv sync`, then
+`uv run goldloan prices fetch` (about 8 minutes, once), then `uv run goldloan prices check`.
+
+**Next:** settle the 2021 days, delete the temporary folder, and open the pull request.
 
 ## Session 4: loan maths (2026-12-23)
 
