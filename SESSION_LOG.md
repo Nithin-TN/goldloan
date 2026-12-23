@@ -1,5 +1,167 @@
 # Session log
 
+## Session 3: prices (in progress, 2026-12-23)
+
+- The weekly source check ran on GitHub (run 51321532005): 474 quotes, 0 problems, and 3
+  citations listed as not checked. So RBI's site does not refuse GitHub's servers.
+- The user read NBFC Annex II by hand: 75 per cent and the 30-day average both match. The
+  commercial bank Annex II had nothing usable, so it stays unticked. No fact cites it.
+- The checklist now has items 41 and 42, for the two newer versions of `older-ltv-limit`.
+
+**Built, and tested with made-up responses**
+
+- `prices.py`, `duty.py`, `price_store.py` and `goldloan prices fetch|check|latest`.
+- 12 dated duty rates from January 2012 to today, in `facts/gold-duty.yaml`.
+- `closing_prices()` gives `loan.py` its prices by `price_date`, in 24 and 22 carat, using only
+  those published by the valuation date. Its notes must be shown beside the result. `loan.py` is
+  unchanged.
+- Four deliberate mistakes were each caught: the next rupee rate, duty a day late, the rupee rate
+  of `published_on`, and a loan seeing unpublished prices. The first was missed at first, because
+  a made-up rate was the same on two days. The test now has a different rate every day.
+
+**Terms of nbp.pl.** The user read "Regulamin serwisu internetowego Narodowego Banku Polskiego" on
+2026-12-23. Its site refused our automated reader, so this is the user's reading, not ours:
+
+- Section 2 permits reuse, with conditions. The user found no personal or non-commercial limit.
+- It applies "unless other conditions are set for a given item".
+- Name the source as nbp.pl, say when the data was produced and obtained, and say it was
+  processed. Every estimate now shows this line.
+- The full name and logo are trademarks that need consent, so users see only "nbp.pl".
+- Do not imply that nbp.pl endorses the project. It does not.
+- Section 5: heavy automatic downloading can be treated as an attack. We send one request at a
+  time, at least 2 seconds apart, and stop at a refusal or a 429.
+
+**Disputed exchange rates (rule changed by the user)**
+
+- When NBP's and H.10's rates differ by over 1 per cent, the estimate is flagged and kept. The
+  first rule dropped it, which removed four real days of August 2013, including the peak. The two
+  rates are set hours apart, and H.10 comes out up to a week later.
+- Over 5 per cent is treated as a data error and not used.
+- Going back to the first rule was tried as a deliberate mistake, and the tests caught it.
+
+**How the price is made**
+
+- 24 carat, rupees per gram = zloty per gram / zloty per rupee x (1 + duty / 100).
+- Duty total = basic + cess + basic x surcharge / 100. 22 carat is 22/24 of 24 carat.
+- `rate_date` is the NBP working day before publication. `price_date` is the last weekday before
+  it under the old method, and the same as `rate_date` since the change.
+
+**NBP's method: our inference, not NBP's statement**
+
+- We compared a sample of about 950 days. Until the price published on 5 November 2025, NBP's
+  price matched London's afternoon price of the day before, within about 0.01 per cent on the 9
+  days compared.
+- The first that did not match was published on 14 November 2025. After it, 5 days compared were
+  within about 1 per cent of London's morning price. We found no notice from NBP.
+- So prices published from 6 to 13 November 2025 are labelled "method uncertain" and kept.
+- In the same sample, NBP's dollar-rupee rate was at most 0.73 per cent from H.10's.
+
+**Duty findings**
+
+- 30 June 2022: the notification is headed "Notification No. 33/2022-Customs dated 30th June
+  2022" and names no later start. Section 25(4) of the
+  [Customs Act](https://indiankanoon.org/doc/1059693/) says that, "unless otherwise provided", a
+  notification comes into force "on the date of its issue by the Central Government for
+  publication in the Official Gazette". So 30 June stands. Some reports say 1 July.
+- February 2026: no change for gold bars, so no row.
+  [2/2026](https://www.indiabudget.gov.in/doc/cen/cus0226.pdf) and
+  [3/2026](https://www.indiabudget.gov.in/doc/cen/cus0326.pdf) only added an end date to other
+  gold entries. In May, 15/2026 changed "5%" to "10%", so 5 per cent had stood until then. The
+  [IIFL article](https://www.iifl.com/blogs/gold-loan/how-union-budget-customs-duty-announcements-move-gold-prices-in-india)
+  that says otherwise has no support here.
+- Education cesses before 2 February 2018: not proven for gold. They are left out, and those
+  estimates say they may be up to about 0.3 per cent low. The step on 2 February 2018 is
+  possibly not real.
+- The PDFs were read by extracting their text, on 2026-12-23.
+
+**Originals for the user to open.** The customs sites would not open securely here. Until these
+are read, the facts stay `reported`. Look for the rate and the start date.
+
+- [ ] [33/2022-Customs](https://taxinformation.cbic.gov.in/view-pdf/1009394/ENG/Notifications):
+  basic duty 12.5 per cent
+- [ ] 34/2022-Customs, on [the CBIC site](https://taxinformation.cbic.gov.in): no surcharge from
+  30 June 2022. We read [this reprint](https://howtoexportimport.com/Notification-No-34-2022-Customs-date-on-30th-June--21907.aspx)
+- [ ] 15/2026-Customs, on the same site: basic duty 10 per cent. We read
+  [this reprint](https://taxguru.in/custom-duty/customs-duty-gold-silver-increased-10-percent.html)
+- [ ] 16/2026-Customs, on the same site: cess 5 per cent, still no surcharge. We read
+  [this reprint](https://taxguru.in/custom-duty/government-revises-sws-aidc-rates-gold-silver.html)
+- [x] The terms on [nbp.pl](https://nbp.pl/regulaminy/), read by the user on 2026-12-23
+
+**Limits**
+
+- GST and local premiums and discounts are left out.
+- Duty is charged on a value the government resets about twice a month, not on the day's price.
+- Indian prices can react to an announcement: in July 2024, a day before the duty changed.
+- Since the change of method, prices may differ from London's afternoon price by 1 to 2 per cent
+  on volatile days.
+- A price that repeats because London was closed is flagged as a possible repeat. The test is
+  that the price in dollars did not move, so it cannot be used after the change of method with
+  the same confidence. A calm day could also be flagged.
+- StudyCafe and TaxGuru may refuse GitHub's weekly check.
+
+**Full fetch, run once on 2026-12-23**
+
+- 3,526 gold prices, published 2 January 2013 to 23 December 2026, and 3,526 estimates. No value
+  was unused, and there was no unit mistake, shared price date or 3-day repeat.
+- 4 gaps, all at Christmas (2014, 2017, 2023, 2025), when nbp.pl was closed. One missing gold
+  price, 12 November 2018: a one-off Polish holiday on which it still published rates.
+- 8 moves over 5 per cent: price dates 15 April and 27 August 2013, 24 March and 11 August 2020,
+  30 January, 2 February, 19 March and 23 March 2026. All but August 2013 came mostly from gold.
+- 111 possible repeats, 110 of them before the change of method. 60 fall on UK holidays. The rest
+  are about what chance gives with rounded prices.
+- All duty changes land on the right day.
+
+**nbp.pl's rupee rate was wrong in November and December 2021**
+
+- 41 days are over 1 per cent apart. 12 are short bursts on fast days. The other 29 lie between 4
+  November and 17 December 2021, always in the same direction, and reach 4.14 per cent on 24
+  November. The user checked the raw rates separately and agrees.
+- Hours between two rates cannot explain six weeks. Against the closing rates in the Indian press
+  for 3, 17 and 24 November
+  ([one](https://www.business-standard.com/article/finance/rupee-advances-9-paise-to-74-28-against-us-dollar-as-crude-cools-off-121111700901_1.html),
+  read in search results), nbp.pl was 0.8, 3.6 and 4.4 per cent off, and H.10 at most 0.2.
+- Decision by the user: keep the prices, do not switch to H.10, and label them "rupee rate
+  doubtful". The rule is a gap over 1 per cent, in one direction, for 5 or more checked days
+  running. The stretch then reaches outward while the gap stays over 0.5 per cent.
+- That labels 33 estimates and nothing else in the history: rate dates 2 November to 17 December
+  2021, published 3 November to 20 December.
+- Daily moves that start or end on them are left out, 34 in all. So the return to normal on 20
+  December does not read as a price fall.
+- Deliberate mistake, caught and restored: letting the move out of the stretch into the figures.
+- The label uses H.10, which comes out up to a week later, so it is a check on old data. A live
+  price could have the same fault for days before we notice.
+- **The backtest rules for session 6 are in the plan**, written before any forecast exists.
+
+| Daily moves | Count | Average size | Spread | Largest |
+| --- | --- | --- | --- | --- |
+| Before the change of method | 3,206 | 0.69% | 0.98% | -8.91% |
+| Method uncertain | 4 | 1.00% | 0.66% | +1.78% |
+| After the change | 279 | 1.23% | 1.76% | -9.05% |
+
+2026 was a wild year for gold, so this does not show that the new method is noisier.
+
+**Moves over 5 per cent, checked against the news**
+
+- 15 April 2013: gold fell about 9 per cent, its biggest fall in 30 years
+  ([CS Monitor](https://csmonitor.com/Business/Latest-News-Wires/2013/0415/Gold-price-biggest-tumble-in-30-years)).
+- 27 August 2013: gold hit a record in rupees as the rupee fell
+  ([domain-b](https://www.domain-b.com/investments/commodities/20130827_nosedives.html)).
+- 24 March 2020: up near 4 per cent the day before, then 2 per cent more
+  ([Business Day](https://www.businessday.co.za/bd/markets/2020-03-24-gold-jumps-as-fed-stimulus-pledge-halts-rush-for-cash/)).
+  Our one move covers both.
+- 11 August 2020: "a 6 percent plunge on Tuesday"
+  ([Al Jazeera](https://www.aljazeera.com/economy/2020/8/12/after-record-rally-gold-prices-tumble-as-dollar-strengthens)).
+- 30 January and 19 to 23 March 2026: falls of this kind are reported, but only search results
+  were read, not the pages.
+- 2 February 2026: confirmed by the user. London's afternoon price fell from 4,981.85 to 4,714.75
+  dollars between 30 January and 2 February
+  ([source](https://goldsilver.com/price-charts/historical-london-fix/)).
+
+**To fetch again in a new session**, since `data/` is not in git: `uv sync`, then
+`uv run goldloan prices fetch` (about 8 minutes, once), then `uv run goldloan prices check`.
+
+**Next:** the user checks and merges the pull request, then session 5, the forecast.
+
 ## Session 4: loan maths (2026-12-23)
 
 **Done**

@@ -154,3 +154,67 @@
   title: L&T Finance on the 2026 gold loan rules, updated 23 October 2026
   url: https://www.ltfinance.com/blog/gold-loan/rbi-gold-loan-rules-2026
   lender: null
+
+# Gold import duty. The customs and Gazette sites do not open securely here, so three
+# notifications are cited from reprints. Facts from those stay "reported".
+- key: customs-2012-12
+  title: Notification 12/2012-Customs of 17 March 2012
+  url: https://www.indiabudget.gov.in/budget2012-2013/ub2012-13/cen/cus1212.pdf
+  lender: null
+  checked_by_hand: 2026-12-23
+- key: pib-2013-gold
+  title: Finance Ministry press release of 13 August 2013
+  url: https://www.pib.gov.in/newsite/PrintRelease.aspx?relid=98129
+  lender: null
+- key: budget-2018-memo
+  title: Memorandum to the Finance Bill 2018
+  url: https://www.indiabudget.gov.in/budget2018-2019/ub2018-19/memo/memo.pdf
+  lender: null
+  checked_by_hand: 2026-12-23
+- key: customs-2018-12
+  title: Notification 12/2018-Customs of 2 February 2018
+  url: https://www.indiabudget.gov.in/budget2018-2019/ub2018-19/cen/cus1218.pdf
+  lender: null
+  checked_by_hand: 2026-12-23
+- key: budget-2019-memo
+  title: Memorandum to the Finance (No. 2) Bill 2019
+  url: https://www.indiabudget.gov.in/budget2019-20/doc/memo.pdf
+  lender: null
+  checked_by_hand: 2026-12-23
+- key: customs-2021-02
+  title: Notification 2/2021-Customs of 1 February 2021
+  url: https://www.indiabudget.gov.in/budget2021-22/doc/cen/cus0221.pdf
+  lender: null
+  checked_by_hand: 2026-12-23
+- key: customs-2021-11
+  title: Notification 11/2021-Customs of 1 February 2021
+  url: https://www.indiabudget.gov.in/budget2021-22/doc/cen/cus1121.pdf
+  lender: null
+  checked_by_hand: 2026-12-23
+- key: budget-2021-letter
+  title: Finance Ministry budget letter of 1 February 2021
+  url: https://www.indiabudget.gov.in/budget2021-22/doc/cen/dojstru1.pdf
+  lender: null
+  checked_by_hand: 2026-12-23
+- key: customs-2022-33-reprint
+  title: Notification 33/2022-Customs of 30 June 2022, reprinted by StudyCafe
+  url: https://studycafe.in/cbic-notifies-increase-in-import-duty-on-gold-141461.html
+  lender: null
+- key: budget-2023-letter
+  title: Finance Ministry budget letter of 1 February 2023
+  url: https://www.indiabudget.gov.in/budget2023-24/doc/cen/dojstru1.pdf
+  lender: null
+  checked_by_hand: 2026-12-23
+- key: budget-2024-letter
+  title: Finance Ministry budget letter of 23 July 2024
+  url: https://www.indiabudget.gov.in/budget2024-25/doc/cen/dojstru1.pdf
+  lender: null
+  checked_by_hand: 2026-12-23
+- key: customs-2026-15-reprint
+  title: Notification 15/2026-Customs of 12 May 2026, reprinted by TaxGuru
+  url: https://taxguru.in/custom-duty/customs-duty-gold-silver-increased-10-percent.html
+  lender: null
+- key: customs-2026-16-reprint
+  title: Notification 16/2026-Customs of 12 May 2026, reprinted by TaxGuru
+  url: https://taxguru.in/custom-duty/government-revises-sws-aidc-rates-gold-silver.html
+  lender: null

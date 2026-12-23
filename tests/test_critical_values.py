@@ -4,12 +4,14 @@ The build checks that each number is in its quote, but it cannot see two swapped
 read these from facts/, and do not change one without opening the source again.
 """
 
-from datetime import date
+from datetime import date, timedelta
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
 import pytest
 
+from goldloan.duty import DutyTable, Rate
 from goldloan.facts import Lender, load_facts
 
 FACTS = load_facts(Path(__file__).parent.parent / "facts", today=date(2026, 12, 23))
@@ -76,4 +78,46 @@ def test_bank_limit_through_the_2020_relaxation(sanctioned: date, limit: int) ->
     assert values("older-ltv-limit", sanctioned) == {
         Lender.COMMERCIAL_BANK: limit,
         Lender.NBFC: 75,
+    }
+
+
+# Import duty in per cent: first day, basic, cess, surcharge on the basic duty, total.
+# Sources, opened on 2026-12-23, are the documents cited in facts/gold-duty.yaml.
+DUTY: list[tuple[date, str, str, str, str]] = [
+    (date(2012, 1, 17), "2", "0", "0", "2"),
+    (date(2012, 3, 17), "4", "0", "0", "4"),
+    (date(2013, 1, 21), "6", "0", "0", "6"),
+    (date(2013, 6, 5), "8", "0", "0", "8"),
+    (date(2013, 8, 13), "10", "0", "0", "10"),
+    (date(2018, 2, 2), "10", "0", "3", "10.3"),
+    (date(2019, 7, 6), "12.5", "0", "3", "12.875"),
+    (date(2021, 2, 2), "7.5", "2.5", "10", "10.75"),
+    (date(2022, 6, 30), "12.5", "2.5", "0", "15"),
+    (date(2023, 2, 2), "10", "5", "0", "15"),
+    (date(2024, 7, 24), "5", "1", "0", "6"),
+    (date(2026, 5, 13), "10", "5", "0", "15"),
+]
+
+
+@pytest.mark.parametrize("row", range(len(DUTY)))
+def test_import_duty_from_its_first_day_to_its_last(row: int) -> None:
+    start, *expected = DUTY[row]
+    end = DUTY[row + 1][0] - timedelta(days=1) if row + 1 < len(DUTY) else date(2026, 12, 23)
+    for day in (start, end):
+        rate = DutyTable(FACTS).on(day)
+        assert isinstance(rate, Rate)
+        found = [rate.basic, rate.cess, rate.surcharge, rate.total]
+        assert found == [Decimal(number) for number in expected]
+
+
+def test_duty_read_only_in_reprints_is_not_called_verified() -> None:
+    reported = {(f.id, f.starts) for f in FACTS if f.topic == "Import duty"} - {
+        (f.id, f.starts) for f in FACTS if f.confidence == "verified"
+    }
+    assert reported == {
+        ("gold-basic-duty", date(2022, 6, 30)),
+        ("gold-import-surcharge", date(2022, 6, 30)),
+        ("gold-basic-duty", date(2026, 5, 13)),
+        ("gold-import-cess", date(2026, 5, 13)),
+        ("gold-older-education-cess", date(2012, 1, 17)),
     }
