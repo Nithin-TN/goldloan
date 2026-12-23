@@ -4,6 +4,7 @@ import math
 from dataclasses import replace
 from datetime import date, timedelta
 from decimal import Decimal
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -13,10 +14,12 @@ from hypothesis import strategies as st
 from loans import FACTS, D, loan
 from made_up import book_of, duty, random_prices, weekdays
 
+from goldloan.cli import forecast_report, main
 from goldloan.facts import Lender
 from goldloan.forecast import (
     AVERAGE_DAYS,
     BURN_IN,
+    FINAL,
     HORIZONS,
     OUR_PRICES,
     SAME_AMOUNT_NOTE,
@@ -689,3 +692,36 @@ def test_a_doubtful_rate_is_mentioned() -> None:
 )
 def test_wording(probability: float, text: str) -> None:
     assert in_words(probability) == text
+
+
+def test_the_final_settings() -> None:
+    """Typed in by hand. Session 6 may not change them after seeing its results."""
+    assert (
+        Settings(
+            volatility_moves=250,
+            decay=0.97,
+            close_share=2522 / 2607,
+            paths=120_000,
+            seed=5,
+            min_moves_a=250,
+            min_separate_b=10,
+            min_moves_c=750,
+        )
+        == FINAL
+    )
+
+
+def test_the_three_loan_report_shows_no_rupees() -> None:
+    lines = forecast_report(LONG, list(FACTS), ON, QUICK)
+    report = "\n".join(lines)
+    for text in ("Loan 1", "Loan 2", "Loan 3", str(OLDER), "Largest one-day fall", "nbp.pl"):
+        assert text in report
+    assert report.count(Model.FILTERED + ": 30 days") == 4
+    assert "₹" not in report
+    assert "10000" not in report
+
+
+def test_the_report_without_prices(tmp_path: Path) -> None:
+    (line,) = forecast_report(NOTHING, list(FACTS), ON, QUICK)
+    assert "no closing price" in line
+    assert main(["forecast", "--data", str(tmp_path)]) == 0

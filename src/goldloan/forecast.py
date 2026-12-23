@@ -90,6 +90,15 @@ class Settings:
     min_moves_c: int = 750
 
 
+# Chosen once by `goldloan tune`, on prices published by 31 December 2022, and committed before
+# any forecast on real prices. Session 6 may not change these after seeing its results.
+FINAL = Settings(
+    volatility_moves=250,
+    decay=0.97,
+    close_share=2522 / 2607,  # closes and weekdays from January 2013 to December 2022
+)
+
+
 # What was known
 
 

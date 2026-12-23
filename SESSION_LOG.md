@@ -31,12 +31,29 @@
 The limits, committed beforehand, were 0.025 for alpha and 0.03 for alpha + beta, in all four
 cases. One is over, only just, so GARCH is dropped. The user agreed, and it was not retried.
 
-**Closes per weekday, measured on prices to 2022: over the limit, waiting for the user**
+**The selection run, once, on 2026-12-23**
 
-- 96.7 per cent of weekdays have a close, about 252 a year. The forecast makes one every weekday.
-- That adds about 0.7 points to the odds of a 5 per cent fall in 30 days: 22.4 against 21.7 per
-  cent at the volatility of 2013 to 2022, and 41.9 against 41.2 at 24.8 per cent a year.
-- The user's limit is 0.5 points. The selection rule has not been run yet.
+1,691 forecast dates, 4 January 2016 to 30 November 2022. 54 more were left out because a move in
+their 30 days is missing. Lower is better.
+
+| Candidate | QLIKE | Brier |
+| --- | --- | --- |
+| C: EWMA 0.94 | 0.24330 | 0.05522 |
+| **C: EWMA 0.97** | **0.21842** | 0.05311 |
+| C: EWMA 0.99 | 0.21985 | 0.05004 |
+| A: all past moves | 0.30085 | |
+| **A: last 250 moves** | **0.24401** | |
+
+EWMA 0.97 beat 0.99 only narrowly, and 0.99 had the better Brier score, which decides nothing.
+
+**Final settings, committed before any forecast on real prices. Session 6 may not change them.**
+
+- All: 30, 60 and 90 days, seed 5, 120,000 paths, checked against 30-day averages as in `loan.py`.
+- A: normal moves, volatility of the last 250 moves, at least 250 moves of history.
+- B: every past run of weekdays that had ended, at least 10 that do not overlap.
+- C: EWMA with a decay of 0.97, started on 60 moves, at least 750 moves of history. Each past move
+  is divided by the volatility expected before it, so its own size does not shrink it.
+- A and C: a weekday has a close with a chance of 2,522 / 2,607, the share up to 2022.
 
 ## Session 3: prices (in progress, 2026-12-23)
 
