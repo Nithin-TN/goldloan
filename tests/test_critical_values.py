@@ -59,3 +59,21 @@ def test_current_rules(fact_id: str) -> None:
 @pytest.mark.parametrize("fact_id", BEFORE)
 def test_older_rules(fact_id: str) -> None:
     assert values(fact_id, date(2025, 1, 1)) == dict.fromkeys(OLDER, BEFORE[fact_id])
+
+
+@pytest.mark.parametrize(
+    ("sanctioned", "limit"),
+    [
+        (date(2020, 8, 5), 75),
+        (date(2020, 8, 6), 90),
+        (date(2021, 3, 31), 90),
+        (date(2021, 4, 1), 75),
+        (date(2026, 3, 31), 75),
+    ],
+)
+def test_bank_limit_through_the_2020_relaxation(sanctioned: date, limit: int) -> None:
+    # RBI/2020-21/19 paragraph 2. It covers banks only, so the NBFC limit does not move.
+    assert values("older-ltv-limit", sanctioned) == {
+        Lender.COMMERCIAL_BANK: limit,
+        Lender.NBFC: 75,
+    }
