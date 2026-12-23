@@ -1,5 +1,54 @@
 # Session log
 
+## Session 4: loan maths (2026-12-23)
+
+**Done**
+
+- `src/goldloan/loan.py`: LTV, top-up, extra gold and further fall, under the current rules and,
+  for loans sanctioned before 1 April 2026, the older ones as a separate scenario.
+- Hand-worked cases A to I match to the rupee. Property tests cover random loans and junk input.
+- `older-ltv-limit` for commercial banks now has three versions: 75, then 90 for loans
+  sanctioned from 6 August 2020 to 31 March 2021, then 75 (RBI/2020-21/19, paragraph 2). This
+  closes the gap session 2 found.
+- A weekly `check-sources` workflow, separate from CI. It can also be started by hand.
+- New wording for four rules after a review: `bullet-loan-tenor`, `older-loans-transition`,
+  `ombudsman-complaint` and `june-2025-circular-repealed`. Their quotes and values are unchanged.
+
+**Assumptions, each shown in the result where it applies**
+
+- "30 days" is the 30 calendar days ending the day before the valuation date. RBI says "working
+  days" where it means them.
+- The preceding day's close is the latest one before the valuation date. Older than 5 days, it
+  is flagged. Both the 5 days and the next number are our choices, not RBI's.
+- Fewer than 15 closing prices are not called a 30-day average. A usual window has 20 to 22.
+- One purity is used throughout: the nearest with a price on every day given. On a tie, the
+  lower value. Only if no purity covers every day does it change by day.
+- The outstanding amount picks the limit for loans that are not bullet. RBI does not say this
+  plainly. If the sanctioned amount gives another limit, the result shows that top-up too.
+- A part-payment on a bullet loan cuts the maturity amount by exactly that much.
+- If more is owed than the maturity amount, the larger is used, in the borrower's total too.
+- The top-up is held at the amount outstanding, plus any closing charges.
+- For NBFCs, the older limit is measured on the outstanding amount, through the whole loan.
+- LTV is rounded up and the further fall down, so neither looks safer than it is.
+
+**Known gaps**
+
+- The 2020 circular also covers regional rural banks. We have no older rules for them, so they
+  get "not in our sources", as do the other lenders except commercial banks and NBFCs.
+- It does not say what happens to 90 per cent loans after March 2021. The result says so.
+- `older-ltv-maintained` says 75 per cent throughout, with no break for the 2020 rise. It is used
+  only for how LTV is measured, never for the limit.
+- The checklist has no items yet for the two new versions of `older-ltv-limit`.
+
+**Open questions**
+
+- The checklist boxes are unticked. A review found 33 of the 40 items fair, but it was itself
+  blocked as an automated reader, so a person still has to read them and both Annex II PDFs.
+- Does the weekly check work from GitHub's servers? RBI's site may refuse them. Check the first
+  run once the workflow is on main.
+
+**Next: session 3**, prices, once the IBJA question is settled, then session 5.
+
 ## Session 2, second pass: fixes after review (2026-12-23)
 
 **Done**
@@ -33,9 +82,6 @@ covers loans already sanctioned, so the plan stays: calculate both.
 - For bullet loans, the NBFC and urban co-operative texts say "the amount", where most say "the
   loan amount". The June 2025 circular said plainly that the amount deciding the LTV limit is
   the total payable at maturity (footnote 3 to paragraph 19). So `bullet-loan-tier-basis` stands.
-- From 6 August 2020 to 31 March 2021, RBI let banks lend up to 90% on non-farm gold loans
-  ([circular](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11944)).
-  `older-ltv-limit` does not show this. Those loans should have ended long ago.
 - RBI's list of repealed circulars, at the end of the June 2025 circular, names the older
   circulars for regional rural and co-operative banks. Start there for their older rules.
 - "30 days in breach" extra provisioning is not in the current gold chapters, so it was left out.

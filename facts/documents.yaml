@@ -122,6 +122,10 @@
   title: RBI/2014-15/142 of 22 July 2014
   url: https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=9124
   lender: commercial-bank
+- key: cb-2020-08
+  title: RBI/2020-21/19 of 6 August 2020
+  url: https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11944
+  lender: commercial-bank
 
 # News reports
 - key: bt-auction-delay

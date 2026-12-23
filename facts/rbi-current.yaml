@@ -269,8 +269,9 @@
 - id: bullet-loan-tenor
   topic: Loan terms
   statement: >-
-    A consumption loan with bullet repayment may run for at most 12 months, and may then be
-    renewed.
+    A consumption loan with bullet repayment may run for at most 12 months. It may be
+    renewed subject to the applicable renewal conditions, including payment of accrued
+    interest.
   quote: >-
     Tenor of consumption loans in the nature of bullet repayment loans shall be capped at 12
     months
@@ -993,14 +994,15 @@
     A borrower can complain to the RBI Ombudsman free of charge, after first complaining to
     the lender. They can go once the lender has not replied for 30 days, or sooner if they
     are unhappy with its reply. They must do so within 90 days of the end of that wait or of
-    the lender's last message, whichever is later. Another RBI rule may set a longer wait.
-    The Ombudsman does not take complaints about a lender's commercial judgment, which a
-    lender may argue covers an auction or a margin call. The FAQ covers commercial, regional
-    rural, state co-operative and central co-operative banks, urban co-operative banks that
-    are scheduled or have deposits of ₹50 crore or more, and NBFCs that take deposits, or
-    that deal with customers and have assets of ₹100 crore or more. Housing finance
-    companies are not covered. Small finance banks and local area banks are not named in the
-    FAQ. Check on the RBI's complaint site, https://cms.rbi.org.in.
+    the lender's last message, whichever is later. Applicable RBI, NPCI or Card Network
+    guidelines may set a longer wait. The Ombudsman does not take complaints about a
+    lender's commercial judgment, which a lender may argue covers an auction or a margin
+    call. The FAQ covers commercial, regional rural, state co-operative and central
+    co-operative banks, urban co-operative banks that are scheduled or have deposits of ₹50
+    crore or more, and NBFCs that take deposits, or that deal with customers and have assets
+    of ₹100 crore or more. Small finance banks and local area banks should not be assumed
+    excluded merely because they are not separately named in the FAQ. Housing finance
+    companies are not covered. Check on the RBI's complaint site: https://cms.rbi.org.in.
   quote:
     - >-
       Banks: all Commercial Banks, Regional Rural Banks, State Co-operative Banks, Central

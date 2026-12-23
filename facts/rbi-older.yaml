@@ -17,9 +17,51 @@
     cb-2014-01: "2"
   as_of: 2026-12-23
   effective_from: 2014-01-20
+  effective_to: 2020-08-05
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: older-ltv-limit
+  topic: Loan to value
+  statement: >-
+    From 6 August 2020 to 31 March 2021, banks could lend up to 90 per cent of the value of
+    gold jewellery on non-farm loans, to ease the effect of the pandemic. The circular does
+    not say what happens to those loans after March 2021.
+  quote:
+    - >-
+      for loans against pledge of gold ornaments and jewellery for non-agricultural purposes
+      from 75 per cent to 90 per cent.
+    - This enhanced LTV ratio will be applicable up to March 31, 2021
+  value: 90
+  unit: per cent
+  cite:
+    cb-2020-08: "2"
+  as_of: 2026-12-23
+  effective_from: 2020-08-06
+  effective_to: 2021-03-31
+  confidence: verified
+  recheck_by: 2027-03-31
+  supersedes: older-ltv-limit
+
+- id: older-ltv-limit
+  topic: Loan to value
+  statement: >-
+    For loans sanctioned from 1 April 2021, a bank could again lend at most 75 per cent of
+    the value of gold jewellery on non-farm loans, whatever the loan size. Banks reportedly
+    lent above 75 per cent on farm loans (see older-bank-farm-loans).
+  quote: >-
+    fresh gold loans sanctioned on and after April 1, 2021 shall attract LTV ratio of 75 per
+    cent.
+  value: 75
+  unit: per cent
+  cite:
+    cb-2020-08: "2"
+  as_of: 2026-12-23
+  effective_from: 2021-04-01
   effective_to: 2026-03-31
   confidence: verified
   recheck_by: 2027-03-31
+  supersedes: older-ltv-limit
 
 - id: older-ltv-limit
   topic: Loan to value
@@ -160,10 +202,11 @@
 - id: older-loans-transition
   topic: Which rules apply
   statement: >-
-    From 28 November 2025 to 31 March 2026, the directions said that loans sanctioned before a
-    lender adopted the new rules stayed under the older ones. The RBI deleted this paragraph
-    with effect from 1 April 2026, and the current text does not say how those loans are now
-    treated.
+    From 28 November 2025 to 31 March 2026, the directions said that loans sanctioned before
+    a lender adopted the new rules stayed under the older ones. The RBI deleted this
+    paragraph with effect from 1 April 2026. The current directions no longer expressly
+    explain the treatment of those earlier loans, although the RBI's separate withdrawal
+    notification preserves actions taken or initiated under repealed circulars.
   quote: >-
     shall be complied with as expeditiously as possible but no later than April 1, 2026.
     Loans sanctioned prior to the date of adoption of
@@ -224,10 +267,11 @@
 - id: june-2025-circular-repealed
   topic: Which rules apply
   statement: >-
-    On 28 November 2025 the RBI repealed the circulars that its new directions replaced, with
+    On 28 November 2025, the RBI withdrew the circulars replaced by its new directions, with
     immediate effect. Its list of withdrawn circulars includes the June 2025 gold loan
-    circular. Action already taken under a repealed circular stays governed by it; the RBI
-    does not say whether that covers loans already sanctioned.
+    circular. The withdrawal notification preserves actions taken or initiated under those
+    circulars, but does not expressly clarify how that saving provision applies to the
+    continuing obligations of loans already sanctioned.
   quote:
     - are withdrawn by the Reserve Bank with immediate effect and are hereby repealed.
     - >-

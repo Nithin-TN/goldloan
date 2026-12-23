@@ -34,8 +34,16 @@ uv run pyright
 uv run pytest
 uv run goldloan build
 uv run goldloan search "reserve price" --lender nbfc
-uv run goldloan check-sources    # opens every source; needs the network, not in CI
+uv run goldloan check-sources    # opens every source; runs weekly, not in CI
 ```
+
+## Loan maths
+
+- `src/goldloan/loan.py` is pure: no network, clock or printing. `assess(loan, facts)` never
+  raises; bad input returns a message. Use Decimal, and round only at the end.
+- Limits and methods come from `facts/`. Look current rules up by valuation date and older
+  ones by sanction date. Never merge the two scenarios or pick one.
+- Every assumption goes in the result, in plain words.
 
 ## Facts
 
