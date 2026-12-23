@@ -58,6 +58,8 @@ uv run goldloan prices fetch     # new days only, into data/; also prices check 
 - Tests use made-up responses. No real price goes in git, logs, tests or pull requests.
 - Exchange rates over 1 per cent apart are flagged and kept, because real crash days do that. Over
   5 per cent is treated as a data error and not used.
+- A gap in one direction for 5 or more checked days marks the rupee rate doubtful. Keep those
+  prices, but no backtest window, average or daily move may touch them. Never use H.10 as the rate.
 - Show the source line from `credit()` with every estimate. Never show the bank's full name or
   logo: they need its consent. Fetch slowly, and stop if nbp.pl refuses.
 - Duty is three facts with no lender: basic duty, cess and surcharge. A missing part gives no

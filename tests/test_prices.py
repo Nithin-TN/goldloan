@@ -34,6 +34,7 @@ from goldloan.prices import (
     closing_prices,
     dates_for,
     difference,
+    doubtful_note,
     latest,
     rupees_per_gram,
 )
@@ -167,7 +168,7 @@ def test_case_g_two_sources() -> None:
     checks = {Series.H10: [Value(date(2026, 8, 4), D(101)), Value(date(2026, 8, 5), D("101.01"))]}
     found = book(first, last, extra=checks)
     assert [flag.on for flag in flags(found, Kind.DISAGREE)] == [date(2026, 8, 5)]
-    assert list(found.rate_differences.values()) == [1, D("1.01")]
+    assert list(found.rate_differences.values()) == [-1, D("-1.01")]
     assert "Over 1 per cent, kept: 1. Over 5 per cent, not used: 0." in "\n".join(
         check_report(found)
     )
@@ -445,6 +446,77 @@ def test_a_bad_newest_price_falls_back_to_the_last_good_one() -> None:
     assert found.estimate is not None
     assert found.estimate.dates.published_on == date(2026, 8, 6)
     assert "published on 2026-08-07 is not used" in found.notes[0]
+
+
+def rate_gaps(first: date, gaps: Sequence[str]) -> dict[Series, list[Value]]:
+    """H.10 rates that put NBP's 100 rupees a dollar above (+) or below (-) by each gap."""
+    days = working_days(first, first + timedelta(days=100))
+    return {
+        Series.H10: [
+            Value(day, 100 / (1 + D(gap) / 100) if D(gap) > 0 else 100 * (1 - D(gap) / 100))
+            for day, gap in zip(days, gaps, strict=False)
+            if gap != "none"
+        ]
+    }
+
+
+def test_a_six_week_drift_is_labelled_from_edge_to_edge() -> None:
+    # It rises and falls through the 0.5 edge, with a day H.10 is missing in the middle.
+    gaps = ["0.4", "0.6", "0.9", *["2"] * 12, "none", "4.4", *["2"] * 12, "0.9", "0.6", "0.4", "0"]
+    first, last = date(2026, 8, 3), date(2026, 9, 25)
+    days = working_days(first, last)
+    # The rate snaps back at the end, as it did in December 2021: a fall that never happened.
+    back = {d: "0.0416" for d in days if d >= days[len(gaps) - 2]}
+    checks = rate_gaps(first, gaps)
+    checks[Series.H10] = [
+        Value(v.on, v.amount / (D("1.04") if v.on in back else 1)) for v in checks[Series.H10]
+    ]
+    data = raw(first, last, gold=flat(first, last), rupee=back, extra=checks)
+    found = build_book(data, DUTY)
+
+    labelled = [e.dates.rate_date for e in found.estimates if e.doubtful]
+    assert labelled == days[1 : len(gaps) - 2]
+    assert len(flags(found, Kind.DOUBTFUL)) == len(labelled) == 30
+    assert paise(max(e.per_gram for e in found.estimates if e.doubtful)) == "14375.00"
+
+    # No daily move starts or ends on a doubtful day, and none jumps over them.
+    [moves] = found.moves
+    assert moves.count == len(found.estimates) - 1 - (30 + 1)
+    assert moves.largest == 0
+
+    inside = labelled[10] + timedelta(days=4)
+    for notes in (latest(found, inside).notes, closing_prices(found, inside).notes):
+        assert doubtful_note(D("4.4")) in notes and DISPUTED_NOTE not in notes
+    assert "by up to about 4 per cent" in doubtful_note(D("4.4"))
+    marked = closing_prices(found, inside)
+    assert set(marked.doubtful) == {
+        c.on for c in marked.prices.closes if days[1] <= c.on <= days[len(gaps) - 3]
+    }
+    assert "Rupee rate doubtful: 30 estimates" in "\n".join(check_report(found))
+
+
+@pytest.mark.parametrize(
+    ("gaps", "labelled"),
+    [
+        (["2"] * 4, 0),
+        (["2"] * 5, 5),
+        (["-2"] * 5, 5),
+        (["2", "2", "none", "2", "2", "2"], 6),  # five checked days
+        (["2", "2", "none", "2", "2"], 0),  # four checked days
+        (["2", "2", "-2", "2", "2"], 0),
+        (["2", "2", "2", "-2", "-2"], 0),
+        (["1"] * 9, 0),  # never over 1
+        (["2", "2", "0.9", "2", "2", "2"], 0),  # never five over 1 running
+        (["0.49", "0.51", *["2"] * 5, "0.51", "0.49"], 7),
+        (["-0.6", *["2"] * 5, "-0.6"], 5),
+        # August 2013, from the 23rd to the 30th, with rounded gaps
+        (["1.89", "0.3", "0.3", "-1.05", "1.92", "1.48"], 0),
+    ],
+)
+def test_what_makes_a_rupee_rate_doubtful(gaps: list[str], labelled: int) -> None:
+    first = date(2026, 8, 3)
+    found = book(first, date(2026, 8, 28), extra=rate_gaps(first, gaps))
+    assert sum(e.doubtful for e in found.estimates) == labelled
 
 
 def test_rates_over_five_per_cent_apart_are_not_used() -> None:

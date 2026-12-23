@@ -36,6 +36,10 @@ BIG_MOVE = Decimal(5)  # per cent
 # more than 1 without either being wrong. Beyond 5 a data error is likelier.
 MAX_DIFFERENCE = Decimal(1)
 DATA_ERROR = Decimal(5)
+# A gap in one direction for this many checked days running is not timing: the rate is doubtful.
+# The stretch then reaches outward, both ways, while the gap stays over DRIFT.
+DOUBTFUL_RUN = 5
+DRIFT = Decimal("0.5")
 OLD_AFTER = 3  # days since publication
 SAME_PRICE_RUN = 3
 UNIT_JUMP = 5  # a change of 5 times or more looks like a wrong unit, not a market
@@ -119,6 +123,7 @@ class Kind(StrEnum):
     MOVE = "big move"
     DUTY_CHANGE = "duty change"
     DISAGREE = "exchange rate disputed"
+    DOUBTFUL = "rupee rate doubtful"
     RATE_ERROR = "exchange rates too far apart, not used"
     UNCERTAIN = "uncertain"
 
@@ -157,12 +162,19 @@ class Estimate:
     per_gram: Decimal  # rupees, 24 carat, not rounded
     duty: Rate
     possible_repeat: bool = False
-    rate_difference: Decimal | None = None  # per cent, where the exchange rate was checked
+    rate_difference: Decimal | None = None  # per cent, where checked; positive if NBP is higher
+    # Set when the rupee rate looks wrong for days on end: the largest gap in that stretch, in per
+    # cent. The price is kept. Leave these days out of a backtest and of any daily move.
+    doubtful_by: Decimal | None = None
     obtained_on: date | None = None
 
     @property
     def disputed(self) -> bool:
-        return self.rate_difference is not None and self.rate_difference > MAX_DIFFERENCE
+        return self.rate_difference is not None and abs(self.rate_difference) > MAX_DIFFERENCE
+
+    @property
+    def doubtful(self) -> bool:
+        return self.doubtful_by is not None
 
     def at(self, purity: Decimal) -> Decimal:
         with localcontext(_CONTEXT):
@@ -171,7 +183,10 @@ class Estimate:
 
 @dataclass(frozen=True)
 class Moves:
-    """The size of daily moves in one period, with duty changes removed, in per cent."""
+    """The size of daily moves in one period, with duty changes removed, in per cent.
+
+    Moves that start or end on a doubtful day are left out.
+    """
 
     method: Method
     count: int
@@ -188,7 +203,9 @@ class Book:
     flags: tuple[Flag, ...]
     moves: tuple[Moves, ...]
     counts: dict[Series, int]
-    rate_differences: dict[date, Decimal]  # per cent, on days that both sources cover
+    rate_differences: dict[
+        date, Decimal
+    ]  # per cent, where both sources have a rate; positive if NBP is higher
 
 
 @dataclass(frozen=True)
@@ -207,6 +224,7 @@ class LoanPrices:
 
     prices: ClosingPrices  # each close is dated by its price_date
     notes: tuple[str, ...]
+    doubtful: tuple[date, ...] = ()  # the days among them whose rupee rate looks wrong
 
 
 def rupees_per_gram(gold: Decimal, rupee: Decimal, duty: Decimal) -> Decimal:
@@ -367,6 +385,7 @@ def _build(raw: Mapping[Series, Sequence[Value]], duty: DutyTable, today: date |
                 work.flag(Kind.MISSING, on, text, series)
 
     differences = _check_rates(work, rupee, dollar, h10)
+    stretches = doubtful_stretches(differences)
     dated = _date_prices(work, gold, working_days)
     repeats = _find_repeats(work, gold, dated, dollar)
 
@@ -382,7 +401,7 @@ def _build(raw: Mapping[Series, Sequence[Value]], duty: DutyTable, today: date |
         rate = duty.on(dates.price_date)
         if isinstance(rate, str):
             work.flag(Kind.NO_ESTIMATE, on, rate)
-        elif differences.get(dates.rate_date, Decimal(0)) > DATA_ERROR:
+        elif abs(differences.get(dates.rate_date, Decimal(0))) > DATA_ERROR:
             text = f"The rupee rate of {dates.rate_date} is probably a data error."
             work.flag(Kind.NO_ESTIMATE, on, text)
         elif dates.rate_date not in rupee:
@@ -394,6 +413,10 @@ def _build(raw: Mapping[Series, Sequence[Value]], duty: DutyTable, today: date |
                 for key in ((Series.GOLD, on), (Series.RUPEE, dates.rate_date))
                 if (day := obtained.get(key))
             ]
+            stretch = next((s for s in stretches if s.first <= dates.rate_date <= s.last), None)
+            if stretch:
+                text = f"nbp.pl's rate of {dates.rate_date} is in a stretch that looks wrong."
+                work.flag(Kind.DOUBTFUL, on, text)
             estimates.append(
                 Estimate(
                     dates=dates,
@@ -401,6 +424,7 @@ def _build(raw: Mapping[Series, Sequence[Value]], duty: DutyTable, today: date |
                     duty=rate,
                     possible_repeat=on in repeats,
                     rate_difference=differences.get(dates.rate_date),
+                    doubtful_by=stretch.largest if stretch else None,
                     obtained_on=max(fetched, default=None),
                 )
             )
@@ -422,13 +446,44 @@ def _check_rates(
     """How far NBP's rupees per dollar are from the Federal Reserve's, on days that have both."""
     differences: dict[date, Decimal] = {}
     for on in sorted(rupee.keys() & dollar.keys() & h10.keys()):
-        apart = difference(dollar[on] / rupee[on], h10[on])
-        differences[on] = apart
+        rate = dollar[on] / rupee[on]
+        apart = difference(rate, h10[on])
+        differences[on] = apart if rate > h10[on] else -apart
         if apart > MAX_DIFFERENCE:
             kind = Kind.RATE_ERROR if apart > DATA_ERROR else Kind.DISAGREE
             text = f"nbp.pl and H.10 are {apart:.2f} per cent apart."
             work.flag(kind, on, text, Series.RUPEE)
     return differences
+
+
+@dataclass(frozen=True)
+class Stretch:
+    """Days, both ends included, when NBP's rupee rate looks wrong."""
+
+    first: date
+    last: date
+    largest: Decimal  # the largest gap, in per cent, without its sign
+
+
+def doubtful_stretches(differences: Mapping[date, Decimal]) -> list[Stretch]:
+    """Where NBP and H.10 differ the same way for too long. Days without H.10 do not break a run."""
+    days = sorted(differences)
+    stretches: list[Stretch] = []
+    for sign in (1, -1):
+        gaps = [differences[day] * sign for day in days]
+        start = 0
+        while start < len(days):
+            # A stretch over DRIFT counts if it holds a long enough run over MAX_DIFFERENCE.
+            end = start
+            run = longest = 0
+            while end < len(days) and gaps[end] > DRIFT:
+                run = run + 1 if gaps[end] > MAX_DIFFERENCE else 0
+                longest = max(longest, run)
+                end += 1
+            if longest >= DOUBTFUL_RUN:
+                stretches.append(Stretch(days[start], days[end - 1], max(gaps[start:end])))
+            start = end + 1
+    return sorted(stretches, key=lambda s: s.first)
 
 
 def _date_prices(work: _Work, gold: dict[date, Decimal], working_days: list[date]) -> list[Dates]:
@@ -489,7 +544,9 @@ def _check_moves(work: _Work, estimates: list[Estimate]) -> tuple[Moves, ...]:
         without = (
             after.per_gram / after.duty.factor / (before.per_gram / before.duty.factor) - 1
         ) * _HUNDRED
-        if before.dates.method is after.dates.method:
+        # A move into or out of a doubtful stretch is partly the bad rate, not the market.
+        doubtful = before.doubtful or after.doubtful
+        if before.dates.method is after.dates.method and not doubtful:
             sizes.setdefault(after.dates.method, []).append(without)
 
         days = f"{before.dates.price_date} to {after.dates.price_date}"
@@ -506,7 +563,8 @@ def _check_moves(work: _Work, estimates: list[Estimate]) -> tuple[Moves, ...]:
                 text = f"{days}: {without:+.2f} per cent without the duty change."
                 work.flag(Kind.MOVE, on, text)
         elif abs(move) > BIG_MOVE:
-            work.flag(Kind.MOVE, on, f"{days}: {move:+.2f} per cent.")
+            text = f"{days}: {move:+.2f} per cent."
+            work.flag(Kind.MOVE, on, text + (" The rupee rate is doubtful." if doubtful else ""))
     return tuple(
         Moves(
             method=method,
@@ -585,7 +643,11 @@ def closing_prices(
             for e in window
             for purity in purities
         )
-    return LoanPrices(ClosingPrices(closes), _notes(window) if window else (NO_PRICE,))
+    return LoanPrices(
+        prices=ClosingPrices(closes),
+        notes=_notes(window) if window else (NO_PRICE,),
+        doubtful=tuple(e.dates.price_date for e in window if e.doubtful),
+    )
 
 
 def _notes(estimates: Sequence[Estimate]) -> tuple[str, ...]:
@@ -596,10 +658,16 @@ def _notes(estimates: Sequence[Estimate]) -> tuple[str, ...]:
         (REPORTED_DUTY_NOTE, lambda e: e.duty.reported),
         (UNCERTAIN_DATE_NOTE, lambda e: e.dates.price_date_uncertain),
         (REPEAT_NOTE, lambda e: e.possible_repeat),
-        (DISPUTED_NOTE, lambda e: e.disputed),
+        (DISPUTED_NOTE, lambda e: e.disputed and not e.doubtful),
     ]
     found = (note for note, applies in sometimes if any(map(applies, estimates)))
-    return (credit(estimates), *NOTES, *found)
+    wrong = max((e.doubtful_by for e in estimates if e.doubtful_by), default=None)
+    doubtful = (doubtful_note(wrong),) if wrong else ()
+    return (credit(estimates), *doubtful, *NOTES, *found)
+
+
+def doubtful_note(largest: Decimal) -> str:
+    return f"nbp.pl's rupee rate looks wrong on these days, by up to about {largest:.0f} per cent."
 
 
 def credit(estimates: Sequence[Estimate]) -> str:

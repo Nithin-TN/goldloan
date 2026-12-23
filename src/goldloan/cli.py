@@ -134,19 +134,24 @@ def check_report(book: prices.Book) -> list[str]:
         lines.append(f"published from {first.published_on} to {last.published_on}")
     lines.append("Gold is not cross-checked: there is only one source.")
     if apart := book.rate_differences:
-        disputed = {on: gap for on, gap in apart.items() if gap > prices.MAX_DIFFERENCE}
-        errors = sum(gap > prices.DATA_ERROR for gap in disputed.values())
+        disputed = {on: gap for on, gap in apart.items() if abs(gap) > prices.MAX_DIFFERENCE}
+        errors = sum(abs(gap) > prices.DATA_ERROR for gap in disputed.values())
         lines.append(
             f"Exchange rate: {len(apart)} days compared with H.10, at most"
-            f" {max(apart.values()):.2f} per cent apart."
+            f" {max(map(abs, apart.values())):.2f} per cent apart."
         )
         lines.append(
             f"  Over {prices.MAX_DIFFERENCE} per cent, kept: {len(disputed) - errors}."
             f" Over {prices.DATA_ERROR} per cent, not used: {errors}."
         )
-        lines += [f"  {on}: {gap:.2f}" for on, gap in disputed.items()]
+        lines += [f"  {on}: {gap:+.2f}" for on, gap in disputed.items()]
     else:
         lines.append("Exchange rate: not cross-checked.")
+    if doubtful := [e.dates.published_on for e in book.estimates if e.doubtful]:
+        lines.append(
+            f"Rupee rate doubtful: {len(doubtful)} estimates, published {doubtful[0]} to"
+            f" {doubtful[-1]}. Kept, but not in the daily moves below."
+        )
     if book.moves:
         lines.append("Daily moves without duty changes, in per cent:")
     for moves in book.moves:

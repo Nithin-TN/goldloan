@@ -164,6 +164,17 @@ Each failure below becomes an automated test, and the page must still look finis
 - Every number shows its date, and every estimate says it is one.
 - Odds appear as “about 3 in 10” beside the percentage, never as a promise.
 
+## Backtest rules set before any forecast exists
+
+Written on 23 December 2026, in session 3, for session 6. Some days are labelled “rupee rate doubtful”.
+
+- No loan starts on a doubtful day, is valued on one, or has a 30, 60 or 90-day window that touches one.
+- No 30-day average may include a doubtful day.
+- No daily move may start or end on one, and the days on either side are not joined into one move.
+- The report says how many windows this removes.
+- The label comes only from the rule in `prices.py`, never from looking at forecast results.
+- The rule uses the Federal Reserve’s H.10 rates, which come out up to a week later. It is a check on old data, not something a lender or borrower knew that day.
+
 ## Risks and open checks
 
 Price data rights are the biggest risk, because the product needs a daily rupee gold price and the official sources are commercial.
@@ -175,6 +186,7 @@ Price data rights are the biggest risk, because the product needs a daily rupee 
 | The test prices are not Indian prices | Testing uses an estimate: the National Bank of Poland’s (NBP) gold price and rupee rate, plus import duty. It leaves out GST and local premiums. At launch the user types the lender’s rate, until an Indian source is licensed |
 | NBP changed its method in November 2025 without notice that we could find | Each price is labelled before, uncertain or after. Session 6 can leave the uncertain days out and must compare both sides |
 | Gold has one source only | Say it is not cross-checked. Only the exchange rate is |
+| nbp.pl’s rupee rate was wrong in November and December 2021 | 33 estimates are labelled “rupee rate doubtful” and kept. The backtest leaves them out, by the rules below. A live price could have the same fault for days before we notice |
 | A backtest could look ahead | Each price has a `published_on` date. A backtest may use it only from that day |
 | The candidate fails to beat the baselines | Ship the baseline and publish the result |
 | Lenders apply breach rules differently | Let users enter the limit and notice period from their own agreement |

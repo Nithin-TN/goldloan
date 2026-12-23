@@ -111,22 +111,56 @@ are read, the facts stay `reported`. Look for the rate and the start date.
   are about what chance gives with rounded prices.
 - All duty changes land on the right day.
 
-**OPEN: nbp.pl's rupee rate was wrong in November and December 2021**
+**nbp.pl's rupee rate was wrong in November and December 2021**
 
-- 41 days are over 1 per cent apart. 12 are single fast days. The other 29 lie between 4 November
-  and 17 December 2021, always in the same direction, and reach 4.14 per cent on 24 November.
+- 41 days are over 1 per cent apart. 12 are short bursts on fast days. The other 29 lie between 4
+  November and 17 December 2021, always in the same direction, and reach 4.14 per cent on 24
+  November. The user checked the raw rates separately and agrees.
 - Hours between two rates cannot explain six weeks. Against the closing rates in the Indian press
   for 3, 17 and 24 November
-  ([one](https://www.business-standard.com/article/finance/rupee-advances-9-paise-to-74-28-against-us-dollar-as-crude-cools-off-121111700901_1.html)),
-  nbp.pl was 0.8, 3.6 and 4.4 per cent off, and H.10 at most 0.2.
-- So 31 estimates, published 5 November to 20 December 2021, are up to about 4 per cent too high.
-  They are kept and flagged. The note shown with them blames timing, which is wrong here.
-- **The user must decide** how to treat these days. Until then, do not backtest on them.
+  ([one](https://www.business-standard.com/article/finance/rupee-advances-9-paise-to-74-28-against-us-dollar-as-crude-cools-off-121111700901_1.html),
+  read in search results), nbp.pl was 0.8, 3.6 and 4.4 per cent off, and H.10 at most 0.2.
+- Decision by the user: keep the prices, do not switch to H.10, and label them "rupee rate
+  doubtful". The rule is a gap over 1 per cent, in one direction, for 5 or more checked days
+  running. The stretch then reaches outward while the gap stays over 0.5 per cent.
+- That labels 33 estimates and nothing else in the history: rate dates 2 November to 17 December
+  2021, published 3 November to 20 December.
+- Daily moves that start or end on them are left out, 34 in all. So the return to normal on 20
+  December does not read as a price fall.
+- Deliberate mistake, caught and restored: letting the move out of the stretch into the figures.
+- The label uses H.10, which comes out up to a week later, so it is a check on old data. A live
+  price could have the same fault for days before we notice.
+- **The backtest rules for session 6 are in the plan**, written before any forecast exists.
+
+| Daily moves | Count | Average size | Spread | Largest |
+| --- | --- | --- | --- | --- |
+| Before the change of method | 3,206 | 0.69% | 0.98% | -8.91% |
+| Method uncertain | 4 | 1.00% | 0.66% | +1.78% |
+| After the change | 279 | 1.23% | 1.76% | -9.05% |
+
+2026 was a wild year for gold, so this does not show that the new method is noisier.
+
+**Moves over 5 per cent, checked against the news**
+
+- 15 April 2013: gold fell about 9 per cent, its biggest fall in 30 years
+  ([CS Monitor](https://csmonitor.com/Business/Latest-News-Wires/2013/0415/Gold-price-biggest-tumble-in-30-years)).
+- 27 August 2013: gold hit a record in rupees as the rupee fell
+  ([domain-b](https://www.domain-b.com/investments/commodities/20130827_nosedives.html)).
+- 24 March 2020: up near 4 per cent the day before, then 2 per cent more
+  ([Business Day](https://www.businessday.co.za/bd/markets/2020-03-24-gold-jumps-as-fed-stimulus-pledge-halts-rush-for-cash/)).
+  Our one move covers both.
+- 11 August 2020: "a 6 percent plunge on Tuesday"
+  ([Al Jazeera](https://www.aljazeera.com/economy/2020/8/12/after-record-rally-gold-prices-tumble-as-dollar-strengthens)).
+- 30 January and 19 to 23 March 2026: falls of this kind are reported, but only search results
+  were read, not the pages.
+- 2 February 2026: confirmed by the user. London's afternoon price fell from 4,981.85 to 4,714.75
+  dollars between 30 January and 2 February
+  ([source](https://goldsilver.com/price-charts/historical-london-fix/)).
 
 **To fetch again in a new session**, since `data/` is not in git: `uv sync`, then
 `uv run goldloan prices fetch` (about 8 minutes, once), then `uv run goldloan prices check`.
 
-**Next:** settle the 2021 days, delete the temporary folder, and open the pull request.
+**Next:** the user checks and merges the pull request, then session 5, the forecast.
 
 ## Session 4: loan maths (2026-12-23)
 
