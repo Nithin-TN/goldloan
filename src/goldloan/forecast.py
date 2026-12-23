@@ -8,7 +8,7 @@ Money, limits and today's top-up are Decimal and come from loan.py. Floats are u
 inside a simulation.
 """
 
-from bisect import bisect_left
+from bisect import bisect_left, bisect_right
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import date, timedelta
@@ -50,7 +50,7 @@ NOTES = (
     " the gold price is heading.",
     "Future changes in import duty are not forecast. A duty cut can cause a top-up by itself: in"
     " July 2024 one took about 7.8 per cent off the price.",
-    "Every calendar day is checked, with a new price each weekday.",
+    "Every calendar day is checked. As in the past, a few weekdays have no new price.",
 )
 SAME_AMOUNT_NOTE = (
     "Assumes the amount owed stays the same. Interest that is added to the loan would raise the"
@@ -82,6 +82,7 @@ class Model(StrEnum):
 class Settings:
     volatility_moves: int | None  # model A: how many past moves to measure; None for all
     decay: float  # model C: the weight that EWMA keeps on the past each day
+    close_share: float  # models A and C: the chance that a weekday has a close
     paths: int = 120_000  # a 95 per cent margin of at most 0.28 points
     seed: int = 5
     min_moves_a: int = 250
@@ -147,14 +148,27 @@ def ewma_variance(moves: Floats, decay: float) -> Floats:
     return result
 
 
-# The three models. Each gives price factors: one row per future close, one column per path.
-# A factor is the price divided by the last known price. A message means the model cannot run.
+# The three models. Each gives price factors: one row per future weekday, one column per path.
+# A factor is the price divided by the last known price. NaN means no close that day: the day is
+# missing, not a repeat of the price before. A message means the model cannot run.
 
 
-def normal_paths(volatility: float, steps: int, count: int, seed: int) -> Floats:
+def with_closed_days(moves: Floats, share: float, seed: int) -> Floats:
+    """Price factors from log moves, with no close on some weekdays.
+
+    The days are drawn apart from the moves, so they never change which moves are drawn. The
+    move drawn for a day with no close is not used, and the next one is an ordinary draw.
+    """
+    closed = np.random.default_rng([seed, 1]).random(moves.shape) >= share
+    factors: Floats = np.exp(np.cumsum(np.where(closed, 0.0, moves), axis=0))
+    factors[closed] = np.nan
+    return factors
+
+
+def normal_paths(volatility: float, steps: int, count: int, seed: int, share: float) -> Floats:
     """Random moves whose average price factor is 1: no trend in the price."""
     draws = np.random.default_rng(seed).standard_normal((steps, count))
-    return np.exp(np.cumsum(draws * volatility - volatility**2 / 2, axis=0))
+    return with_closed_days(draws * volatility - volatility**2 / 2, share, seed)
 
 
 def constant_paths(known: Known, steps: int, settings: Settings) -> Floats | str:
@@ -163,15 +177,17 @@ def constant_paths(known: Known, steps: int, settings: Settings) -> Floats | str
         return _too_little(len(moves), settings.min_moves_a, "daily moves")
     if settings.volatility_moves:
         moves = moves[-settings.volatility_moves :]
-    return normal_paths(float(np.std(moves)), steps, settings.paths, settings.seed)
+    volatility = float(np.std(moves))
+    return normal_paths(volatility, steps, settings.paths, settings.seed, settings.close_share)
 
 
 @dataclass(frozen=True)
 class Windows:
-    """Past runs of moves that model B can replay."""
+    """Past runs of weekdays that model B can replay."""
 
-    starts: NDArray[np.int64]
+    starts: NDArray[np.int64]  # places on the list of weekdays, each with a real close
     removed: int  # runs left out because they cross a left-out move
+    factors: Floats  # one row per weekday, one column per run; NaN where there was no close
 
     def separate(self, steps: int) -> int:
         """How many of them do not overlap."""
@@ -183,15 +199,28 @@ class Windows:
 
 
 def past_windows(known: Known, steps: int) -> Windows:
-    """Runs of this many moves in a row that had ended by the forecast date.
+    """Runs of this many weekdays that had ended by the forecast date.
 
-    known.moves holds only published moves, so a run inside it has ended.
+    Each starts from a real close, and past holidays stay in place. A run has ended if a price
+    of its last weekday, or of a later one, was published.
     """
-    if len(known.moves) < steps:
-        return Windows(np.array([], dtype=np.int64), 0)
-    runs = np.lib.stride_tricks.sliding_window_view(known.moves, steps)
-    whole = ~np.isnan(runs).any(axis=1)
-    return Windows(np.flatnonzero(whole), int((~whole).sum()))
+    dates = [e.dates.price_date for e in known.estimates]
+    span = (dates[-1] - dates[0]).days + 1
+    slots = [d for n in range(span) if (d := dates[0] + timedelta(days=n)).weekday() < 5]
+    # For each weekday, the newest close so far, and whether that day has its own.
+    newest = np.array([bisect_right(dates, day) - 1 for day in slots], dtype=np.int64)
+    own = set(dates)
+    has_close: Flags = np.array([day in own for day in slots], dtype=np.bool_)
+    level = np.concatenate([[0.0], np.cumsum(np.nan_to_num(known.moves))])[newest]
+    missing = np.concatenate([[0], np.cumsum(np.isnan(known.moves))])[newest]
+
+    starts = np.flatnonzero(has_close[: max(0, len(slots) - steps)])
+    whole = missing[starts + steps] == missing[starts]
+    starts = starts[whole]
+    rows = starts + np.arange(1, steps + 1)[:, None]
+    factors: Floats = np.exp(level[rows] - level[starts])
+    factors[~has_close[rows]] = np.nan
+    return Windows(starts, int((~whole).sum()), factors)
 
 
 def history_paths(known: Known, steps: int, settings: Settings) -> Floats | str:
@@ -200,8 +229,7 @@ def history_paths(known: Known, steps: int, settings: Settings) -> Floats | str:
     separate = windows.separate(steps)
     if separate < settings.min_separate_b:
         return _too_little(separate, settings.min_separate_b, "separate past periods")
-    runs = np.lib.stride_tricks.sliding_window_view(known.moves, steps)[windows.starts]
-    return np.exp(np.cumsum(runs, axis=1)).T
+    return windows.factors
 
 
 @dataclass(frozen=True)
@@ -240,7 +268,7 @@ def filtered_paths(known: Known, steps: int, settings: Settings) -> Floats | str
         return table
     rng = np.random.default_rng(settings.seed)
     picks = rng.integers(0, len(table.moves), (steps, settings.paths))
-    return np.exp(np.cumsum(table.moves[picks], axis=0))
+    return with_closed_days(table.moves[picks], settings.close_share, settings.seed)
 
 
 @dataclass(frozen=True)
@@ -286,7 +314,7 @@ PATHS: dict[Model, Callable[[Known, int, Settings], Floats | str]] = {
 
 @dataclass(frozen=True)
 class Day:
-    """A valuation day. closes[first:last] are the closes in the days before it."""
+    """A valuation day. Rows first to last - 1 are the weekdays in the 30 days before it."""
 
     on: date
     first: int
@@ -311,16 +339,23 @@ def over_limit(
 ) -> Flags:
     """Whether each path is over the limit on each day: one row per day, one column per path.
 
-    closes has one row per close. lowest is the price below which the loan is over, by day.
-    Exactly at the limit is not over.
+    closes has one row per weekday, with NaN where there was no close. As in loan.py, such a day
+    is not in the average, and the previous close is the latest real one. lowest is the price
+    below which the loan is over, by day. Exactly at the limit is not over.
     """
+    real = ~np.isnan(closes)
     total = np.zeros((closes.shape[0] + 1, closes.shape[1]))
-    np.cumsum(closes, axis=0, out=total[1:])
+    np.cumsum(np.where(real, closes, 0.0), axis=0, out=total[1:])
+    count = np.zeros(total.shape, dtype=np.int32)
+    np.cumsum(real, axis=0, out=count[1:])
+    latest = closes.copy()
+    for i in range(1, len(latest)):
+        np.copyto(latest[i], latest[i - 1], where=~real[i])
     over = np.zeros((len(days), closes.shape[1]), dtype=np.bool_)
     for i, (day, limit) in enumerate(zip(days, lowest, strict=True)):
-        value = (total[day.last] - total[day.first]) / (day.last - day.first)
+        value = (total[day.last] - total[day.first]) / (count[day.last] - count[day.first])
         if rules is RuleSet.CURRENT:
-            np.minimum(value, closes[day.last - 1], out=value)
+            np.minimum(value, latest[day.last - 1], out=value)
         over[i] = value < limit * (1 - TOLERANCE)
     return over
 
@@ -456,7 +491,7 @@ def _outlook(
 ) -> _Outlook:
     longest = max(HORIZONS)
     last = recent[-1].dates.price_date
-    # Every weekday after the last close, including any that are missing before today.
+    # Every weekday after the last real close, including any between it and today.
     gap = (known.on - last).days + longest
     coming = [d for n in range(1, gap) if (d := last + timedelta(days=n)).weekday() < 5]
     dates = [e.dates.price_date for e in recent] + coming

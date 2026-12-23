@@ -55,7 +55,7 @@ from goldloan.loan import (
 from goldloan.prices import NO_PRICE, Book
 
 ON = date(2026, 12, 23)
-QUICK = Settings(volatility_moves=None, decay=0.94, paths=4_000)
+QUICK = Settings(volatility_moves=None, decay=0.94, close_share=0.967, paths=4_000)
 FULL = replace(QUICK, paths=120_000)
 CURRENT, OLDER = RuleSet.CURRENT, RuleSet.OLDER
 LONG = book_of(random_prices(1500), ON)
@@ -114,8 +114,9 @@ def test_continuous_formula() -> None:
 
 
 def test_daily_check_matches_the_reference_simulation() -> None:
+    # The reference has a close on every step, so days with no close are switched off.
     step = YEARLY * math.sqrt(30 / 365 / 21)
-    parts = [normal_paths(step, 63, 100_000, seed) for seed in range(4)]
+    parts = [normal_paths(step, 63, 100_000, seed, share=1) for seed in range(4)]
     for steps, expected in DAILY.items():
         low = np.concatenate([part[:steps].min(axis=0) for part in parts])
         for fall, percent in zip(FALLS, expected, strict=True):
@@ -151,6 +152,30 @@ def test_hand_case_c_the_average_is_already_low() -> None:
     assert sum(history) / 21 == pytest.approx(80.95, abs=0.005)
 
 
+def test_hand_case_e_a_day_with_no_close() -> None:
+    history = [100.0] * 20 + [88.0]
+    assert over_on(history, [math.nan], 90, CURRENT) == [0, 1]
+    assert over_on(history, [math.nan], 90, OLDER) == []
+    # On day 1 the oldest 100 leaves: (19 x 100 + 88) / 20 = 99.40. Counting 88 twice would give
+    # (19 x 100 + 2 x 88) / 21 = 98.86, so limits on each side of 99.40 tell them apart.
+    assert over_on(history, [math.nan], 99.39, OLDER) == []
+    assert over_on(history, [math.nan], 99.41, OLDER) == [1]
+
+
+def test_hand_case_e_on_the_real_calendar() -> None:
+    # 20 closes at 100 from 12 May 2026, then 88 on Tuesday 9 June. No close on the 10th.
+    dates = weekdays(date(2026, 5, 12), 22)
+    assert dates[-2:] == [date(2026, 6, 9), date(2026, 6, 10)]
+    prices = np.array([100.0] * 20 + [88.0, math.nan])[:, None]
+    # Valued on the 11th, 12 May is still inside the 30 days: (20 x 100 + 88) / 21 = 99.43.
+    # Valued on the 12th, it has left: (19 x 100 + 88) / 20 = 99.40.
+    days = valuation_days(dates, date(2026, 6, 10), 2)
+    for limits, expected in (([99.42, 99.39], False), ([99.44, 99.41], True)):
+        assert over_limit(prices, days, limits, OLDER)[:, 0].tolist() == [expected] * 2
+    assert over_limit(prices, days, [90, 90], CURRENT).all()
+    assert not over_limit(prices, days, [90, 90], OLDER).any()
+
+
 def test_hand_case_d_exactly_at_the_limit() -> None:
     for rules in RuleSet:
         assert over_on([100.0] * 21, [90.0] * 40, 90, rules) == []
@@ -182,9 +207,15 @@ def test_average_days_are_those_in_the_facts() -> None:
             assert fact.value["average_days"] == AVERAGE_DAYS
 
 
+OWN = {lender: [f for f in FACTS if f.lender is lender] for lender in Lender}
+
+
 @pytest.mark.parametrize("seed", range(10))
 def test_agrees_with_loan_py(seed: int) -> None:
-    """1,000 random loans and price paths in all, on the days around each breach and others."""
+    """1,000 random loans and price paths, each with days that have no close.
+
+    Checked on the days around each breach, and on others.
+    """
     rng = np.random.default_rng(seed)
     checked = breaches = 0
     for _ in range(100):
@@ -192,6 +223,9 @@ def test_agrees_with_loan_py(seed: int) -> None:
         dates = [d for n in range(-40, 90) if (d := on + timedelta(days=n)).weekday() < 5]
         level = 10_000 * np.exp(np.cumsum(rng.standard_normal(len(dates)) * 0.015))
         prices = [D(str(round(float(p), 2))) for p in level]
+        # Missing days, some of them next to each other, before and after the forecast date.
+        missing = {dates[int(n)] for n in rng.integers(0, len(dates) - 1, 8)}
+        missing |= {dates[dates.index(day) + 1] for day in list(missing)[:2]}
         weight, purity = D(int(rng.integers(5, 200))), D(int(rng.choice([18, 20, 22, 24])))
         worth = float(weight * purity / 24) * float(level[len(level) // 3])
         amount = D(str(round(worth * float(rng.uniform(0.55, 0.85)), 2)))
@@ -213,7 +247,9 @@ def test_agrees_with_loan_py(seed: int) -> None:
             for n in (20, 50, 80)
         }
         days = valuation_days(dates, on, 90)
-        closes = np.array([[float(p)] for p in prices])
+        closes = np.array(
+            [[math.nan if d in missing else float(p)] for d, p in zip(dates, prices, strict=True)]
+        )
         for rules in (CURRENT, OLDER) if sanctioned < date(2026, 4, 1) else (CURRENT,):
             lowest = lowest_prices(one, FACTS, [day.on for day in days], rules, owed)
             assert not isinstance(lowest, str), lowest
@@ -224,16 +260,20 @@ def test_agrees_with_loan_py(seed: int) -> None:
             }
             for place in places:
                 day = days[place].on
-                known = tuple(Close(d, D(24), p) for d, p in zip(dates, prices, strict=True))
+                known = tuple(
+                    Close(d, D(24), p)
+                    for d, p in zip(dates, prices, strict=True)
+                    if d not in missing and 1 <= (day - d).days <= 35
+                )
                 then = replace(
                     one,
                     valued_on=day,
                     outstanding=next(
                         (a for d, a in sorted(owed.items(), reverse=True) if d <= day), amount
                     ),
-                    gold=ClosingPrices(tuple(c for c in known if c.on < day)),
+                    gold=ClosingPrices(known),
                 )
-                found = assess(then, [f for f in FACTS if f.lender is one.lender])
+                found = assess(then, OWN[one.lender])
                 (scenario,) = [s for s in found.scenarios if s.rules is rules]
                 assert scenario.over_limit is not None, scenario.message
                 assert scenario.over_limit == bool(over[place])
@@ -264,8 +304,23 @@ def test_the_expected_price_is_todays_price(make: Any) -> None:
     known = known_on(book_of([math.exp(level) for level in np.cumsum(moves)], ON), ON)
     paths: Floats = make(known, 64, replace(QUICK, paths=400_000))
     for step in (0, 20, 63):
-        error = float(paths[step].std()) / math.sqrt(paths.shape[1])
-        assert abs(float(paths[step].mean()) - 1) < 4 * error
+        real = paths[step][~np.isnan(paths[step])]
+        error = float(real.std()) / math.sqrt(len(real))
+        assert abs(float(real.mean()) - 1) < 4 * error
+
+
+@pytest.mark.parametrize("make", [constant_paths, filtered_paths])
+def test_days_with_no_close_do_not_change_the_moves(make: Any) -> None:
+    known = known_on(LONG, ON)
+    every: Floats = make(known, 64, replace(QUICK, close_share=1))
+    some: Floats = make(known, 64, QUICK)
+    assert not np.isnan(every).any()
+    closed = np.isnan(some)
+    assert float(closed.mean()) == pytest.approx(1 - QUICK.close_share, abs=0.002)
+    # Each real close is the last real one times that day's own draw.
+    draws = np.diff(np.log(every), axis=0, prepend=0)
+    kept: Floats = np.cumsum(np.where(closed, 0, draws), axis=0)
+    assert np.allclose(np.log(some[~closed]), kept[~closed])
 
 
 def test_every_draw_of_model_c_averages_one() -> None:
@@ -299,7 +354,7 @@ def test_a_price_is_known_only_from_its_publication() -> None:
 
 
 def test_history_uses_only_periods_that_had_ended() -> None:
-    known = known_on(LONG, ON)
+    known = known_on(LONG, ON)  # a close on every weekday
     windows = past_windows(known, 64)
     assert len(windows.starts) == len(known.moves) - 64 + 1
     assert int(windows.starts[-1]) + 64 == len(known.moves)
@@ -323,6 +378,22 @@ def test_history_never_crosses_a_missing_move() -> None:
             run(book=book_of(random_prices(1500), ON, doubtful=range(700, 710))), Model.HISTORY
         ).notes[0]
     )
+
+
+def test_history_keeps_past_holidays_in_place() -> None:
+    prices = random_prices(1500)
+    whole = book_of(prices, ON)
+    gappy = Book(tuple(e for i, e in enumerate(whole.estimates) if i != 1000), (), (), {}, {})
+    windows = past_windows(known_on(gappy, ON), 64)
+    starts = windows.starts.tolist()
+    assert 1000 not in starts  # a run starts only from a real close
+    assert len(starts) == 1500 - 64 - 1
+    assert windows.removed == 0
+    run_from_990 = windows.factors[:, starts.index(990)]
+    assert np.flatnonzero(np.isnan(run_from_990)).tolist() == [9]
+    # Slot 1001 is two weekdays after the last close, and its price is the real one.
+    assert run_from_990[10] == pytest.approx(prices[1001] / prices[990])
+    assert run_from_990[-1] == pytest.approx(prices[1054] / prices[990])
 
 
 def test_a_duty_change_is_not_a_move() -> None:

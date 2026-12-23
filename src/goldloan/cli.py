@@ -148,18 +148,15 @@ def _tune(data: Path, facts: list[Fact]) -> int:
 
 def tune_report(found: tuning.Comparison) -> list[str]:
     """Scores only, so it is safe to share."""
-    low, high = found.interval
     return [
         f"{found.dates} forecast dates, {found.first} to {found.last}."
         f" {found.removed} more left out because a move is missing.",
         "QLIKE for the next 30 days, lower is better:",
         *(f"  {name}: {score:.5f}" for name, score in found.qlike.items()),
-        "Brier score for falls of 5 and 10 per cent in 30 days, lower is better:",
+        "Brier score for falls of 5 and 10 per cent in 30 days. It decides nothing:",
         *(f"  {name}: {score:.5f}" for name, score in found.brier.items()),
-        f"GARCH's gain over the best EWMA: {found.gain:+.5f}, 95 per cent interval"
-        f" {low:+.5f} to {high:+.5f} (blocks of {tuning.BLOCK} days, {tuning.RESAMPLES}"
-        f" resamples, seed {tuning.SEED})",
-        f"Model C: {'GARCH(1,1)' if found.garch_wins else tuning.ewma_name(found.decay)}",
+        f"Closes: {found.closes} on {found.weekdays} weekdays",
+        f"Model C: {tuning.ewma_name(found.decay)}",
         f"Model A: {tuning.constant_name(found.volatility_moves)}",
     ]
 
