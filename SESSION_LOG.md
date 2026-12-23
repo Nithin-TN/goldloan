@@ -1,5 +1,69 @@
 # Session log
 
+## Session 8: foundation and open source, part A (2026-12-23)
+
+**Done**
+
+- `contracts.py`: strict models for the four published files. The daily job checks all four before
+  publishing. `contracts/` has the JSON Schemas made from them, and `docs/contracts.md` the CSV columns.
+- `backup.py` with `goldloan backup` and `restore-check`. `watch.py` with `goldloan watch tables` and
+  `watch main`.
+- Workflows: `backup.yml` (weekly, kept 90 days), `watch.yml` (daily, 22:17 in India), `quiet.yml` and
+  `audit.yml` (weekly). Dependabot weekly. `test_workflows.py` holds the rules for all of them.
+- `LICENSE`, `NOTICE`, `CONTRIBUTING.md`, `SECURITY.md`, issue forms, decision pages, a runbook, a new
+  README and the new plan. The session 1 prompt moved to `docs/session-01-prompt.md`.
+
+**Decisions, approved by the user**
+
+- `jsonschema` is a test tool only. The daily job gained no package.
+- A broken old status costs nothing but the broken part, which is left out and named in a warning.
+  Before, it could stop the job. If the new status does not fit, a short one that always fits is
+  published, with the reason.
+- A forecast date needs every combination of rules, room and period. The list comes from the constants.
+- The 45-day warning is red, weekly, and its own workflow. A daily red email gets ignored.
+- The audit ignores one Pillow advisory, GHSA-rr9w-vmjp-9cg9. See the runbook.
+
+**The slow search test.** The cause was proved before the fix: its first example built the database.
+
+- That example took 92 ms idle and 257 to 348 ms on a busy machine. No other took over 23 ms. The limit
+  is 200 ms.
+- The database is now built before the clock starts. The limit is unchanged.
+- 20 of 20 runs passed under coverage, with 8 busy programs on 4 processors. No other Hypothesis test
+  builds something inside its first example.
+
+**Measured**
+
+- 628 tests, from 538. None removed. `test_search_accepts_any_text` changed as above.
+- The quick run, `-m "not slow"`: 562 tests in 35 seconds.
+- Coverage with branches: 96.5 per cent. The floor is 96. No file is left out.
+- The daily job on a made-up market for two days, with the shipping settings, before and after: the
+  limits, both CSV files and the status are the same to the byte. In `table.json` one note differs.
+- The real files on `tables` (commit `11bddf2`) fit their contracts. This was checked before the daily
+  job used them.
+- A backup of the real repository restores. `forecasts.csv` starts `504688a4` and `outcomes.csv`
+  `1c037007` before and after.
+- Six deliberate mistakes in copies, and one coverage run with tests left out: all seven caught.
+
+**What a stranger will see**
+
+- No keys were found in any file, commit, pull request or log.
+- No raw price was found. The search compared 43,457 spellings of real prices and rates with every file,
+  all history, pull requests and logs. None stood beside its own date. Rupee rates such as 0.04 match
+  some odds by chance. A price planted as a control was found.
+- The user's Gmail address is in 7 early commits on `main` and 9 more in pull requests. Not removed.
+- The bank's full name is in old commits. It is gone from today's files, and a test keeps it out.
+
+**Not verified**
+
+- The four new workflows have not run on GitHub: they can be started only once they are on `main`.
+  Their scripts were run on disk.
+- Whether GitHub counts the daily commit to `tables` as activity. Its docs do not say.
+- Whether the audit notices a fix for Pillow: the advisory gives a last bad version, not a fixed one.
+- The rulesets and settings of part B. The backup is still on GitHub until session 12.
+
+**Next:** the user merges, then part B: settings, one run by hand of each new workflow, and a
+restore-check of the downloaded backup. Then session 9, which needs 40 real questions from people.
+
 ## Session 7: the daily job (2026-12-23)
 
 **Done**
