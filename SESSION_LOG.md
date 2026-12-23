@@ -1,5 +1,54 @@
 # Session log
 
+## Session 2: knowledge base (2026-12-23)
+
+**Done**
+
+- 38 rules with 230 citations, covering commercial, small finance, local area, regional rural,
+  urban and rural co-operative banks, and NBFCs. The commercial bank text was read in full on
+  rbi.org.in; for the other six, the quotes and the LTV table were matched by script. Two
+  press claims are marked `reported`.
+- Every rule carries its source's exact words. `goldloan check-sources` opens each page and
+  confirms the words are still in the cited paragraph. All 230 passed on 2026-12-23.
+- Search by words, paragraph or lender type.
+- `docs/session-02-checklist.md`: 20 rules for a person to check. **The gate needs this.**
+
+**Answers to open questions**
+
+- *Which directions apply now?* Since 28 November 2025, each lender type has its own Credit
+  Facilities directions (LTV, valuation) and Responsible Business Conduct directions
+  (auctions, borrower rights). Session 1's facts cited RBI/2025-26/47; they now cite these.
+- *Do the auction rules read the same?* Yes, for all seven lender types.
+- *What were the older rules?* For commercial banks and NBFCs: 75% LTV at any loan size, on
+  the 30-day average of 22 carat gold, with no previous-close test. Read in the 2013 and 2014
+  circulars. Banks measured LTV on the outstanding amount including accrued interest.
+
+**This changes the plan**
+
+- The plan says older loans stay under the older rules (NBFC paragraph 31). RBI deleted that
+  paragraph with effect from 1 April 2026, and the current text does not say what applies to
+  those loans. The tool must not state either answer as fact. Until RBI or a lender confirms
+  one, session 4 should calculate both and show the user which is which.
+- Bullet loans are capped at 12 months, so unrenewed ones sanctioned before 1 April 2026 all
+  end by 31 March 2027. The question mostly affects longer instalment loans after that.
+
+**Decisions**
+
+- A rule is written once and cites a paragraph per lender type, so `source_url` and
+  `source_paragraph` in the YAML became `cite`. A built fact still has exactly one of each.
+- `check-sources` is not in CI: an RBI outage should not block a merge. Session 7's daily job
+  should run it.
+
+**Open questions**
+
+- How are loans sanctioned before 1 April 2026 treated now?
+- Older rules for regional rural, local area and co-operative banks.
+- Does Annex II (the older rules, as a PDF) match our older rules? RBI's document server
+  blocks automated readers, so a person has to open it. Links are in the checklist.
+- Does IBJA allow a free, non-commercial tool to show its rate? Needed before session 3.
+
+**Next: session 3**, price history and source checks.
+
 ## Session 1: skeleton, CI and fact schema (2026-12-23)
 
 **Done**

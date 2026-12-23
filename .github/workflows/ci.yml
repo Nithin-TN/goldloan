@@ -23,4 +23,4 @@ jobs:
       - run: uv run pyright
       - run: uv run pytest
       - run: uv run goldloan build
-      - run: uv run goldloan search "paragraph 20"
+      - run: uv run goldloan search "reserve price" --lender nbfc
