@@ -8,17 +8,16 @@
 - Dates scored: every publication day from 1 January 2016 whose next 30 calendar days end by the
   cut-off. A date is dropped if any move in its 30 days is missing.
 - Score: QLIKE of the variance predicted for those 30 days, against the sum of squared moves.
-- Model C: EWMA with a decay of 0.94, 0.97 or 0.99, whichever scores best. GARCH(1,1), refitted
-  each year on earlier years only, replaces it only if both hold: its gain in QLIKE has a 95 per
-  cent interval entirely above zero, and its Brier score is no worse.
-- Interval: moving blocks of 63 trading days, 10,000 resamples, seed 20221231.
-- Brier score: falls of 5 and 10 per cent below the last close within 30 days, averaged, using
-  model C's own redraws (20,000 paths, the same draws for every candidate).
+- Model C: EWMA with a decay of 0.94, 0.97 or 0.99, whichever scores best.
 - Model A: all past moves or the last 250, by the same QLIKE on the same dates.
+- Brier score, logged for each decay but deciding nothing: falls of 5 and 10 per cent below the
+  last close within 30 days, averaged, using model C's redraws (20,000 paths, seed 20221231, the
+  same draws for every decay).
+- An answer at the edge of a list, such as 0.94 or 0.99, is accepted.
 - It is run once. Every score is logged. The lists are not widened afterwards.
-- GARCH first has to recover known settings from made-up data: true alpha and beta of 0.05 and
-  0.93, and of 0.10 and 0.85, with 750 and 2,500 moves, 40 series each. In all four cases the
-  middle error must be at most 0.025 for alpha and 0.03 for alpha + beta. If not, it is dropped.
+- Changed before the run: the first version, in commit 85e9765, also let GARCH(1,1) replace EWMA
+  if a block-bootstrap interval and the Brier score both favoured it. GARCH then failed its own
+  check, below, so that part and its code are gone.
 
 **GARCH check, run once on made-up data (seeds 1000 to 1039)**
 
@@ -29,7 +28,8 @@
 | 0.10, 0.85 | 750 | **0.0254** | 0.0174 |
 | 0.10, 0.85 | 2,500 | 0.0102 | 0.0119 |
 
-One case is over the 0.025 limit, only just, so GARCH is dropped by the rule above.
+The limits, committed beforehand, were 0.025 for alpha and 0.03 for alpha + beta, in all four
+cases. One is over, only just, so GARCH is dropped. The user agreed, and it was not retried.
 
 **Closes per weekday, measured on prices to 2022: over the limit, waiting for the user**
 
