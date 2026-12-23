@@ -1,0 +1,17 @@
+goldloan
+Copyright 2026 Nithin Talapaka
+
+The code and our own words are licensed under the Apache License, Version 2.0. See LICENSE.
+
+The licence does not cover the material below. It stays with its owners.
+
+1. Text of the Reserve Bank of India (RBI)
+   The files in facts/ quote RBI documents exactly. The source is the Reserve Bank of India, and
+   each quote has a link and a paragraph. Our plain-English wording is not the RBI's. The RBI does
+   not endorse this project.
+
+2. Data from nbp.pl
+   Prices are based on data from nbp.pl, processed by us: converted to rupees, with import duty
+   added. nbp.pl does not endorse this project.
+
+Other sources that facts/ quotes, such as customs notifications, also stay with their owners.

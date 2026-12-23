@@ -321,7 +321,7 @@ and 96 were left out because a move in them is missing.
   of `published_on`, and a loan seeing unpublished prices. The first was missed at first, because
   a made-up rate was the same on two days. The test now has a different rate every day.
 
-**Terms of nbp.pl.** The user read "Regulamin serwisu internetowego Narodowego Banku Polskiego" on
+**Terms of nbp.pl.** The user read the terms of use of the website, in Polish, on
 2026-12-23. Its site refused our automated reader, so this is the user's reading, not ours:
 
 - Section 2 permits reuse, with conditions. The user found no personal or non-commercial limit.
