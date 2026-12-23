@@ -1,0 +1,138 @@
+# Rules that applied before the 2025 directions, for commercial banks and NBFCs.
+#
+# effective_to is the last day a lender could still be on these rules. Many moved earlier.
+# Not covered yet: older rules for regional rural, local area and co-operative banks.
+
+- id: older-ltv-limit
+  topic: Loan to value
+  statement: >-
+    Under the older rules, a loan against gold jewellery could not exceed 75 per cent of its
+    value, whatever the loan size.
+  quote: >-
+    75 per cent of the value of gold ornaments and jewellery
+  value: 75
+  unit: per cent
+  cite:
+    cb-2014-01: "2"
+  as_of: 2026-12-23
+  effective_from: 2014-01-20
+  effective_to: 2026-03-31
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: older-ltv-limit
+  topic: Loan to value
+  statement: >-
+    Under the older rules, a loan against gold jewellery could not exceed 75 per cent of its
+    value, whatever the loan size.
+  quote: >-
+    raise the LTV ratio to upto 75 percent for loans against the collateral of gold
+    jewellery
+  value: 75
+  unit: per cent
+  cite:
+    nbfc-2014-01: "2(i)"
+  as_of: 2026-12-23
+  effective_from: 2014-01-08
+  effective_to: 2026-03-31
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: older-gold-valuation-method
+  topic: Valuation
+  statement: >-
+    Under the older rules, gold jewellery was valued at the average closing price of 22
+    carat gold over the preceding 30 days, with lower purity valued in proportion. The
+    previous close was not used.
+  quote: >-
+    valued at the average of the closing price of 22 carat gold for the preceding 30 days as
+    quoted by
+  value: {"method": "average_close_preceding_30_days", "carat": 22}
+  unit: null
+  cite:
+    cb-2014-01: "3"
+  as_of: 2026-12-23
+  effective_from: 2014-01-20
+  effective_to: 2026-03-31
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: older-gold-valuation-method
+  topic: Valuation
+  statement: >-
+    Under the older rules, gold jewellery was valued at the average closing price of 22
+    carat gold over the preceding 30 days, with lower purity valued in proportion. The
+    previous close was not used.
+  quote: >-
+    valued at the average of the closing price of 22 carat gold for the preceding 30 days as
+    quoted by
+  value: {"method": "average_close_preceding_30_days", "carat": 22}
+  unit: null
+  cite:
+    nbfc-2013-09: "2(iii)"
+  as_of: 2026-12-23
+  effective_from: 2013-09-16
+  effective_to: 2026-03-31
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: older-ltv-maintained
+  topic: Loan to value
+  statement: >-
+    Under the older rules for non-agricultural loans, banks had to keep LTV at 75 per cent
+    throughout the loan, measured on the total outstanding including accrued interest.
+  quote: >-
+    LTV of 75 per cent shall be maintained throughout the tenure of the loan for all loans
+    extended against pledge of gold ornaments and jewellery for non-agricultural end uses.
+    The LTV ratio shall be computed against the total outstanding in the account, including
+    accrued interest
+  value: 75
+  unit: per cent
+  cite:
+    cb-2014-07: "3"
+  as_of: 2026-12-23
+  effective_from: 2014-07-22
+  effective_to: 2026-03-31
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: older-auction-reserve-price
+  topic: Auction
+  statement: >-
+    Under the older rules, the reserve price at an NBFC auction had to be at least 85 per
+    cent of the previous 30-day average closing price of 22 carat gold.
+  quote: >-
+    should not be less than 85% of the previous 30 day average closing price of 22 carat
+    gold
+  value: 85
+  unit: per cent
+  cite:
+    nbfc-2013-09: "2(v)"
+  as_of: 2026-12-23
+  effective_from: 2013-09-16
+  effective_to: 2026-03-31
+  confidence: verified
+  recheck_by: 2027-03-31
+
+- id: older-loans-transition
+  topic: Which rules apply
+  statement: >-
+    Until 31 March 2026, the directions said that loans sanctioned before a lender adopted
+    the new rules stayed under the older ones. The RBI deleted this paragraph with effect
+    from 1 April 2026, and the current text does not say how those loans are now treated.
+  quote: >-
+    shall be complied with as expeditiously as possible but no later than April 1, 2026.
+    Loans sanctioned prior to the date of adoption of
+  value: null
+  unit: null
+  cite:
+    sfb-credit-2025-11: "32"
+    rrb-credit-2025-11: "31"
+    ucb-credit-2025-11: "31"
+    rcb-credit-2025-11: "31"
+    nbfc-credit-2025-11: "31"
+  as_of: 2026-12-23
+  effective_from: 2025-11-28
+  effective_to: 2026-03-31
+  confidence: verified
+  recheck_by: 2027-03-31

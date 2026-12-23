@@ -1,0 +1,35 @@
+# Claims from the press. Show them as reported, never as rules.
+
+- id: auction-delay-reported
+  topic: Auction
+  statement: >-
+    Lenders may delay gold-loan auctions by up to two months, according to press reports. No
+    formal order suspends auctions or sets a period.
+  quote: >-
+    Any formal directive, however, has not been issued to suspend auctions or specify a
+    period of deferment. As a result, lenders may delay auctions for up to two months
+  value: 2
+  unit: months
+  cite:
+    bt-auction-delay: "opening section"
+  as_of: 2026-12-23
+  effective_from: 2026-12-23
+  confidence: reported
+  recheck_by: 2027-01-31
+
+- id: margin-call-share-by-state
+  topic: Market
+  statement: >-
+    Tamil Nadu, Telangana and Odisha accounted for nearly 71 per cent of the 53,406
+    margin-call notices that public-sector banks issued from April to September 2026.
+  quote: >-
+    Tamil Nadu, Telangana and Odisha accounted for nearly 71% of these notices.
+  value: 71
+  unit: per cent
+  cite:
+    bt-margin-calls: "opening section"
+  as_of: 2026-12-23
+  effective_from: 2026-04-01
+  effective_to: 2026-09-30
+  confidence: reported
+  recheck_by: 2027-01-31
