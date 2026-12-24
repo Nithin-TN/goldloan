@@ -8,8 +8,8 @@ top-up needed now, and the odds of a further one in 30, 60 and 90 days.
 
 ## What works today
 
-- **The rules.** 57 rules on gold loans, mostly the RBI's, each with a link, a paragraph and the
-  source's exact words. The search is weak: every word you type must match.
+- **The rules.** 57 rules on gold loans, mostly the RBI's, each with its document's title, the
+  paragraph and the source's exact words. The search is weak: every word you type must match.
 - **The top-up needed now**, under the current rules and the older ones, as Python code.
 - **The odds**, from a simple model. It won a [test on 2023 to 2026](docs/validation-report.md)
   against two others, with the rule for winning fixed before the results were seen.

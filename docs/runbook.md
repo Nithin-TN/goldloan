@@ -105,7 +105,7 @@ new version. Remove the line from `audit.yml` when Pillow is updated.
 
 The log names each quote that is no longer in its paragraph.
 
-1. Open the link. If the site was down, run it again.
+1. Open the address in `facts/documents.yaml`. If the site was down, run it again.
 2. If only the page moved or was laid out differently, correct the address or the paragraph.
 3. If the rule changed, keep the old version and add a new one, as `CLAUDE.md` says under "Facts".
 

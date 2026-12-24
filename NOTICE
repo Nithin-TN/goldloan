@@ -7,7 +7,7 @@ The licence does not cover the material below. It stays with its owners.
 
 1. Text of the Reserve Bank of India (RBI)
    The files in facts/ quote RBI documents exactly. The source is the Reserve Bank of India, and
-   each quote has a link and a paragraph. Our plain-English wording is not the RBI's. The RBI does
+   each quote has its document's title and paragraph. Our plain-English wording is not the RBI's. The RBI does
    not endorse this project.
 
 2. Data from nbp.pl

@@ -9,8 +9,8 @@ top-up in 30, 60 and 90 days. The full plan is in `docs/build-plan.md`; read
 - Python computes every number. A language model never produces one.
 - Every fact needs a source: a URL and a paragraph, opened and read. If a page will not
   load, mark the fact `unverified` and say so. Never fill one in from memory.
-- Every feature needs a fallback that looks finished and shows the date of its data.
-- Never smooth a price fall, and never present an estimate as a promise.
+- Every feature needs a finished-looking fallback with the date of its data. Never smooth a price
+  fall, and never present an estimate as a promise.
 - Never predict the gold price or a borrower's default, and never advise on options.
 - Never commit raw prices or keys. Raw prices go in `data/`, which is gitignored.
 
@@ -107,10 +107,11 @@ uv run goldloan backup --out F   # then restore-check F; also watch tables and w
   Store numbers as numbers, never inside text. Ask the user before adding exceptions.
 - That check cannot see two numbers swapped. `tests/test_critical_values.py` can: its values
   are typed in by hand. Open the source before changing one, and never read them from `facts/`.
-- For a source the checker cannot read, such as a PDF, set `checked_by_hand` on the document.
+- For a source it cannot read, such as a PDF, set `checked_by_hand` on the document.
 - RBI writes separate directions for each lender type, with different paragraph numbers. Cite
   the current consolidated page (`BS_ViewMasDirections.aspx`), not the original circular.
-- Do not work around the bot check on `rbidocs.rbi.org.in`. Ask the user to open the PDF.
+- Do not work around the bot check on the RBI's PDF server. Ask the user to open the PDF.
+- No RBI address outside `facts/`, nor in commits or pull requests: give the title and paragraph.
 - `as_of` is the day someone read the source. Change it only after reading it again.
 - When a rule changes, keep the old version: set its `effective_to`, then add a new entry
   with the same `id` and `supersedes` set to that id. Versions may not overlap for a lender.
