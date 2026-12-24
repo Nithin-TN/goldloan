@@ -17,8 +17,8 @@ body:
   - type: input
     id: link
     attributes:
-      label: Link to the source
-      description: The official page, such as one on rbi.org.in
+      label: Address of the source
+      description: The official page, such as one on the RBI's website
     validations:
       required: true
   - type: input

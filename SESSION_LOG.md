@@ -1,5 +1,30 @@
 # Session log
 
+## Session 8b: no links to the RBI's pages (2026-12-24)
+
+**Why.** The terms on the RBI's website ask for permission before anyone links to its inner pages. Quoting
+exactly, with the RBI named as the source, is allowed. The repository was already public by then.
+
+**Done**
+
+- No Markdown file, nothing in `.github` and not `NOTICE` has an RBI address. `test_no_rbi_links.py` keeps it so.
+- The checklist names each document's entry in `facts/documents.yaml`, and keeps the opening words that the
+  links jumped to. No tick changed.
+- `docs/decisions/07-no-rbi-links.md` says what stays: `facts/`, the search command's output and old commits.
+- The plan for sessions 12, 15 and 16: titles and paragraphs, no link without written permission.
+
+**Worth knowing**
+
+- The two Annex II PDFs have no entry in `facts/documents.yaml`, because no fact cites them. The checklist gives
+  their file names and folder instead.
+- Rule 30 in the checklist ended with the address of the RBI's complaint site. Only that address was replaced, by
+  a note in square brackets. The fact is unchanged.
+- The user ran `restore-check` on a downloaded backup: all six checks passed, and the record matched.
+
+**Not verified:** whether GitHub's page for a YAML file makes its addresses clickable.
+
+**Next:** session 9, which needs 40 real questions from people.
+
 ## Session 8: foundation and open source, part A (2026-12-23)
 
 **Done**
@@ -631,7 +656,7 @@ covers loans already sanctioned, so the plan stays: calculate both.
 
 - 39 rules with 237 citations, covering commercial, small finance, local area, regional rural,
   urban and rural co-operative banks, and NBFCs. The commercial bank text was read in full on
-  rbi.org.in; for the other six, the quotes were matched by script, including the LTV table. Two
+  the RBI's website; for the other six, the quotes were matched by script, including the LTV table. Two
   press claims are marked `reported`.
 - Every rule carries its source's exact words. `goldloan check-sources` opens each page and
   confirms the words are still in the cited paragraph. All 237 passed on 2026-12-23.
@@ -675,7 +700,7 @@ covers loans already sanctioned, so the plan stays: calculate both.
 - How are loans sanctioned before 1 April 2026 treated now?
 - Older rules for regional rural, local area and co-operative banks.
 - Does Annex II (the older rules, as a PDF) match our older rules? RBI's document server
-  blocks automated readers, so a person has to open it. Links are in the checklist.
+  blocks automated readers, so a person has to open it. The file names are in the checklist.
 - Does IBJA allow a free, non-commercial tool to show its rate? Needed before session 3.
 
 ## Session 1: skeleton, CI and fact schema (2026-12-23)
@@ -685,7 +710,7 @@ covers loans already sanctioned, so the plan stays: calculate both.
 - Python 3.12 project with uv, ruff, pyright (strict), pytest and Hypothesis.
 - Fact schema, YAML loader, SQLite build with full-text search, and `goldloan build` and
   `goldloan search`.
-- Three seed facts, read on rbi.org.in: paragraphs 17, 19 and 20 of RBI/2025-26/47.
+- Three seed facts, read on the RBI's website: paragraphs 17, 19 and 20 of RBI/2025-26/47.
 - CI workflow, and Claude attribution turned off in the repo's `.claude/settings.json`.
 
 **Decisions**
@@ -709,7 +734,7 @@ covers loans already sanctioned, so the plan stays: calculate both.
 
 **Open questions**
 
-- Which directions now apply to banks and to NBFCs, confirmed on rbi.org.in?
+- Which directions now apply to banks and to NBFCs, confirmed on the RBI's website?
 - What were the older rules for banks?
 - Do the auction rules read the same in the November 2025 NBFC directions?
 - Does IBJA allow a free, non-commercial tool to show its rate? Needed before session 3.

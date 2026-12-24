@@ -7,7 +7,7 @@ anyone else's.
 
 Open an issue with the form "A rule is wrong or out of date". We need two things:
 
-- a link to the source, such as the page on rbi.org.in
+- the address of the source, such as the page on the RBI's website
 - the paragraph number
 
 Without both we cannot change a rule. A news article can tell us where to look, but it is not enough.

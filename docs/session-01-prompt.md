@@ -1,6 +1,7 @@
 # The prompt for session 1
 
-Kept as a record. It was moved here from the build plan in session 8.
+Kept as a record. It was moved here from the build plan in session 8. The
+address of the RBI's page was taken out later; see [the decision](decisions/07-no-rbi-links.md).
 
 ```text
 SCOPE: Session 1 only. Build the repo skeleton, CI and fact schema for an
@@ -27,7 +28,7 @@ BUILD:
 4. A loader for facts/*.yaml and a command that builds SQLite with FTS5
    search. The database is a build output and is not committed.
 5. Three seed facts, each opened and checked at the source:
-   https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12859
+   [address removed: RBI/2025-26/47 of 6 June 2025]
    - paragraph 17: valuation method
    - paragraph 19: LTV limits by loan size
    - paragraph 20: LTV is maintained through the loan

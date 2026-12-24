@@ -22,9 +22,9 @@ Many loans taken near the January peak are already past their limit, so the main
 | Finding | What the product does |
 | --- | --- |
 | Gold fell from ₹1,75,340 to ₹1,25,090 per 10 g between 29 January and 21 December ([IBJA figures, reported](https://bhaskarlive.in/business/after-a-lacklustre-2026-will-gold-shine-next-year-2181378)). A 75% loan from the peak is now at about 105%, before interest. | Shows the top-up needed now, and the chance it will still be enough later |
-| RBI first said that loans sanctioned before a lender adopted the new rules stay under the older ones ([June 2025, paragraph 4](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12859)). Its current directions no longer say so. | Asks for the loan date. For loans sanctioned before 1 April 2026, calculates both rule sets and labels the older one “if your lender still applies the older limit”, never as RBI’s requirement |
-| Gold is valued at the lower of the 30-day average and the previous close ([RBI, paragraph 17](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12859)). When prices fall, the previous close applies at once. | Computes both every day; never smooths a fall |
-| RBI sets no fixed procedure for a breach. Lenders must have their own policy. ([RBI, paragraph 8](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12859)) | Cure time is a user setting, never a stated fact |
+| RBI first said that loans sanctioned before a lender adopted the new rules stay under the older ones (RBI/2025-26/47 of 6 June 2025, paragraph 4). Its current directions no longer say so. | Asks for the loan date. For loans sanctioned before 1 April 2026, calculates both rule sets and labels the older one “if your lender still applies the older limit”, never as RBI’s requirement |
+| Gold is valued at the lower of the 30-day average and the previous close (RBI/2025-26/47 of 6 June 2025, paragraph 17). When prices fall, the previous close applies at once. | Computes both every day; never smooths a fall |
+| RBI sets no fixed procedure for a breach. Lenders must have their own policy. (RBI/2025-26/47 of 6 June 2025, paragraph 8) | Cure time is a user setting, never a stated fact |
 | Lenders may delay auctions by up to two months, but there is no formal order ([Business Today, 23 December](https://www.businesstoday.in/personal-finance/story/missed-your-gold-loan-repayment-nbfcs-may-give-borrowers-two-extra-months-before-auction-report-575211-2026-12-23)) | Makes the 60-day delay the central lender scenario |
 | Tamil Nadu, Telangana and Odisha have nearly 71% of public-sector banks’ margin calls ([Business Today](https://businesstoday.in/personal-finance/story/bt-explainer-why-timely-gold-loan-repayments-may-not-save-your-pledged-jewellery-from-auction-575247-2026-12-23)) | When languages are added after launch, Telugu and Tamil come before Hindi |
 | Banks may not take their own commodity-derivative positions; NBFCs were not explicitly barred when [Dvara Research](https://dvararesearch.com/de-risking-lenders-safeguarding-borrowers-a-case-for-commodity-derivatives/) reviewed it | Hedging is a labelled what-if, modelled for NBFCs |
@@ -133,6 +133,8 @@ Sessions 1 to 7 are done: the skeleton, the RBI rules, prices, loan maths, the f
 
 After launch: a second country, other languages, the lender view, securitization, hedging.
 
+**Sessions 12, 15 and 16:** show each RBI rule by document title and paragraph, with no link to the RBI’s pages unless the RBI gives written permission. See [the decision](decisions/07-no-rbi-links.md).
+
 **In every session**, try the feature the way a borrower would, not only the way the code expects.
 
 ## Fallbacks and failure tests
@@ -147,7 +149,7 @@ Each failure below becomes an automated test, and the page must still look finis
 | No price at all | “No price yet. Type your lender’s rate.” |
 | Daily job | Yesterday’s odds, dated |
 | Cloudflare API | Calculator still works from tables already loaded |
-| Workers AI, or its daily free limit | The matching rule and its RBI link |
+| Workers AI, or its daily free limit | The matching rule, with its RBI document title and paragraph |
 | Modal | Last saved lender result, or a smaller run in the browser |
 | Impossible input, such as 0 grams | A plain hint beside the box, with the other entries kept |
 | Gold with no usable purity | A range for 18 to 22 carat |
