@@ -10,7 +10,15 @@ from hypothesis import strategies as st
 
 from goldloan import store
 from goldloan.cli import main
-from goldloan.facts import FactError, Lender, OverdueFactWarning, load_facts
+from goldloan.facts import (
+    Document,
+    FactError,
+    Kind,
+    Lender,
+    OverdueFactWarning,
+    load_facts,
+    read_entries,
+)
 
 REAL_FACTS = Path(__file__).parent.parent / "facts"
 TODAY = date(2026, 12, 23)
@@ -19,9 +27,9 @@ BANK = Lender.COMMERCIAL_BANK
 
 DOCUMENTS = [
     {"key": "bank-rules", "title": "Bank rules", "url": "https://example.org/bank",
-     "lender": "commercial-bank"},
+     "lender": "commercial-bank", "country": "IN", "kind": "law"},
     {"key": "nbfc-rules", "title": "NBFC rules", "url": "https://example.org/nbfc",
-     "lender": "nbfc"},
+     "lender": "nbfc", "country": "IN", "kind": "law"},
 ]  # fmt: skip
 
 
@@ -78,6 +86,15 @@ def test_citing_an_unknown_document_fails(tmp_path: Path) -> None:
     [
         ([{k: v for k, v in DOCUMENTS[0].items() if k != "url"}], "bank-rules: url"),
         ([DOCUMENTS[0], DOCUMENTS[0]], "share a key"),
+        *(
+            ([{k: v for k, v in DOCUMENTS[0].items() if k != field}], f"bank-rules: {field}: Field")
+            for field in ("country", "kind")
+        ),
+        ([DOCUMENTS[0] | {"country": "India"}], "bank-rules: country"),
+        ([DOCUMENTS[0] | {"country": False}], "bank-rules: country"),  # YAML reads NO as false
+        ([DOCUMENTS[0] | {"kind": "rule"}], "bank-rules: kind"),
+        ([DOCUMENTS[0] | {"kind": "report"}], "cites bank-rules, a report, so it is not verified"),
+        ([DOCUMENTS[0] | {"kind": "lender-policy"}], "a lender-policy, so it is not verified"),
     ],
 )
 def test_bad_documents_fail(tmp_path: Path, documents: list[dict[str, Any]], message: str) -> None:
@@ -350,6 +367,91 @@ def test_what_the_rbi_said_about_older_loans_depends_on_the_lender(
 ) -> None:
     fact = store.in_force(real_db, "older-loans-transition", lender, on)
     assert fact is not None and expected in fact.statement
+
+
+# Typed in by hand. Every source not listed here must be law.
+KINDS = {
+    "guidance": {
+        "ombudsman-faq", "pib-2013-gold", "budget-2018-memo", "budget-2019-memo",
+        "budget-2021-letter", "budget-2023-letter", "budget-2024-letter",
+    },
+    "report": {"bt-auction-delay", "bt-margin-calls", "icra-banks", "icra-nbfcs"},
+    "lender-policy": {"lt-finance-2026-10"},
+}  # fmt: skip
+
+
+def test_every_source_has_the_kind_chosen_by_hand() -> None:
+    documents, problems = read_entries(REAL_FACTS / "documents.yaml", Document)
+    assert not problems and len(documents) == 47
+    assert {document.country for document in documents} == {"IN"}
+    for kind in Kind:
+        if kind is not Kind.LAW:
+            assert {d.key for d in documents if d.kind is kind} == KINDS[kind]
+
+
+def test_a_fact_takes_country_and_kind_from_its_source(real_db: Path) -> None:
+    fact = store.in_force(real_db, "older-loans-lender-view", None, TODAY)
+    assert fact is not None
+    assert (fact.country, fact.kind, fact.document) == ("IN", "lender-policy", "lt-finance-2026-10")
+
+
+def search_command(db: Path, *words: str) -> int:
+    return main(["search", *words, "--db", str(db)])
+
+
+@pytest.mark.parametrize(
+    ("words", "source", "warned"),
+    [
+        (["two months"], "[IN, report]", True),
+        (["L&T"], "[IN, lender-policy]", True),
+        (["surplus", "--lender", "nbfc", "--country", "in"], "[IN, law]", False),
+        (["ombudsman free"], "[IN, guidance]", False),
+    ],
+)
+def test_search_shows_the_source_and_never_calls_a_report_a_rule(
+    real_db: Path, capsys: pytest.CaptureFixture[str], words: list[str], source: str, warned: bool
+) -> None:
+    assert search_command(real_db, *words) == 0
+    printed = capsys.readouterr().out
+    assert source in printed
+    assert ("NOT A RULE" in printed) is warned
+
+
+@pytest.mark.parametrize(
+    "country", ["AE", "ae", "", "India", "x; DROP TABLE facts", "\u0131n\u0131"]
+)
+def test_a_country_we_do_not_cover_gets_the_plain_message(
+    real_db: Path, capsys: pytest.CaptureFixture[str], country: str
+) -> None:
+    assert search_command(real_db, "reserve price", "--country", country) == 0
+    assert capsys.readouterr() == ("We don't cover this country yet\n", "")
+
+
+def test_another_country_never_changes_what_india_finds(tmp_path: Path) -> None:
+    """The ranking counts words, so a filter after the search would let AE's rules reorder ours."""
+    abroad = DOCUMENTS[0] | {"key": "abroad", "country": "AE", "url": "https://example.org/ae"}
+    # At home "auction" is the rarer word, so the rule that repeats it comes first. Forty rules
+    # abroad make it common, and in a shared index the other rule would come first.
+    ours = [
+        entry(id="ours-gold", statement="gold gold auction"),
+        entry(id="ours-auction", statement="auction auction gold"),
+        *(entry(id=f"ours-more-{n}", statement="gold coin") for n in range(3)),
+        *(entry(id=f"ours-other-{n}", statement="silver coin") for n in range(6)),
+    ]
+    theirs = [
+        entry(id=f"theirs-{n}", statement="auction coin", cite={"abroad": "1"}) for n in range(40)
+    ]
+    orders: list[list[str]] = []
+    for name, entries in (("alone", ours), ("mixed", [*ours, *theirs])):
+        (tmp_path / name).mkdir()
+        write(tmp_path / name, *entries, documents=[*DOCUMENTS, abroad])
+        db = tmp_path / f"{name}.db"
+        store.build(load_facts(tmp_path / name, today=TODAY), db)
+        orders.append([f.id for f in store.search(db, "gold auction", BANK)])
+    assert orders == [["ours-auction", "ours-gold"]] * 2
+    assert {f.country for f in store.search(tmp_path / "mixed.db", "auction", country="AE")} == {
+        "AE"
+    }
 
 
 def test_real_facts_survive_the_database(real_db: Path) -> None:

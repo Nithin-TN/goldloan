@@ -1,4 +1,5 @@
-# Every document a fact may cite.
+# Every document a fact may cite. kind: law, guidance, lender-policy or report. A reprint of a
+# notification is law, and its facts stay "reported".
 #
 # The RBI pages under "Current directions" always show the latest text, so an amendment
 # can change a paragraph or its number. `goldloan check-sources` catches that.
@@ -8,134 +9,196 @@
   title: RBI Commercial Banks Credit Facilities Directions 2025
   url: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13156
   lender: commercial-bank
+  country: IN
+  kind: law
 - key: sfb-credit
   title: RBI Small Finance Banks Credit Facilities Directions 2025
   url: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13124
   lender: small-finance-bank
+  country: IN
+  kind: law
 - key: lab-credit
   title: RBI Local Area Banks Credit Facilities Directions 2025
   url: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13078
   lender: local-area-bank
+  country: IN
+  kind: law
 - key: rrb-credit
   title: RBI Regional Rural Banks Credit Facilities Directions 2025
   url: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13053
   lender: regional-rural-bank
+  country: IN
+  kind: law
 - key: ucb-credit
   title: RBI Urban Co-operative Banks Credit Facilities Directions 2025
   url: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13028
   lender: urban-cooperative-bank
+  country: IN
+  kind: law
 - key: rcb-credit
   title: RBI Rural Co-operative Banks Credit Facilities Directions 2025
   url: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13002
   lender: rural-cooperative-bank
+  country: IN
+  kind: law
 - key: nbfc-credit
   title: RBI Non-Banking Financial Companies Credit Facilities Directions 2025
   url: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12957
   lender: nbfc
+  country: IN
+  kind: law
 - key: cb-conduct
   title: RBI Commercial Banks Responsible Business Conduct Directions 2025
   url: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13140
   lender: commercial-bank
+  country: IN
+  kind: law
 - key: sfb-conduct
   title: RBI Small Finance Banks Responsible Business Conduct Directions 2025
   url: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13108
   lender: small-finance-bank
+  country: IN
+  kind: law
 - key: lab-conduct
   title: RBI Local Area Banks Responsible Business Conduct Directions 2025
   url: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13063
   lender: local-area-bank
+  country: IN
+  kind: law
 - key: rrb-conduct
   title: RBI Regional Rural Banks Responsible Business Conduct Directions 2025
   url: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13039
   lender: regional-rural-bank
+  country: IN
+  kind: law
 - key: ucb-conduct
   title: RBI Urban Co-operative Banks Responsible Business Conduct Directions 2025
   url: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13013
   lender: urban-cooperative-bank
+  country: IN
+  kind: law
 - key: rcb-conduct
   title: RBI Rural Co-operative Banks Responsible Business Conduct Directions 2025
   url: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12987
   lender: rural-cooperative-bank
+  country: IN
+  kind: law
 - key: nbfc-conduct
   title: RBI Non-Banking Financial Companies Responsible Business Conduct Directions 2025
   url: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12942
   lender: nbfc
+  country: IN
+  kind: law
 
 # The same directions as first issued on 28 November 2025, archived by the RBI
 - key: cb-credit-2025-11
   title: RBI Commercial Banks Credit Facilities Directions as of 28 November 2025
   url: https://www.rbi.org.in/Scripts/NotificationPreVersion.aspx?id=13156&Histid=19
   lender: commercial-bank
+  country: IN
+  kind: law
 - key: lab-credit-2025-11
   title: RBI Local Area Banks Credit Facilities Directions as of 28 November 2025
   url: https://www.rbi.org.in/Scripts/NotificationPreVersion.aspx?id=13078&Histid=39
   lender: local-area-bank
+  country: IN
+  kind: law
 - key: sfb-credit-2025-11
   title: RBI Small Finance Banks Credit Facilities Directions as of 28 November 2025
   url: https://www.rbi.org.in/Scripts/NotificationPreVersion.aspx?id=13124&Histid=20
   lender: small-finance-bank
+  country: IN
+  kind: law
 - key: rrb-credit-2025-11
   title: RBI Regional Rural Banks Credit Facilities Directions as of 28 November 2025
   url: https://www.rbi.org.in/Scripts/NotificationPreVersion.aspx?id=13053&Histid=40
   lender: regional-rural-bank
+  country: IN
+  kind: law
 - key: ucb-credit-2025-11
   title: RBI Urban Co-operative Banks Credit Facilities Directions as of 28 November 2025
   url: https://www.rbi.org.in/Scripts/NotificationPreVersion.aspx?id=13028&Histid=53
   lender: urban-cooperative-bank
+  country: IN
+  kind: law
 - key: rcb-credit-2025-11
   title: RBI Rural Co-operative Banks Credit Facilities Directions as of 28 November 2025
   url: https://www.rbi.org.in/Scripts/NotificationPreVersion.aspx?id=13002&Histid=96
   lender: rural-cooperative-bank
+  country: IN
+  kind: law
 - key: nbfc-credit-2025-11
   title: RBI Non-Banking Financial Companies Credit Facilities Directions as of 28 November 2025
   url: https://www.rbi.org.in/Scripts/NotificationPreVersion.aspx?id=12957&Histid=64
   lender: nbfc
+  country: IN
+  kind: law
 
 # RBI circulars and guidance for every type of lender
 - key: circular-2025-06
   title: RBI/2025-26/47, Lending Against Gold and Silver Collateral, of 6 June 2025
   url: https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12859
   lender: all
+  country: IN
+  kind: law
 - key: withdrawal-2025-11
   title: RBI/2025-26/100, Withdrawal of circulars, of 28 November 2025
   url: https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13170
   lender: all
+  country: IN
+  kind: law
 - key: ombudsman-faq
   title: RBI FAQ on the Integrated Ombudsman Scheme 2026
   url: https://www.rbi.org.in/scripts/FS_FAQs.aspx?Id=153
   lender: all
+  country: IN
+  kind: guidance
 
 # Older circulars
 - key: nbfc-2013-09
   title: RBI/2013-14/260 of 16 September 2013
   url: https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=8418
   lender: nbfc
+  country: IN
+  kind: law
 - key: nbfc-2014-01
   title: RBI/2013-14/435 of 8 January 2014
   url: https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=8679
   lender: nbfc
+  country: IN
+  kind: law
 - key: cb-2014-01
   title: RBI/2013-14/453 of 20 January 2014
   url: https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=8701
   lender: commercial-bank
+  country: IN
+  kind: law
 - key: cb-2014-07
   title: RBI/2014-15/142 of 22 July 2014
   url: https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=9124
   lender: commercial-bank
+  country: IN
+  kind: law
 - key: cb-2020-08
   title: RBI/2020-21/19 of 6 August 2020
   url: https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11944
   lender: commercial-bank
+  country: IN
+  kind: law
 
 # News reports
 - key: bt-auction-delay
   title: Business Today on delayed auctions, 23 December 2026
   url: https://www.businesstoday.in/personal-finance/story/missed-your-gold-loan-repayment-nbfcs-may-give-borrowers-two-extra-months-before-auction-report-575211-2026-12-23
   lender: null
+  country: IN
+  kind: report
 - key: bt-margin-calls
   title: Business Today on margin calls, 23 December 2026
   url: https://www.businesstoday.in/personal-finance/story/bt-explainer-why-timely-gold-loan-repayments-may-not-save-your-pledged-jewellery-from-auction-575247-2026-12-23
   lender: null
+  country: IN
+  kind: report
 
 # Research and lender pages
 #
@@ -144,16 +207,22 @@
   title: ICRA on the RBI's draft gold loan directions, April 2025 (about banks)
   url: https://www.icra.in/Rating/DownloadResearchSpecialCommentReport?id=6284
   lender: commercial-bank
+  country: IN
+  kind: report
   checked_by_hand: 2026-12-23
 - key: icra-nbfcs
   title: ICRA on the RBI's draft gold loan directions, April 2025 (about NBFCs)
   url: https://www.icra.in/Rating/DownloadResearchSpecialCommentReport?id=6284
   lender: nbfc
+  country: IN
+  kind: report
   checked_by_hand: 2026-12-23
 - key: lt-finance-2026-10
   title: L&T Finance on the 2026 gold loan rules, updated 23 October 2026
   url: https://www.ltfinance.com/blog/gold-loan/rbi-gold-loan-rules-2026
   lender: null
+  country: IN
+  kind: lender-policy
 
 # Gold import duty. The customs and Gazette sites do not open securely here, so three
 # notifications are cited from reprints. Facts from those stay "reported".
@@ -161,60 +230,86 @@
   title: Notification 12/2012-Customs of 17 March 2012
   url: https://www.indiabudget.gov.in/budget2012-2013/ub2012-13/cen/cus1212.pdf
   lender: null
+  country: IN
+  kind: law
   checked_by_hand: 2026-12-23
 - key: pib-2013-gold
   title: Finance Ministry press release of 13 August 2013
   url: https://www.pib.gov.in/newsite/PrintRelease.aspx?relid=98129
   lender: null
+  country: IN
+  kind: guidance
 - key: budget-2018-memo
   title: Memorandum to the Finance Bill 2018
   url: https://www.indiabudget.gov.in/budget2018-2019/ub2018-19/memo/memo.pdf
   lender: null
+  country: IN
+  kind: guidance
   checked_by_hand: 2026-12-23
 - key: customs-2018-12
   title: Notification 12/2018-Customs of 2 February 2018
   url: https://www.indiabudget.gov.in/budget2018-2019/ub2018-19/cen/cus1218.pdf
   lender: null
+  country: IN
+  kind: law
   checked_by_hand: 2026-12-23
 - key: budget-2019-memo
   title: Memorandum to the Finance (No. 2) Bill 2019
   url: https://www.indiabudget.gov.in/budget2019-20/doc/memo.pdf
   lender: null
+  country: IN
+  kind: guidance
   checked_by_hand: 2026-12-23
 - key: customs-2021-02
   title: Notification 2/2021-Customs of 1 February 2021
   url: https://www.indiabudget.gov.in/budget2021-22/doc/cen/cus0221.pdf
   lender: null
+  country: IN
+  kind: law
   checked_by_hand: 2026-12-23
 - key: customs-2021-11
   title: Notification 11/2021-Customs of 1 February 2021
   url: https://www.indiabudget.gov.in/budget2021-22/doc/cen/cus1121.pdf
   lender: null
+  country: IN
+  kind: law
   checked_by_hand: 2026-12-23
 - key: budget-2021-letter
   title: Finance Ministry budget letter of 1 February 2021
   url: https://www.indiabudget.gov.in/budget2021-22/doc/cen/dojstru1.pdf
   lender: null
+  country: IN
+  kind: guidance
   checked_by_hand: 2026-12-23
 - key: customs-2022-33-reprint
   title: Notification 33/2022-Customs of 30 June 2022, reprinted by StudyCafe
   url: https://studycafe.in/cbic-notifies-increase-in-import-duty-on-gold-141461.html
   lender: null
+  country: IN
+  kind: law
 - key: budget-2023-letter
   title: Finance Ministry budget letter of 1 February 2023
   url: https://www.indiabudget.gov.in/budget2023-24/doc/cen/dojstru1.pdf
   lender: null
+  country: IN
+  kind: guidance
   checked_by_hand: 2026-12-23
 - key: budget-2024-letter
   title: Finance Ministry budget letter of 23 July 2024
   url: https://www.indiabudget.gov.in/budget2024-25/doc/cen/dojstru1.pdf
   lender: null
+  country: IN
+  kind: guidance
   checked_by_hand: 2026-12-23
 - key: customs-2026-15-reprint
   title: Notification 15/2026-Customs of 12 May 2026, reprinted by TaxGuru
   url: https://taxguru.in/custom-duty/customs-duty-gold-silver-increased-10-percent.html
   lender: null
+  country: IN
+  kind: law
 - key: customs-2026-16-reprint
   title: Notification 16/2026-Customs of 12 May 2026, reprinted by TaxGuru
   url: https://taxguru.in/custom-duty/government-revises-sws-aidc-rates-gold-silver.html
   lender: null
+  country: IN
+  kind: law

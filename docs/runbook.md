@@ -115,6 +115,8 @@ Never change a quote only to make the check pass.
 
 Read the first red step. Run the same command on your machine; they are in `CONTRIBUTING.md`.
 
+- **`goldloan questions check` failed:** a rule was renamed, ended or changed lender, and a question still
+  points at it. Fix the label in `evaluation/`, then run `goldloan questions gaps` and `checklist`.
 - **Coverage fell below the floor:** add tests for the lines listed. Do not lower the floor.
 - **A schema file differs:** run `uv run python scripts/write_contracts.py`, and read `docs/contracts.md`
   on when the format number must go up.

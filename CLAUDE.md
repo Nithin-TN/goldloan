@@ -1,8 +1,7 @@
 # goldloan
 
-Tells an Indian gold-loan borrower the top-up needed now, and the odds of a further
-top-up in 30, 60 and 90 days. The full plan is in `docs/build-plan.md`; read
-`SESSION_LOG.md` for where things stand.
+Tells an Indian gold-loan borrower the top-up needed now, and the odds of a further one in 30, 60
+and 90 days. The plan is `docs/build-plan.md`; read `SESSION_LOG.md` for where things stand.
 
 ## Rules
 
@@ -25,7 +24,7 @@ top-up in 30, 60 and 90 days. The full plan is in `docs/build-plan.md`; read
 
 ## Commands
 
-CI runs the first seven. `docs/runbook.md` says what to do when a workflow is red.
+CI runs the first eight. `docs/runbook.md` says what to do when a workflow is red.
 
 ```bash
 uv sync
@@ -35,6 +34,7 @@ uv run pyright
 uv run pytest --cov              # every test; quick: uv run pytest -m "not slow"
 uv run goldloan build
 uv run goldloan search "reserve price" --lender nbfc
+uv run goldloan questions check  # labels; also gaps, baseline and checklist, which write docs/
 uv run goldloan check-sources    # opens every source; runs weekly, not in CI
 uv run goldloan prices fetch     # new days only, into data/; also check and latest
 uv run goldloan forecast         # odds for three made-up loans, without prices
@@ -100,16 +100,16 @@ uv run goldloan backup --out F   # then restore-check F; also watch tables and w
 
 - `facts/documents.yaml` lists the sources; the other files in `facts/` hold the rules.
   `cite` maps a document key to a paragraph, and each citation becomes one fact.
-- `src/goldloan/facts.py` has the schema and checks, `store.py` the SQLite build, and
-  `sources.py` the source check. `build/facts.db` is an output: never commit it.
+- `facts.py`: schema. `store.py`: SQLite build. `sources.py`: source check. Never commit `build/`.
+- Each document has a `country` and a `kind`. Never show a `report` or `lender-policy` as a rule.
+- Never write, guess or ask to see a locked question. `origin: real` is only for ones the user gives.
 - `quote` is the source's exact words, one string or a list. After a change, run `check-sources`.
 - Every number in `value` must appear in a quote, or be listed in `unquoted_numbers` with a reason.
   Store numbers as numbers, never inside text. Ask the user before adding exceptions.
 - That check cannot see two numbers swapped. `tests/test_critical_values.py` can: its values
   are typed in by hand. Open the source before changing one, and never read them from `facts/`.
 - For a source the checker cannot read, such as a PDF, set `checked_by_hand` on the document.
-- RBI writes separate directions for each lender type, with different paragraph numbers. Cite
-  the current consolidated page (`BS_ViewMasDirections.aspx`), not the original circular.
+- Each lender type has its own RBI directions. Cite the current `BS_ViewMasDirections.aspx` page.
 - Do not work around the bot check on the RBI's PDF server. Ask the user to open the PDF.
 - No RBI address outside `facts/`, nor in commits or pull requests: give the title and paragraph.
 - `as_of`: the day someone read the source. Change it only after rereading. `recheck_by` only warns.

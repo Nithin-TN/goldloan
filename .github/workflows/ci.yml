@@ -24,3 +24,4 @@ jobs:
       - run: uv run pytest --cov
       - run: uv run goldloan build
       - run: uv run goldloan search "reserve price" --lender nbfc
+      - run: uv run goldloan questions check
