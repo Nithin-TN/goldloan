@@ -107,13 +107,12 @@ uv run goldloan backup --out F   # then restore-check F; also watch tables and w
   Store numbers as numbers, never inside text. Ask the user before adding exceptions.
 - That check cannot see two numbers swapped. `tests/test_critical_values.py` can: its values
   are typed in by hand. Open the source before changing one, and never read them from `facts/`.
-- For a source it cannot read, such as a PDF, set `checked_by_hand` on the document.
+- For a source the checker cannot read, such as a PDF, set `checked_by_hand` on the document.
 - RBI writes separate directions for each lender type, with different paragraph numbers. Cite
   the current consolidated page (`BS_ViewMasDirections.aspx`), not the original circular.
 - Do not work around the bot check on the RBI's PDF server. Ask the user to open the PDF.
 - No RBI address outside `facts/`, nor in commits or pull requests: give the title and paragraph.
-- `as_of` is the day someone read the source. Change it only after reading it again. An overdue
-  `recheck_by` warns and does not fail the build.
+- `as_of`: the day someone read the source. Change it only after rereading. `recheck_by` only warns.
 - When a rule changes, keep the old version: set its `effective_to`, then add a new entry
   with the same `id` and `supersedes` set to that id. Versions may not overlap for a lender.
 - `effective_from` is not enough to pick a loan's rule set. Lenders adopted the 2025 rules
