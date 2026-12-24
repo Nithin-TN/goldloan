@@ -9,8 +9,8 @@ top-up in 30, 60 and 90 days. The full plan is in `docs/build-plan.md`; read
 - Python computes every number. A language model never produces one.
 - Every fact needs a source: a URL and a paragraph, opened and read. If a page will not
   load, mark the fact `unverified` and say so. Never fill one in from memory.
-- Every feature needs a finished-looking fallback with the date of its data. Never smooth a price
-  fall, and never present an estimate as a promise.
+- Every feature needs a fallback that looks finished and shows the date of its data.
+- Never smooth a price fall, and never present an estimate as a promise.
 - Never predict the gold price or a borrower's default, and never advise on options.
 - Never commit raw prices or keys. Raw prices go in `data/`, which is gitignored.
 
@@ -112,9 +112,9 @@ uv run goldloan backup --out F   # then restore-check F; also watch tables and w
   the current consolidated page (`BS_ViewMasDirections.aspx`), not the original circular.
 - Do not work around the bot check on the RBI's PDF server. Ask the user to open the PDF.
 - No RBI address outside `facts/`, nor in commits or pull requests: give the title and paragraph.
-- `as_of` is the day someone read the source. Change it only after reading it again.
+- `as_of` is the day someone read the source. Change it only after reading it again. An overdue
+  `recheck_by` warns and does not fail the build.
 - When a rule changes, keep the old version: set its `effective_to`, then add a new entry
   with the same `id` and `supersedes` set to that id. Versions may not overlap for a lender.
 - `effective_from` is not enough to pick a loan's rule set. Lenders adopted the 2025 rules
   on different dates, and how RBI now treats older loans is an open question.
-- An overdue `recheck_by` warns and does not fail the build.
