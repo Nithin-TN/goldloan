@@ -213,6 +213,7 @@ def test_average_days_are_those_in_the_facts() -> None:
 OWN = {lender: [f for f in FACTS if f.lender is lender] for lender in Lender}
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("seed", range(10))
 def test_agrees_with_loan_py(seed: int) -> None:
     """1,000 random loans and price paths, each with days that have no close.

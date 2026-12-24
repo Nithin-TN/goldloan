@@ -17,10 +17,13 @@ goldloan = "goldloan.cli:main"
 [dependency-groups]
 dev = [
     "hypothesis>=6.100",
+    "jsonschema>=4.26.0",
     "matplotlib>=3.11.2",
     "pyright>=1.1.380",
     "pytest>=8.3",
+    "pytest-cov>=7.1.0",
     "ruff>=0.7",
+    "types-jsonschema>=4.26.0.20261223",
     "types-pyyaml>=6.0",
 ]
 
@@ -40,3 +43,14 @@ typeCheckingMode = "strict"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = "--strict-markers"
+markers = ["slow: left out of the quick run, `pytest -m 'not slow'`. CI runs every test."]
+
+[tool.coverage.run]
+source = ["goldloan"]
+branch = true
+
+[tool.coverage.report]
+precision = 1
+fail_under = 96
+show_missing = true

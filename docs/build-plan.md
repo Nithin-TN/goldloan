@@ -6,11 +6,11 @@ Dec 23, 2026 · @Nithin  Talapaka
 
 Build a tool that tells an Indian gold-loan borrower how much they may have to top up, and how likely that is, over the next 30, 60 and 90 days. Then give lenders the same forecast across a whole loan book.
 
-|  | Version 1 | Version 2 |
+|  | At launch (called version 1 below) | After launch (version 2) |
 | --- | --- | --- |
-| Borrower | Top-up needed today, likely top-up later, rights before auction | Questions answered in Telugu, Tamil, Hindi and English |
+| Borrower | Top-up needed today, likely top-up later, rights before auction, questions answered in English | A second country and other languages, each tested on its own |
 | Lender | None | Expected breaches by week, cash needed, cost of delaying auctions |
-| Research | Public backtest and validation report | Securitization payouts, hedging what-if, language-model evaluation |
+| Research | Public backtest and validation report, language-model evaluation | Securitization payouts, hedging what-if |
 | Running cost | About $0 to $1 a month | About $2 to $12 a month |
 
 Three things are out of scope: predicting where gold is heading, predicting which borrower will default, and advising anyone to trade options. The first is not credible, the second needs private lender data, and the third is regulated advice.
@@ -26,7 +26,7 @@ Many loans taken near the January peak are already past their limit, so the main
 | Gold is valued at the lower of the 30-day average and the previous close ([RBI, paragraph 17](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12859)). When prices fall, the previous close applies at once. | Computes both every day; never smooths a fall |
 | RBI sets no fixed procedure for a breach. Lenders must have their own policy. ([RBI, paragraph 8](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12859)) | Cure time is a user setting, never a stated fact |
 | Lenders may delay auctions by up to two months, but there is no formal order ([Business Today, 23 December](https://www.businesstoday.in/personal-finance/story/missed-your-gold-loan-repayment-nbfcs-may-give-borrowers-two-extra-months-before-auction-report-575211-2026-12-23)) | Makes the 60-day delay the central lender scenario |
-| Tamil Nadu, Telangana and Odisha have nearly 71% of public-sector banks’ margin calls ([Business Today](https://businesstoday.in/personal-finance/story/bt-explainer-why-timely-gold-loan-repayments-may-not-save-your-pledged-jewellery-from-auction-575247-2026-12-23)) | Telugu and Tamil come before Hindi |
+| Tamil Nadu, Telangana and Odisha have nearly 71% of public-sector banks’ margin calls ([Business Today](https://businesstoday.in/personal-finance/story/bt-explainer-why-timely-gold-loan-repayments-may-not-save-your-pledged-jewellery-from-auction-575247-2026-12-23)) | When languages are added after launch, Telugu and Tamil come before Hindi |
 | Banks may not take their own commodity-derivative positions; NBFCs were not explicitly barred when [Dvara Research](https://dvararesearch.com/de-risking-lenders-safeguarding-borrowers-a-case-for-commodity-derivatives/) reviewed it | Hedging is a labelled what-if, modelled for NBFCs |
 | Calculators already give the breach price ([example](https://bankcreds.com/emi-calculator/gold-loan-auction-risk-calculator/)) | Competes on tested probabilities and an open accuracy record |
 
@@ -40,7 +40,7 @@ Every visitor sees a saved result first, and anything slower only improves it.
 + Cloudflare, always on
   + Saved tables · Odds, prices and rule text · Last good copy, always dated
   + Small API · Rate limits, cache, checks · Never runs a simulation
-  + Answers, version 2 · Finds the rule, explains it · Falls back to the rule text
+  + Answers · Finds the rule, explains it · Falls back to the rule text
 + GitHub Actions, daily · Fetches prices and runs the forecast · Holds the deploy keys
 + Modal, on demand, version 2 · Large lender runs and a fine-tuned model · Off when idle; saves each result
 + the only connection the user needs
@@ -69,15 +69,7 @@ Nearly all of version 1 can be built in Claude Code online. Each session gets ab
 | Deploying to Cloudflare and Modal | GitHub Actions | Keys stay out of Claude’s sessions |
 | Price sites that block cloud servers | Local | Your home connection may get through |
 | Design study with SkillUI, MIMIC and Chrome DevTools | Local | Those tools live on your laptop |
-| Fine-tuning, version 2 | Kaggle | Online sessions list no GPU |
-
-**Set up once before session 1**
-
-- [ ] Create a private GitHub repo and connect it to Claude Code online
-- [ ] Create an environment named `goldloan` with **Limited** network access, and keep **Allow package managers** checked
-- [ ] Add these allowed domains: `*.rbi.org.in`, `*.ibjarates.com`, `*.crisilratings.com`, `*.crisil.com`
-- [ ] Protect the main branch on GitHub, because the online proxy does not limit which branches a session can push to
-- [ ] Copy your design skills into the repo’s `.claude/skills/`; skills in your laptop’s user folder do not load online
+| Fine-tuning, only if session 13 shows that prompting is not enough | Kaggle | Online sessions list no GPU |
 
 **Working rules**
 
@@ -120,31 +112,28 @@ These are model values, not a forecast for any loan. They assume the price is wa
 
 ## Sessions and gates
 
-Version 1 is nine sessions. Each does one job, and the next one starts only when its gate passes.
+Each session does one job, and the next one starts only when its gate passes. The order puts proof before polish: the questions exist before the search, the search is scored before Qwen uses it, and Qwen is tested before anyone sees it.
 
-| # | Session | Where | Gate |
-| --- | --- | --- | --- |
-| 1 | Repo skeleton, CLAUDE.md, CI, fact schema | Online | CI is green; a fact with no source fails the build |
-| 2 | Knowledge base: rules, sources, search | Online | Every rule links to its RBI paragraph; you check 20 by hand |
-| 3 | Price history and source checks | Online | The full NBP history has no unexplained gap or flag; NBP’s exchange rate is within 1% of the Federal Reserve’s or is flagged; the falls of April 2013 and January 2026, and both later duty changes, land on the right day |
-| 4 | Loan maths: LTV, valuation, top-up | Online | Hand-worked cases match to the rupee |
-| 5 | Forecast and both baselines | Online | Matches the reference table within simulation error |
-| 6 | Backtest and validation report | Online | **Go or no-go:** candidate beats both baselines, or a baseline ships. *Done: baseline A ships* |
-| 7 | Daily job and saved tables | Online + GitHub Actions | A bad price day publishes nothing and keeps the last good table. *Built; its first real run on GitHub comes after merging* |
-| 8 | Borrower page and calculator | Online | TypeScript and Python give the same answers on 1,000 random loans |
-| 9 | Failure tests, design polish, launch | Local + online | Every failure test passes; 5 of 10 real borrowers understand it unaided |
+Sessions 1 to 7 are done: the skeleton, the RBI rules, prices, loan maths, the forecast, its test (baseline A ships) and the daily job. `SESSION_LOG.md` has the details.
 
-Version 2 starts only after version 1 is live.
+| # | Session | Gate |
+| --- | --- | --- |
+| 8 | Foundation and open source | A bad change cannot reach main; a backup restores |
+| 9 | Borrower questions and a wider knowledge base, each fact with a country | About 200 labelled questions |
+| 10 | Search, compared and scored | Right rule in the top five for 9 in 10 locked questions |
+| 11 | Rule updates, from RBI change to correct answer | A replayed change is noticed in a day, with no mixed answer |
+| 12 | Qwen answer service | Code checks every number and citation |
+| 13 | Testing Qwen, also against ChatGPT, Claude and Gemini | No invented number; attacks change nothing |
+| 14 | Calculator in TypeScript | Same as Python on 10,000 random loans |
+| 15 | Borrower page | Works on a cheap phone, by keyboard and screen reader |
+| 16 | Seamless fallback for questions | Any part off: a useful reply within 5 seconds |
+| 17 | Test site on Cloudflare, with monitoring | Deploys and rolls back; spending cannot pass the cap |
+| 18 | Break the whole system on purpose | Every failure leaves a finished-looking page |
+| 19 | Real users and launch | 8 of 10 borrowers understand it without help |
 
-| # | Session | Where | Gate |
-| --- | --- | --- | --- |
-| 10 | Lender view on synthetic loans | Online | The file never leaves the browser, shown by a network test |
-| 11 | Rule questions in four languages | Online | Every number in an answer appears in its source |
-| 12 | Language-model evaluation set | Online + Kaggle | Fine-tuning is used only if it beats a good prompt |
-| 13 | Securitization payouts for one real deal | Online | Matches the AbsBox engine, or hand-worked cases |
-| 14 | Hedging what-if for NBFCs | Online | Option prices match QuantLib; labelled hypothetical |
+After launch: a second country, other languages, the lender view, securitization, hedging.
 
-ShariahBench’s January submission comes first. Sessions 1 and 2 are light enough to run alongside it.
+**In every session**, try the feature the way a borrower would, not only the way the code expects.
 
 ## Fallbacks and failure tests
 
@@ -208,8 +197,8 @@ Price data rights are the biggest risk, because the product needs a daily rupee 
 | Risk | Plan |
 | --- | --- |
 | [IBJA offers its rates as an API service](https://www.indiagoldratesapi.com/Faqs.aspx), including for gold-loan software | Read its terms before session 3 and email IBJA; never publish the raw series |
-| Free history has unclear licences | Use it for private testing only; publish code and scores, not prices |
-| The test prices are not Indian prices | Testing uses an estimate: the National Bank of Poland’s (NBP) gold price and rupee rate, plus import duty. It leaves out GST and local premiums. At launch the user types the lender’s rate, until an Indian source is licensed |
+| Free history has unclear licences | Use nbp.pl, whose terms allow reuse with conditions. Publish code, scores and odds, never prices |
+| The test prices are not Indian prices | We use an estimate for testing and learning, not a market price: the gold price and rupee rate of nbp.pl (NBP below), plus import duty. It leaves out GST and local premiums. At launch the user types the lender’s rate, until an Indian source is licensed |
 | NBP changed its method in November 2025 without notice that we could find | Each price is labelled before, uncertain or after. Session 6 can leave the uncertain days out and must compare both sides |
 | Gold has one source only | Say it is not cross-checked. Only the exchange rate is |
 | nbp.pl’s rupee rate was wrong in November and December 2021 | 33 estimates are labelled “rupee rate doubtful” and kept. The backtest leaves them out, by the rules below. A live price could have the same fault for days before we notice |
@@ -218,68 +207,13 @@ Price data rights are the biggest risk, because the product needs a daily rupee 
 | Lenders apply breach rules differently | Let users enter the limit and notice period from their own agreement |
 | Rules change | Each fact has a recheck date; the daily job lists overdue ones |
 
-- [ ] Session 8: model A’s 60 and 90 day odds ran 11 and 16 points too high for a loan with room for a 5% fall. Decide how to say so beside them.
-- [ ] Session 8: a typed lender’s rate gives a top-up but no odds. The saved table now solves this: divide the limit price by the typed rate. See “Reading the table”.
-- [ ] Session 8: approve or change the rules for a table that is one to seven days old, above.
-- [ ] Session 8: the table assumes the amount owed stays the same. For a loan that grows, use its highest limit, which gives odds that are too high rather than too low.
-- [ ] After merging session 7: does nbp.pl accept GitHub’s servers? Only the first run can tell.
-- [x] Do NBP’s terms allow private testing? Yes, with conditions; see `SESSION_LOG.md`.
+- [ ] Session 15: model A’s 60 and 90 day odds ran 11 and 16 points too high for a loan with room for a 5% fall. Decide how to say so beside them.
+- [ ] Session 14: a typed lender’s rate gives a top-up but no odds. The saved table now solves this: divide the limit price by the typed rate. See “Reading the table”.
+- [ ] Session 14: approve or change the rules for a table that is one to seven days old, above. That section still says session 8, the number the page had before the plan changed.
+- [ ] Session 14: the table assumes the amount owed stays the same. For a loan that grows, use its highest limit, which gives odds that are too high rather than too low.
+- [x] Does nbp.pl accept GitHub’s servers? Yes, in the first run on 23 December 2026.
+- [x] Do nbp.pl’s terms allow our use? Yes, with conditions, and with no limit to private or non-commercial use, as the user read them; see `SESSION_LOG.md`.
 - [ ] Does IBJA allow a free, non-commercial tool to show its rate?
 - [ ] Do the older rules still apply to loans sanctioned before a lender adopted the new ones? RBI’s current text is silent. For commercial banks and NBFCs the older rules were 75%, on the 30-day average of 22 carat gold.
 - [ ] Has any RBI circular since 2025 restricted NBFCs from hedging gold on MCX?
 - [ ] Do the auction rules read the same in the November 2025 NBFC directions? The copy checked was cut off before them.
-
-## Prompt for session 1
-
-Paste this into Claude Code online, in the `goldloan` environment.
-
-```text
-SCOPE: Session 1 only. Build the repo skeleton, CI and fact schema for an
-Indian gold-loan risk tool. Do NOT write loan maths, forecasts, scrapers, a
-website or deployment code. Stop when the gate below passes.
-
-PROJECT: The tool tells a gold-loan borrower the top-up needed now and the
-odds of a further top-up in 30, 60 and 90 days. Python computes everything.
-A language model never produces a number. Every feature needs a fallback that
-looks finished and shows the date of its data.
-
-FIRST: Read the repo. Tell me what exists, your plan, the files you will
-create, and your confidence. Wait for my approval before writing.
-
-BUILD:
-1. Python 3.12 project with uv: src/goldloan/, tests/, facts/, data/ (raw
-   prices gitignored), docs/. Add ruff, pyright, pytest and hypothesis.
-2. CLAUDE.md under 120 lines: the project rules above, one job per session,
-   commit before and after, never commit raw prices or keys, how to run
-   tests, and "every fact needs a source".
-3. A Pydantic Fact model: id, topic, statement, value, unit, source_url,
-   source_paragraph, as_of, effective_from, effective_to, confidence
-   (verified | reported | unverified), recheck_by, supersedes.
-4. A loader for facts/*.yaml and a command that builds SQLite with FTS5
-   search. The database is a build output and is not committed.
-5. Three seed facts, each opened and checked at the source:
-   https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12859
-   - paragraph 17: valuation method
-   - paragraph 19: LTV limits by loan size
-   - paragraph 20: LTV is maintained through the loan
-   If the page will not load, mark the fact unverified and tell me. Do not
-   fill it in from memory.
-6. Tests: a missing source fails; an overdue recheck_by warns; a superseded
-   fact stays readable; two active facts with the same id fail; search
-   finds paragraph 20.
-7. A GitHub Actions workflow that runs lint, types, tests and the build.
-8. .claude/settings.json with all commit and pull request attribution off,
-   including attribution.sessionUrl set to false. Check the key names at
-   https://code.claude.com/docs/en/settings-reference first.
-9. SESSION_LOG.md: what was done, decisions, open questions, next session.
-
-GIT: Work on branch session-01-skeleton. Small commits with no Claude
-trailer or co-author line. Push, then open a pull request. Do not merge it.
-
-GATE: Show me the real output of ruff, pyright, pytest and the build
-command, plus the CI result. Then remove source_url from one fact, show the
-build failing, and restore it.
-
-FINISH: List the files changed, what could break, and what you could not
-verify.
-```

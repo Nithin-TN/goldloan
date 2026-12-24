@@ -13,12 +13,14 @@ import pytest
 from loans import FACTS
 from market import WEDNESDAY, Market
 
-from goldloan import cli, daily, price_store, table
+from goldloan import cli, contracts, daily, price_store, table
 from goldloan.cli import main
 from goldloan.duty import DutyTable
 from goldloan.forecast import FINAL
 from goldloan.prices import Series, build_book
 from goldloan.table import NOT_CHECKED_NOTE
+
+pytestmark = pytest.mark.slow  # each test runs whole days of the job
 
 QUICK = replace(FINAL, paths=2_500)
 DAY = timedelta(days=1)
@@ -434,3 +436,71 @@ def test_the_command_will_not_mix_two_runs(tmp_path: Path) -> None:
     (tmp_path / "old").write_text("")
     args = ["daily", "--state", str(tmp_path), "--out", str(tmp_path), "--commit", COMMIT]
     assert main(args) == 1
+
+
+# The contracts of the published files
+
+
+def test_a_file_that_breaks_its_contract_is_never_published(
+    days: Days, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The table's own check still passes: only the contract knows this field is not allowed."""
+    market = Market()
+    days.run(market, WEDNESDAY)
+    market.add(WEDNESDAY + DAY)
+    real = table.make
+
+    def with_an_extra_field(*args: Any, **changes: Any) -> table.Made:
+        made = real(*args, **changes)
+        return replace(made, table=made.table | {"surprise": 1})
+
+    monkeypatch.setattr(table, "make", with_an_extra_field)
+    check_failure(days, market, WEDNESDAY + DAY, r"contract.*table\.json: surprise: extra")
+
+
+@pytest.mark.parametrize("broken", [{"surprise": 1}, {"last_good": {1}}, {"last_good": 7}])
+def test_a_status_that_breaks_its_contract_is_replaced_by_a_short_one(
+    days: Days, monkeypatch: pytest.MonkeyPatch, broken: dict[str, Any]
+) -> None:
+    market = Market()
+    days.run(market, WEDNESDAY)
+    market.add(WEDNESDAY + DAY)
+    real = daily._status  # pyright: ignore[reportPrivateUsage]
+
+    def status_with_a_fault(*args: Any) -> dict[str, Any]:
+        return {**real(*args), **broken}
+
+    monkeypatch.setattr(daily, "_status", status_with_a_fault)
+    if "last_good" in broken:  # the job sets this field itself, so go through _fail alone
+        fail = daily._fail  # pyright: ignore[reportPrivateUsage]
+
+        def fail_with_a_fault(job: daily.Job, old: Any, seen: Any, reason: str) -> daily.Result:
+            return fail(job, {**old, **broken}, seen, reason)
+
+        monkeypatch.setattr(daily, "_fail", fail_with_a_fault)
+        nbp_down(market)
+    before = {name: days.bytes(name) for name in ALL}
+    result, files = days.run(market, WEDNESDAY + DAY)
+    status = days.json("status.json")
+    assert not result.good and files == {"status.json"}
+    assert contracts.problems({"status.json": days.bytes("status.json")}) == []
+    assert status["last_run"]["date"] == str(WEDNESDAY + DAY)
+    assert status["last_run"]["result"] == "failed"
+    assert "did not fit its contract" in status["last_run"]["reason"]
+    if "last_good" not in broken:
+        assert status["last_good"] == json.loads(before["status.json"])["last_good"]
+    assert all(days.bytes(name) == before[name] for name in ALL - {"status.json"})
+
+
+def test_a_broken_old_status_does_not_cost_a_day(days: Days) -> None:
+    market = Market()
+    days.run(market, WEDNESDAY)
+    old = days.json("status.json")
+    old["missed_weekdays"], old["last_run"] = ["2026-12-01", 5], None
+    (days.state / "status.json").write_text(json.dumps(old))
+    assert not daily.done_today(days.state, WEDNESDAY)
+    market.add(WEDNESDAY + DAY)
+    result, files = days.run(market, WEDNESDAY + DAY)
+    assert result.good and files == ALL
+    (warning,) = days.json("status.json")["last_run"]["warnings"]
+    assert "Left out: last_run, missed_weekdays" in warning

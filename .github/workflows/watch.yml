@@ -1,0 +1,38 @@
+name: Watch the daily table
+
+# Red if the last good table is more than two days old, whether the daily job failed or never
+# started. If GitHub stops every schedule, this one stops too. It only reads.
+on:
+  schedule:
+    - cron: "47 16 * * *" # 22:17 in India, 64 minutes after the daily job's retry
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  last-good-table:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - run: pipx install uv==0.11.32
+      - run: uv sync --locked --no-dev
+      - name: Get the last published files
+        env:
+          TOKEN: ${{ github.token }}
+          REMOTE: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          set -euo pipefail
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraheader
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git init --quiet --initial-branch=tables state
+          base=$(git ls-remote "$REMOTE" refs/heads/tables | cut -f1)
+          if [ -n "$base" ]; then
+            git -C state fetch --quiet --depth=1 "$REMOTE" "$base"
+            git -C state checkout --quiet --detach FETCH_HEAD
+          fi
+      - run: uv run --no-dev goldloan watch tables --state state

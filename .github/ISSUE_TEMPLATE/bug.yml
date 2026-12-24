@@ -1,0 +1,35 @@
+name: A bug
+description: Something does not work, or a number looks wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This page is public. Never post your name, account number or loan papers.**
+        Use a made-up loan to show the problem. Do not paste gold prices from your `data/` folder.
+        For a security problem, use the Security tab instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we repeat it?
+      description: The command, with made-up numbers
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: What `git rev-parse HEAD` prints
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Before you send
+      options:
+        - label: There is no name, account number or loan paper in this issue.
+          required: true

@@ -327,6 +327,7 @@ def test_separate_falls() -> None:
     assert thin([3, 2, 1]) and not thin([2, 2, 2, 2]) and thin([1])
 
 
+@pytest.mark.slow
 def test_the_yardstick_refuses_later_prices() -> None:
     with pytest.raises(ValueError, match="2022-12-31"):
         usual_rates(book_of(random_prices(300), date(2023, 1, 2)))
@@ -354,6 +355,7 @@ def small_run(workers: int = 1) -> tuple[Book, list[Row]]:
     return book, backtest_run.run(book, first, QUICK, workers=workers)[0]
 
 
+@pytest.mark.slow
 def test_the_saved_file_gives_the_same_rows_whatever_the_workers(tmp_path: Path) -> None:
     book, rows = small_run()
     assert rows == small_run(workers=2)[1]
@@ -365,6 +367,7 @@ def test_the_saved_file_gives_the_same_rows_whatever_the_workers(tmp_path: Path)
     assert "," in text and not any(f"{e.per_gram:.2f}" in text for e in book.estimates)
 
 
+@pytest.mark.slow
 def test_the_report_has_no_price_and_the_coverage_no_score() -> None:
     book, rows = small_run()
     covered = "\n".join(backtest_run.coverage(rows, [backtest.Left(MONDAY, 30, "a reason")]))

@@ -1,0 +1,25 @@
+name: Dependency audit
+
+# Separate from CI and from the daily job, so a newly found vulnerability never blocks either.
+on:
+  schedule:
+    - cron: "37 4 * * 2" # Tuesdays, 10:07 in India, after Dependabot's Monday pull requests
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: pipx install uv==0.11.32
+      # Pillow, GHSA-rr9w-vmjp-9cg9: a crash in ImageMath, which we never use. Only the chart script
+      # needs Pillow, through matplotlib. Ignored while no fix is listed; see docs/runbook.md.
+      - run: >-
+          uv audit --locked --preview-features audit-command
+          --ignore-until-fixed GHSA-rr9w-vmjp-9cg9
