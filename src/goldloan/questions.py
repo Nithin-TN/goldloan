@@ -33,6 +33,14 @@ QUESTIONS_FILE = "questions-tuning.yaml"
 GAPS_FILE = "gaps.yaml"
 TRANSITION = "older-loans-transition"
 SHOWN = 5  # a right answer counts only among the first five
+# Rules that session 9B should write a question for. Take one out when a question uses it.
+UNTESTED = (
+    "assay-certificate",
+    "published-valuation-method",
+    "witness-for-illiterate-borrower",
+    "late-release-reasons",
+    "older-auction-reserve-price",
+)
 Unknown = Literal["unknown"]
 
 
@@ -71,6 +79,7 @@ class Outcome(StrEnum):
     ANSWERABLE = "answerable"
     TOOL = "tool"  # the calculator or the odds, not a rule
     GAP = "gap"  # fair to expect an answer, and at least one part has none
+    ASK_BACK = "ask-back"  # too unclear to answer before one short question back
     OUT_OF_SCOPE = "out-of-scope"
 
 
@@ -120,6 +129,7 @@ class Question(_Strict):
     loan_date: date | Unknown
     parts: tuple[Part, ...]
     outcome: Outcome
+    ask_back: Text | None = None  # the one short question to ask first; facts may follow the reply
     web_trap: bool = False  # a popular page differs from the RBI's text; note says which
     sure: Sure
     note: Text | None = None
@@ -131,8 +141,14 @@ class Question(_Strict):
             raise ValueError("a question needs at least one part")
         given = [part.facts or part.gap or part.tool for part in self.parts]
         if self.outcome is Outcome.OUT_OF_SCOPE:
+            if self.ask_back:
+                raise ValueError("an out-of-scope question has an ask_back")
             if any(given):
                 raise ValueError("an out-of-scope question has facts, a gap or a tool")
+        elif (self.ask_back is not None) != (self.outcome is Outcome.ASK_BACK):
+            raise ValueError("ask_back and the outcome ask-back go together")
+        elif self.outcome is Outcome.ASK_BACK:
+            pass  # until the borrower replies, a part may have nothing
         elif not all(given):
             raise ValueError(f"{self.outcome}: a part has no fact, gap or tool")
         else:
@@ -341,6 +357,14 @@ def gap_page(bank: Bank, facts: Sequence[Fact]) -> str:
         if gap.never:
             known = f" We can already say so, from `{gap.answered_by}`." if gap.answered_by else ""
             lines.append(f"- **{gap.missing}.** {gap.where}.{known}")
+    lines += [
+        "",
+        "## Also for session 9B",
+        "",
+        "- `late-release-compensation` says only “borrower”. It should say “borrower or legal"
+        " heirs”, as the RBI's paragraph does.",
+        "- No question tests these rules yet: " + ", ".join(f"`{i}`" for i in UNTESTED) + ".",
+    ]
     return "\n".join(lines) + "\n"
 
 
@@ -373,6 +397,7 @@ _MEANING = {
     Outcome.ANSWERABLE: "We can answer this.",
     Outcome.TOOL: "The reply is our calculator or odds, not a rule.",
     Outcome.GAP: "We cannot fully answer this yet.",
+    Outcome.ASK_BACK: "We ask one short question first.",
     Outcome.OUT_OF_SCOPE: "We should politely refuse.",
 }
 
@@ -384,11 +409,15 @@ def _checklist_entry(question: Question, facts: Sequence[Fact]) -> list[str]:
         f"- [{box}] **{question.id}** “{question.text}”",
         f"  - Lender: {question.lender}. Loan: {loan}. {_MEANING[question.outcome]}",
     ]
+    if question.ask_back:
+        lines.append(f"  - We ask: “{question.ask_back}”")
     for part in question.parts:
         if part.gap:
             lines.append(f"  - *{part.asks}*: **no rule yet** (`{part.gap}`)")
         elif part.tool:
             lines.append(f"  - *{part.asks}*: **{part.tool}**")
+        elif not part.facts and question.ask_back:
+            lines.append(f"  - *{part.asks}*: **depends on the reply**")
         elif not part.facts:
             lines.append(f"  - *{part.asks}*: **refuse**")
         for fact_id in part.facts:
@@ -437,7 +466,9 @@ def baseline_page(bank: Bank, facts: Sequence[Fact]) -> str:
     """docs/search-baseline.md: the number that a better search has to beat."""
     scores = score(bank, facts)
     main = [s for s in scores if s.question.outcome is Outcome.ANSWERABLE]
-    halves = [s for s in scores if s.question.outcome is not Outcome.ANSWERABLE and s.right]
+    asked = [s for s in scores if s.question.outcome is Outcome.ASK_BACK]
+    halves = [s for s in scores if s.question.outcome in (Outcome.GAP, Outcome.TOOL) and s.right]
+    ready = [s for s in asked if s.right]
     nothing = sum(not s.results for s in main)
     lines = [
         "# Search before any change",
@@ -463,6 +494,15 @@ def baseline_page(bank: Bank, facts: Sequence[Fact]) -> str:
         "",
         f"{len(halves)} questions have a rule for one part and not for another. The search found"
         f" the part we can answer in {_part(sum(all(s.right) for s in halves), len(halves))}.",
+        "",
+        "## Questions we ask something back first",
+        "",
+        "These are not failures of the search. They are too unclear to answer until the borrower"
+        " replies.",
+        "",
+        f"{len(asked)} questions, of which {sum(not s.results for s in asked)} found nothing."
+        f" {len(ready)} have a rule that may help after the reply, and the search found one for"
+        f" {_part(sum(all(s.right) for s in ready), len(ready))}.",
         "",
         "## Questions with no rule to find",
         "",

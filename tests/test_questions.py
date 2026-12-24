@@ -138,6 +138,18 @@ def test_an_unknown_lender_needs_a_rule_for_every_lender(tmp_path: Path) -> None
     assert "older-ltv-limit covers commercial-bank, nbfc, and the lender is unknown" in found
 
 
+def test_an_unclear_question_is_asked_back_first(tmp_path: Path) -> None:
+    back: dict[str, Any] = {"outcome": "ask-back", "ask_back": "Which charge is it?"}
+    assert problems(tmp_path, ask({}, **back)) == ""
+    assert problems(tmp_path, ask(label("auction-notice"), **back)) == ""
+    assert "no fact called no-such" in problems(tmp_path, ask(label("no-such"), **back))
+    pair = "ask_back and the outcome ask-back go together"
+    assert pair in problems(tmp_path, ask({}, outcome="ask-back"))
+    assert pair in problems(tmp_path, ask(label("auction-notice"), ask_back="Which charge?"))
+    refused = ask({}, outcome="out-of-scope", ask_back="Which charge?")
+    assert "an out-of-scope question has an ask_back" in problems(tmp_path, refused)
+
+
 def test_the_exception_is_for_one_fact_and_ends_with_it(tmp_path: Path) -> None:
     transition = label("older-loans-transition")
     assert problems(tmp_path, ask(transition, loan_date=date(2026, 3, 31))) == ""
@@ -230,6 +242,26 @@ def test_unverified_facts_stand_behind_few_labels() -> None:
     assert [q.id for q in BANK.questions if any(p.not_settled for p in q.parts)] == ["ol-06"]
 
 
+def test_the_vague_questions_are_asked_back() -> None:
+    asked = {q.id for q in BANK.questions if q.ask_back}
+    assert asked == {"ch-11", "rn-10", "gr-06", "au-11", "mc-06"}
+
+
+def test_labels_corrected_by_the_user_stay_corrected() -> None:
+    """Each fact here was once accepted, and does not answer that question on its own."""
+    labels = {q.id: {f for part in q.parts for f in part.facts} for q in BANK.questions}
+    assert labels["ol-02"] == labels["ol-06"] == {"older-loans-transition"}
+    assert labels["de-04"] == {"late-release-compensation"}
+    assert "gold-purity-adjustment" not in labels["bo-09"]
+    assert "ltv-maintained-through-tenor" not in labels["mc-06"]
+
+
+def test_the_untested_rules_exist_and_no_question_uses_them() -> None:
+    used = {f for q in BANK.questions for part in q.parts for f in part.facts}
+    assert set(questions.UNTESTED) <= {fact.id for fact in FACTS}
+    assert not used & set(questions.UNTESTED)
+
+
 def test_no_rbi_address_in_the_question_files() -> None:
     for path in EVALUATION.iterdir():
         assert "rbi.org.in" not in path.read_text("utf-8").lower(), path.name
@@ -301,6 +333,13 @@ def test_the_baseline_keeps_other_questions_apart_from_failures() -> None:
             ask({"gap": "example-gap"}, text="surplus", outcome="gap"),
             ask(label("auction-notice"), {"gap": "example-gap"}, text="zebra", outcome="gap"),
             ask({}, text="zebra", outcome="out-of-scope"),
+            ask({}, text="zebra", outcome="ask-back", ask_back="Which one?"),
+            ask(
+                label("auction-surplus-refund"),
+                text="surplus",
+                outcome="ask-back",
+                ask_back="Which one?",
+            ),
         ),
         FACTS,
     )
@@ -310,6 +349,8 @@ def test_the_baseline_keeps_other_questions_apart_from_failures() -> None:
     assert "| tool | 1 | 1 | 0 |" in page
     assert "| gap | 1 | 0 | 1 |" in page
     assert "| out-of-scope | 1 | 1 | 0 |" in page
+    assert "2 questions, of which 1 found nothing. 1 have a rule" in page
+    assert "found one for 1 of 1." in page
 
 
 def test_the_commands(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:

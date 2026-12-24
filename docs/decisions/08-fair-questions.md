@@ -14,8 +14,8 @@ locked.
 - Each part of a question lists facts where any one is a right answer. It says `now` or `at-loan`, and only
   rules in force on that date, for that lender and country, are accepted.
 - The questions avoid the wording of our rules. Sharing key words would flatter a word search.
-- Questions we cannot answer stay in, as gaps. They are counted apart, and so are questions for the calculator
-  and ones we refuse. None of them is a failure of the search.
+- Questions we cannot answer stay in, as gaps. They are counted apart, and so are questions for the calculator,
+  ones too unclear to answer before a short question back, and ones we refuse. None of them is a failure of the search.
 - `origin: real` is only for a question from a person. `label_checked` is `yes` only after the user checks it.
 - CI checks every label, so a renamed or ended fact cannot leave a dead one behind.
 - Nothing in a question may identify a person.

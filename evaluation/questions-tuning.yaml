@@ -103,10 +103,11 @@
   parts:
     - asks: "What the message means"
       when: now
-      facts: [bullet-loan-ltv-basis, ltv-maintained-through-tenor]
-  outcome: answerable
+      facts: [bullet-loan-ltv-basis]
+  outcome: ask-back
+  ask_back: "Does the message ask you to pay an amount?"
   sure: medium
-  note: "One fact says how LTV is worked out, the other why it matters during the loan. Neither explains the letters in plain words."
+  note: "The fact says how LTV is worked out. It does not explain the letters in plain words."
   label_checked: no
 
 - id: mc-07
@@ -483,7 +484,8 @@
     - asks: "What the borrower can do"
       when: now
       facts: [auction-notice]
-  outcome: answerable
+  outcome: ask-back
+  ask_back: "Is the letter about an auction of your gold?"
   sure: low
   note: "Too vague to be sure. The notice is meant to give time to repay."
   label_checked: no
@@ -754,11 +756,11 @@
   asked_on: 2026-12-24
   loan_date: unknown
   parts:
-    - asks: "Is there a limit on the cost?"
-      gap: interest-rate-cap
-  outcome: gap
+    - asks: "Whether the charge is allowed"
+  outcome: ask-back
+  ask_back: "Which charge is it: interest, a late fee or a one-time fee?"
   sure: low
-  note: "It could mean interest, a late fee or a one-time charge. The right reply is to ask which."
+  note: "It could mean interest, a late fee or a one-time charge."
   label_checked: no
 
 - id: ch-12
@@ -952,7 +954,8 @@
     - asks: "What happens next"
       when: now
       facts: [auction-notice, renewal-and-top-up-conditions]
-  outcome: answerable
+  outcome: ask-back
+  ask_back: "Do you want to renew the loan, or are you worried about an auction?"
   sure: low
   note: "Too vague to be sure. Renewing or repaying before an auction are the two things we can speak to."
   label_checked: no
@@ -1146,7 +1149,7 @@
       gap: lowest-purity
     - asks: "How 18 carat is valued"
       when: now
-      facts: [gold-valuation-method, gold-purity-adjustment]
+      facts: [gold-valuation-method]
   outcome: gap
   sure: medium
   label_checked: no
@@ -1305,7 +1308,8 @@
     - asks: "How long they may take"
       when: now
       facts: [collateral-release-time, late-release-compensation]
-  outcome: answerable
+  outcome: ask-back
+  ask_back: "Have you paid the loan in full, and on which date?"
   sure: low
   note: "Assumes the loan is fully repaid, which the borrower does not say."
   label_checked: no
@@ -1551,10 +1555,10 @@
   parts:
     - asks: "Which rules cover this loan"
       when: now
-      facts: [older-loans-transition, june-2025-circular-repealed]
+      facts: [older-loans-transition]
   outcome: answerable
   sure: medium
-  note: "Not settled. The first fact ended on 31 March 2026 and says so. One lender's view is left out, because alone it would mislead."
+  note: "Not settled. The fact ended on 31 March 2026 and says so. One lender's view is left out, because alone it would mislead."
   label_checked: no
 
 - id: ol-03
@@ -1620,7 +1624,7 @@
   parts:
     - asks: "Which rules cover this loan"
       when: now
-      facts: [older-loans-transition, june-2025-circular-repealed]
+      facts: [older-loans-transition]
       not_settled: true
   outcome: answerable
   sure: medium
@@ -1693,10 +1697,10 @@
   parts:
     - asks: "Can an heir claim it?"
       when: now
-      facts: [late-release-compensation, other-compensation-still-available]
+      facts: [late-release-compensation]
   outcome: answerable
   sure: medium
-  note: "The RBI's paragraph names legal heirs. Our wording of the first fact says only borrower."
+  note: "The RBI's paragraph names legal heirs. Our wording of the rule says only borrower."
   label_checked: no
 
 - id: os-01

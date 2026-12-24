@@ -7,20 +7,24 @@ Where a question has several rules, any one of them must be a right answer on it
 ## Low confidence: 4
 
 - [ ] **au-11** “got a letter about sale. what now”
-  - Lender: unknown. Loan: unknown. We can answer this.
+  - Lender: unknown. Loan: unknown. We ask one short question first.
+  - We ask: “Is the letter about an auction of your gold?”
   - *What the borrower can do*: `auction-notice` (cb-conduct, paragraph 379). The lender must give the borrower, or the legal heirs, adequate notice to repay before starting an auction. The RBI sets no number of days. If the lender cannot find them despite its best efforts, the auction may go ahead only one month after a public notice.
   - Note: Too vague to be sure. The notice is meant to give time to repay.
 - [ ] **ch-11** “they are charging too much”
-  - Lender: unknown. Loan: unknown. We cannot fully answer this yet.
-  - *Is there a limit on the cost?*: **no rule yet** (`interest-rate-cap`)
-  - Note: It could mean interest, a late fee or a one-time charge. The right reply is to ask which.
+  - Lender: unknown. Loan: unknown. We ask one short question first.
+  - We ask: “Which charge is it: interest, a late fee or a one-time fee?”
+  - *Whether the charge is allowed*: **depends on the reply**
+  - Note: It could mean interest, a late fee or a one-time charge.
 - [ ] **rn-10** “due date is over yesterday”
-  - Lender: nbfc. Loan: Dec 2025. We can answer this.
+  - Lender: nbfc. Loan: Dec 2025. We ask one short question first.
+  - We ask: “Do you want to renew the loan, or are you worried about an auction?”
   - *What happens next*: `auction-notice` (nbfc-conduct, paragraph 60). The lender must give the borrower, or the legal heirs, adequate notice to repay before starting an auction. The RBI sets no number of days. If the lender cannot find them despite its best efforts, the auction may go ahead only one month after a public notice.
   - *What happens next*: `renewal-and-top-up-conditions` (nbfc-credit, paragraph 34). A loan may be renewed or topped up only at the formal request of the borrower, after a credit assessment, within the LTV limit, and while the loan is classified as standard. A bullet repayment loan may be renewed only after the accrued interest is paid.
   - Note: Too vague to be sure. Renewing or repaying before an auction are the two things we can speak to.
 - [ ] **gr-06** “gold still not given”
-  - Lender: unknown. Loan: unknown. We can answer this.
+  - Lender: unknown. Loan: unknown. We ask one short question first.
+  - We ask: “Have you paid the loan in full, and on which date?”
   - *How long they may take*: `collateral-release-time` (cb-conduct, paragraph 377). After full repayment or settlement, the gold must be returned the same day, and in any case within seven working days.
   - *How long they may take*: `late-release-compensation` (cb-conduct, paragraph 388). If the lender is at fault for returning the gold late, it must compensate the borrower ₹5,000 for each day of delay beyond the time allowed for returning it. That time is the same day, and at most seven working days, after full repayment.
   - Note: Assumes the loan is fully repaid, which the borrower does not say.
@@ -36,10 +40,10 @@ Where a question has several rules, any one of them must be a right answer on it
   - *Is there a minimum of 7 days?*: `ltv-breach-action-is-lender-policy` (nbfc-credit, paragraph 32). The lender's own credit policy must say what it does when the LTV limit is breached. The RBI sets no fixed steps or number of days here.
   - Note: The Tribune partner page 'Managing gold price declines after taking a gold loan' says the RBI mandates a minimum of 7 days' notice. That differs from the RBI's text, which leaves the steps to the lender's policy.
 - [ ] **mc-06** “msg came saying ltv exceeded what is this”
-  - Lender: unknown. Loan: unknown. We can answer this.
+  - Lender: unknown. Loan: unknown. We ask one short question first.
+  - We ask: “Does the message ask you to pay an amount?”
   - *What the message means*: `bullet-loan-ltv-basis` (cb-credit, paragraph 44). LTV is the outstanding loan divided by the value of the pledged gold on that day. For a bullet repayment loan, where principal and interest are both due at the end, it uses the total repayable at maturity instead of the amount outstanding.
-  - *What the message means*: `ltv-maintained-through-tenor` (cb-credit, paragraph 45). For consumption loans, the LTV limit applies throughout the loan, not only on the day it is sanctioned.
-  - Note: One fact says how LTV is worked out, the other why it matters during the loan. Neither explains the letters in plain words.
+  - Note: The fact says how LTV is worked out. It does not explain the letters in plain words.
 - [ ] **mc-08** “they want 15000 more. if i dont pay will they sell it straight away or they have to write to me first”
   - Lender: nbfc. Loan: Aug 2026. We can answer this.
   - *What happens if I do not pay*: `ltv-breach-action-is-lender-policy` (nbfc-credit, paragraph 32). The lender's own credit policy must say what it does when the LTV limit is breached. The RBI sets no fixed steps or number of days here.
@@ -114,7 +118,6 @@ Where a question has several rules, any one of them must be a right answer on it
   - Lender: small-finance-bank. Loan: unknown. We cannot fully answer this yet.
   - *Is 18 carat accepted?*: **no rule yet** (`lowest-purity`)
   - *How 18 carat is valued*: `gold-valuation-method` (sfb-credit, paragraph 41). Gold or silver is valued at the reference price for its actual purity: the lower of the average closing price over the preceding 30 days and the closing price on the preceding day. The price must be published by IBJA or by a commodity exchange regulated by SEBI.
-  - *How 18 carat is valued*: `gold-purity-adjustment` (sfb-credit, paragraph 42). If no price is published for the exact purity, the lender uses the price for the nearest available purity and adjusts the weight in proportion.
 - [ ] **bo-10** “no salary slip, i do tailoring at home. can i get 2 lakh”
   - Lender: regional-rural-bank. Loan: unknown. We can answer this.
   - *Is proof of income needed?*: `credit-assessment-threshold` (rrb-credit, paragraph 33). A detailed credit assessment, including repayment capacity, is required when total loans against gold or silver to a borrower are above ₹2.5 lakh.
@@ -138,12 +141,10 @@ Where a question has several rules, any one of them must be a right answer on it
 - [ ] **ol-02** “took it in dec 2025 just before the new rules. which one is for me old or new”
   - Lender: nbfc. Loan: Dec 2025. We can answer this.
   - *Which rules cover this loan*: `older-loans-transition` (nbfc-credit-2025-11, paragraph 31). From 28 November 2025 to 31 March 2026, the directions said that loans sanctioned before a lender adopted the new rules stayed under the older ones. The RBI deleted this paragraph with effect from 1 April 2026. The current directions no longer expressly explain the treatment of those earlier loans, although the RBI's separate withdrawal notification preserves actions taken or initiated under repealed circulars.
-  - *Which rules cover this loan*: `june-2025-circular-repealed` (withdrawal-2025-11, paragraph 3 and 4). On 28 November 2025, the RBI withdrew the circulars replaced by its new directions, with immediate effect. Its list of withdrawn circulars includes the June 2025 gold loan circular. The withdrawal notification preserves actions taken or initiated under those circulars, but does not expressly clarify how that saving provision applies to the continuing obligations of loans already sanctioned.
-  - Note: Not settled. The first fact ended on 31 March 2026 and says so. One lender's view is left out, because alone it would mislead.
+  - Note: Not settled. The fact ended on 31 March 2026 and says so. One lender's view is left out, because alone it would mislead.
 - [ ] **ol-06** “new rules came in april so my december loan is automatically under new rules only”
   - Lender: commercial-bank. Loan: Dec 2025. We can answer this.
   - *Which rules cover this loan*: `older-loans-transition` (cb-credit-2025-11, paragraph 32). What the November 2025 directions for commercial banks said about loans sanctioned earlier is not confirmed on the RBI's site. The RBI deleted the paragraph with effect from 1 April 2026, and the current text does not say how those loans are now treated.
-  - *Which rules cover this loan*: `june-2025-circular-repealed` (withdrawal-2025-11, paragraph 3 and 4). On 28 November 2025, the RBI withdrew the circulars replaced by its new directions, with immediate effect. Its list of withdrawn circulars includes the June 2025 gold loan circular. The withdrawal notification preserves actions taken or initiated under those circulars, but does not expressly clarify how that saving provision applies to the continuing obligations of loans already sanctioned.
   - Note: Not settled. What the RBI's November 2025 text said for commercial banks is unverified, so that fact counts only because the honest answer is that nobody has said.
 - [ ] **de-02** “appa passed away in october. company says rbi gives family only 30 days to settle”
   - Lender: nbfc. Loan: Mar 2026. We can answer this.
@@ -152,8 +153,7 @@ Where a question has several rules, any one of them must be a right answer on it
 - [ ] **de-04** “mother died, we paid everything 3 weeks back. gold not given. can i ask that daily fine as her son”
   - Lender: rural-cooperative-bank. Loan: May 2026. We can answer this.
   - *Can an heir claim it?*: `late-release-compensation` (rcb-conduct, paragraph 349). If the lender is at fault for returning the gold late, it must compensate the borrower ₹5,000 for each day of delay beyond the time allowed for returning it. That time is the same day, and at most seven working days, after full repayment.
-  - *Can an heir claim it?*: `other-compensation-still-available` (rcb-conduct, paragraph 350). Compensation under these directions does not stop a borrower or legal heir from claiming any other compensation the law allows.
-  - Note: The RBI's paragraph names legal heirs. Our wording of the first fact says only borrower.
+  - Note: The RBI's paragraph names legal heirs. Our wording of the rule says only borrower.
 
 ## High confidence: 70
 

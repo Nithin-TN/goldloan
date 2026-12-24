@@ -8,13 +8,13 @@
   from its document. A report or a lender's page cannot be `verified`, and the search says it is not a rule.
 - One search index per country. In a shared index another country's words would change the order of ours, even
   with a filter. India's results are the same as before.
-- `evaluation/questions-tuning.yaml`: 104 drafted questions. 66 answerable, 22 with a gap, 8 for the
-  calculator or the odds, 8 out of scope. 10 are web traps. `evaluation/gaps.yaml`: 24 gaps.
+- `evaluation/questions-tuning.yaml`: 104 drafted questions. 62 answerable, 21 with a gap, 8 for the
+  calculator or the odds, 5 to ask back first, 8 out of scope. 10 are web traps. `evaluation/gaps.yaml`: 24 gaps.
 - `goldloan questions check` (in CI), and `gaps`, `baseline` and `checklist`, which make the pages in `docs/`.
 - `docs/decisions/08-fair-questions.md`. In the plan: session 9 split, the fallback order in session 16, and a
   small comparison with other assistants at the end of session 10.
 
-**The starting point: 0 of 66.** Today's search finds nothing for any of the 104 questions, because every word
+**The starting point: 0 of 62.** Today's search finds nothing for any of the 104 questions, because every word
 must match. A test with a one-word question shows that the scoring does see a right answer.
 
 **Decisions, approved by the user**
@@ -34,13 +34,21 @@ must match. A test with a one-word question shows that the scoring does see a ri
 
 **Measured**
 
-- 702 tests, from 635. None removed. Coverage with branches: 97.4 per cent.
+- 706 tests, from 635. None removed. Coverage with branches: 97.3 per cent.
 - Still 57 rules and 347 citations. The four files of rules are the same to the byte, and
   `facts/documents.yaml` differs only by the two fields and a comment.
 - 2,912 searches with the old and the new code gave the same results in the same order.
 - The daily job on a made-up market for two days: all four files are the same to the byte. No new package.
 - Six deliberate mistakes in copies, all caught. The third, filtering by country after the search, got past the
   first version of its test. The test now has rules whose order does change in a shared index.
+
+**Corrected after the user read all 104 labels**
+
+- `ol-02` and `ol-06` no longer accept the June 2025 circular's withdrawal: it was gone before those loans.
+- `de-04` no longer accepts the rule on other compensation: the son asks about the daily fine.
+- The same check on every part with several facts removed two more: `gold-purity-adjustment` from `bo-09`, and
+  `ltv-maintained-through-tenor` from `mc-06`.
+- Five unclear questions now have an `ask_back`, one short question to ask first. They are counted apart.
 
 **Least sure**
 
