@@ -39,6 +39,7 @@ def _as_list(quote: object) -> object:
     return [] if quote is None else [quote] if isinstance(quote, str) else quote
 
 
+Country = Annotated[str, StringConstraints(pattern=r"^[A-Z]{2}$")]  # ISO 3166, such as IN
 Quotes = Annotated[tuple[Text, ...], BeforeValidator(_as_list)]
 
 
@@ -68,6 +69,18 @@ class Lender(StrEnum):
     NBFC = "nbfc"
 
 
+class Kind(StrEnum):
+    """What sort of document a source is. Only law and guidance come from an authority."""
+
+    LAW = "law"  # directions, circulars, notifications
+    GUIDANCE = "guidance"  # FAQs, memoranda, press releases, official letters
+    LENDER_POLICY = "lender-policy"  # a lender's own page
+    REPORT = "report"  # news and rating agencies
+
+
+NOT_OFFICIAL = {Kind.LENDER_POLICY, Kind.REPORT}
+
+
 class _Strict(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
 
@@ -79,6 +92,8 @@ class Document(_Strict):
     title: Text
     url: HttpUrl
     lender: Lender | Literal["all"] | None  # None: not a rule for any type of lender
+    country: Country
+    kind: Kind
     checked_by_hand: date | None = None  # set when check-sources cannot read it, e.g. a PDF
 
 
@@ -141,6 +156,9 @@ class Fact(_Statement):
     """
 
     lender: Lender | None
+    country: Country
+    kind: Kind
+    document: Slug  # its key in documents.yaml
     source_title: Text
     source_url: HttpUrl
     source_paragraph: Text
@@ -168,7 +186,7 @@ def load_facts(directory: Path, *, today: date | None = None) -> list[Fact]:
     """
     problems = [f"{path.name}: rename to .yaml, or it would be ignored"
                 for path in directory.glob("*.yml")]  # fmt: skip
-    documents, bad = _read(directory / DOCUMENTS_FILE, Document)
+    documents, bad = read_entries(directory / DOCUMENTS_FILE, Document)
     problems += bad
     by_key = {document.key: document for document in documents}
     if len(by_key) < len(documents):
@@ -177,7 +195,7 @@ def load_facts(directory: Path, *, today: date | None = None) -> list[Fact]:
     rules: list[Rule] = []
     for path in sorted(directory.glob("*.yaml")):
         if path.name != DOCUMENTS_FILE:
-            found, bad = _read(path, Rule)
+            found, bad = read_entries(path, Rule)
             rules += found
             problems += bad
     if not rules and not problems:
@@ -191,11 +209,16 @@ def load_facts(directory: Path, *, today: date | None = None) -> list[Fact]:
                 problems.append(f"{rule.id}: cites {key}, which is not in {DOCUMENTS_FILE}")
                 continue
             source = by_key[key]
+            if source.kind in NOT_OFFICIAL and rule.confidence is Confidence.VERIFIED:
+                problems.append(f"{rule.id}: cites {key}, a {source.kind}, so it is not verified")
             for lender in Lender if source.lender == "all" else [source.lender]:
                 facts.append(
                     Fact(
                         **shared,
                         lender=lender,
+                        country=source.country,
+                        kind=source.kind,
+                        document=source.key,
                         source_title=source.title,
                         source_url=source.url,
                         source_paragraph=paragraph,
@@ -217,7 +240,8 @@ def load_facts(directory: Path, *, today: date | None = None) -> list[Fact]:
     return sorted(facts, key=lambda f: (f.id, f.lender or "", f.starts))
 
 
-def _read[T: BaseModel](path: Path, model: type[T]) -> tuple[list[T], list[str]]:
+def read_entries[T: BaseModel](path: Path, model: type[T]) -> tuple[list[T], list[str]]:
+    """The entries of a YAML list that fit the model, and what is wrong with the others."""
     try:
         # _StrictLoader is a SafeLoader, so this cannot construct arbitrary objects.
         content: object = yaml.load(path.read_text(encoding="utf-8"), Loader=_StrictLoader)

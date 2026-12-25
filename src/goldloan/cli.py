@@ -17,13 +17,21 @@ from goldloan import (
     daily,
     price_store,
     prices,
+    questions,
     sources,
     store,
     tuning,
     watch,
 )
 from goldloan.duty import DutyTable
-from goldloan.facts import Fact, FactError, Lender, OverdueFactWarning, load_facts
+from goldloan.facts import (
+    NOT_OFFICIAL,
+    Fact,
+    FactError,
+    Lender,
+    OverdueFactWarning,
+    load_facts,
+)
 from goldloan.forecast import FINAL, OUR_PRICES, Settings, forecast, known_on, largest_fall
 from goldloan.loan import Loan, Purpose, Repayment, assess
 
@@ -41,10 +49,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     search = commands.add_parser("search", help="search the built database")
     search.add_argument("text")
     search.add_argument("--lender", type=Lender, choices=list(Lender))
+    search.add_argument("--country", default=store.INDIA, help="two letters; IN unless given")
     search.add_argument("--db", type=Path, default=Path("build/facts.db"))
 
     check = commands.add_parser("check-sources", help="open every source and recheck the quotes")
     check.add_argument("--facts", type=Path, default=Path("facts"))
+
+    ask = commands.add_parser("questions", help="the borrower questions that search is scored on")
+    ask.add_argument("action", choices=["check", *questions.PAGES])
+    ask.add_argument("--facts", type=Path, default=Path("facts"))
+    ask.add_argument("--questions", type=Path, default=Path("evaluation"))
+    ask.add_argument("--out", type=Path, default=Path("docs"), help="the folder for the page")
 
     price = commands.add_parser("prices", help="fetch gold prices, check them, or show the latest")
     price.add_argument("action", choices=["fetch", "check", "latest"])
@@ -105,7 +120,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "daily":
         return _daily(args)
     if args.command == "search":
-        return _search(args.db, args.text, args.lender)
+        return _search(args.db, args.text, args.lender, args.country)
 
     if args.command == "prices" and args.action == "fetch":
         return _fetch_prices(args.data, args.until)
@@ -113,6 +128,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     facts = _load(args.facts)
     if facts is None:
         return 1
+    if args.command == "questions":
+        return _questions(args.action, args.questions, args.out, facts)
     if args.command == "prices":
         return _show_prices(args.action, args.data, facts)
     if args.command == "tune":
@@ -147,21 +164,43 @@ def _load(directory: Path) -> list[Fact] | None:
     return facts
 
 
-def _search(db: Path, text: str, lender: Lender | None) -> int:
+def _search(db: Path, text: str, lender: Lender | None, country: str) -> int:
     if not db.exists():
         print(f"{db} does not exist. Run: goldloan build", file=sys.stderr)
         return 1
-    found: dict[tuple[str, date], list[Fact]] = {}
-    for fact in store.search(db, text, lender):
-        found.setdefault((fact.id, fact.starts), []).append(fact)
+    try:
+        found = store.as_shown(store.search(db, text, lender, country))
+    except store.CountryNotCovered as error:
+        print(error)
+        return 0
     if not found:
         print("No matching facts")
-    for versions in found.values():
+    for versions in found:
         fact = versions[0]
         ended = f", ended {fact.effective_to}" if fact.effective_to else ""
         print(f"{fact.id} ({fact.confidence}, read {fact.as_of}{ended})\n  {fact.statement}")
+        if all(source.kind in NOT_OFFICIAL for source in versions):
+            print("  NOT A RULE: this comes from a lender, the press or a rating agency.")
         for source in versions:
-            print(f"  - {source.source_title}, {source.source_paragraph}: {source.source_url}")
+            print(
+                f"  - {source.source_title}, {source.source_paragraph}"
+                f" [{source.country}, {source.kind}]: {source.source_url}"
+            )
+    return 0
+
+
+def _questions(action: str, directory: Path, out: Path, facts: list[Fact]) -> int:
+    try:
+        bank = questions.load(directory, facts)
+    except questions.QuestionError as error:
+        print(f"QUESTIONS FAILED\n{error}", file=sys.stderr)
+        return 1
+    if action == "check":
+        print("\n".join(questions.counts(bank)))
+        return 0
+    name, make = questions.PAGES[action]
+    (out / name).write_text(make(bank, facts), encoding="utf-8")
+    print(f"Wrote {out / name}")
     return 0
 
 

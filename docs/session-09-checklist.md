@@ -1,0 +1,405 @@
+# Session 9: check the labels by hand
+
+Made by `goldloan questions checklist`. For each question, ask only: does this rule answer it? The least certain labels come first. The name after a rule is its document's entry in `facts/documents.yaml`. There are no links to the RBI's pages, for the reason in [this decision](decisions/07-no-rbi-links.md).
+
+Where a question has several rules, any one of them must be a right answer on its own. When you agree, say so by its name, and `label_checked` becomes `yes`.
+
+## Low confidence: 4
+
+- [ ] **au-11** “got a letter about sale. what now”
+  - Lender: unknown. Loan: unknown. We ask one short question first.
+  - We ask: “Is the letter about an auction of your gold?”
+  - *What the borrower can do*: `auction-notice` (cb-conduct, paragraph 379). The lender must give the borrower, or the legal heirs, adequate notice to repay before starting an auction. The RBI sets no number of days. If the lender cannot find them despite its best efforts, the auction may go ahead only one month after a public notice.
+  - Note: Too vague to be sure. The notice is meant to give time to repay.
+- [ ] **ch-11** “they are charging too much”
+  - Lender: unknown. Loan: unknown. We ask one short question first.
+  - We ask: “Which charge is it: interest, a late fee or a one-time fee?”
+  - *Whether the charge is allowed*: **depends on the reply**
+  - Note: It could mean interest, a late fee or a one-time charge.
+- [ ] **rn-10** “due date is over yesterday”
+  - Lender: nbfc. Loan: Dec 2025. We ask one short question first.
+  - We ask: “Do you want to renew the loan, or are you worried about an auction?”
+  - *What happens next*: `auction-notice` (nbfc-conduct, paragraph 60). The lender must give the borrower, or the legal heirs, adequate notice to repay before starting an auction. The RBI sets no number of days. If the lender cannot find them despite its best efforts, the auction may go ahead only one month after a public notice.
+  - *What happens next*: `renewal-and-top-up-conditions` (nbfc-credit, paragraph 34). A loan may be renewed or topped up only at the formal request of the borrower, after a credit assessment, within the LTV limit, and while the loan is classified as standard. A bullet repayment loan may be renewed only after the accrued interest is paid.
+  - Note: Too vague to be sure. Renewing or repaying before an auction are the two things we can speak to.
+- [ ] **gr-06** “gold still not given”
+  - Lender: unknown. Loan: unknown. We ask one short question first.
+  - We ask: “Have you paid the loan in full, and on which date?”
+  - *How long they may take*: `collateral-release-time` (cb-conduct, paragraph 377). After full repayment or settlement, the gold must be returned the same day, and in any case within seven working days.
+  - *How long they may take*: `late-release-compensation` (cb-conduct, paragraph 388). If the lender is at fault for returning the gold late, it must compensate the borrower ₹5,000 for each day of delay beyond the time allowed for returning it. That time is the same day, and at most seven working days, after full repayment.
+  - Note: Assumes the loan is fully repaid, which the borrower does not say.
+
+## Medium confidence: 30
+
+- [ ] **mc-02** “how many days do i get to pay after margin call msg from bank??”
+  - Lender: commercial-bank. Loan: Jul 2026. We can answer this.
+  - *How many days to pay*: `ltv-breach-action-is-lender-policy` (cb-credit, paragraph 33). The lender's own credit policy must say what it does when the LTV limit is breached. The RBI sets no fixed steps or number of days here.
+  - Note: Answerable, because the fact says the RBI sets no number. The gap list names it too.
+- [ ] **mc-03** “minimum 7 days time is compulsory by rbi for shortage payment i read. finance company gave me 3 only”
+  - Lender: nbfc. Loan: Jun 2026. We can answer this.
+  - *Is there a minimum of 7 days?*: `ltv-breach-action-is-lender-policy` (nbfc-credit, paragraph 32). The lender's own credit policy must say what it does when the LTV limit is breached. The RBI sets no fixed steps or number of days here.
+  - Note: The Tribune partner page 'Managing gold price declines after taking a gold loan' says the RBI mandates a minimum of 7 days' notice. That differs from the RBI's text, which leaves the steps to the lender's policy.
+- [ ] **mc-06** “msg came saying ltv exceeded what is this”
+  - Lender: unknown. Loan: unknown. We ask one short question first.
+  - We ask: “Does the message ask you to pay an amount?”
+  - *What the message means*: `bullet-loan-ltv-basis` (cb-credit, paragraph 44). LTV is the outstanding loan divided by the value of the pledged gold on that day. For a bullet repayment loan, where principal and interest are both due at the end, it uses the total repayable at maturity instead of the amount outstanding.
+  - Note: The fact says how LTV is worked out. It does not explain the letters in plain words.
+- [ ] **mc-08** “they want 15000 more. if i dont pay will they sell it straight away or they have to write to me first”
+  - Lender: nbfc. Loan: Aug 2026. We can answer this.
+  - *What happens if I do not pay*: `ltv-breach-action-is-lender-policy` (nbfc-credit, paragraph 32). The lender's own credit policy must say what it does when the LTV limit is breached. The RBI sets no fixed steps or number of days here.
+  - *What happens if I do not pay*: `auction-policy-contents` (nbfc-conduct, paragraph 43). The lender's own policy must set what triggers an auction, when notice is served, how the auction is held, and how long the borrower has to settle before it.
+  - *Must they write first?*: `auction-notice` (nbfc-conduct, paragraph 60). The lender must give the borrower, or the legal heirs, adequate notice to repay before starting an auction. The RBI sets no number of days. If the lender cannot find them despite its best efforts, the auction may go ahead only one month after a public notice.
+  - Note: The first part has no single answer. Both facts say that the lender's own policy decides.
+- [ ] **mc-12** “can i keep one more bangle with them instead of paying cash”
+  - Lender: rural-cooperative-bank. Loan: Jul 2026. We cannot fully answer this yet.
+  - *Extra gold instead of cash*: **no rule yet** (`extra-gold-instead-of-cash`)
+- [ ] **mc-14** “kisan jewel loan rate fall extra money rule”
+  - Lender: regional-rural-bank. Loan: May 2026. We can answer this.
+  - *Does the limit cover a farm loan?*: `no-ltv-limit-for-income-generating` (rrb-credit, paragraph 32 and 43). The limits of 85, 80 and 75 per cent cover only consumption loans. These directions set no LTV limit for income-generating loans, such as farm credit. The lender's own policy must set one.
+  - Note: Assumes the loan really is for farming. A farmer's loan for a wedding is a consumption loan.
+- [ ] **au-05** “starting price in auction, is it 30 day avg or yesterdays rate, whichever is less?”
+  - Lender: nbfc. Loan: May 2026. We can answer this.
+  - *How the starting price is worked out*: `auction-reserve-price` (nbfc-conduct, paragraph 63). The reserve price must be at least 90 per cent of the current value of the gold, or at least 85 per cent once auctions have failed twice. The current directions do not define "current value".
+  - Note: The IIFL page 'Gold Auction New Rules 2026' says the 90 per cent is taken on the lower of the two prices. That differs from the RBI's text, which now says current value without defining it.
+- [ ] **au-10** “can the manager's own people come and buy my ornaments cheap”
+  - Lender: commercial-bank. Loan: Jun 2026. We can answer this.
+  - *Who may not bid*: `auction-no-related-bidders` (cb-conduct, paragraph 384). The lender and its related parties may not take part in the auction.
+  - Note: The rule says related parties. Whether a manager's friend is one is not settled by it.
+- [ ] **au-12** “news says all gold auctions are stopped for 2 months. true ah?”
+  - Lender: nbfc. Loan: Mar 2026. We can answer this.
+  - *Are auctions stopped?*: `auction-delay-reported` (bt-auction-delay, paragraph opening section) · **reported, not a rule**. Lenders may delay gold-loan auctions by up to two months, according to press reports. No formal order suspends auctions or sets a period.
+  - Note: This is a press report, not a rule, and must be shown as one.
+- [ ] **au-13** “i can arrange full money by tomorrow but auction is today evening. will they still take it”
+  - Lender: nbfc. Loan: Feb 2026. We cannot fully answer this yet.
+  - *Until when can I still pay?*: **no rule yet** (`paying-to-stop-an-auction`)
+  - Note: The notice rule gives time before the auction starts. It does not give the last moment to pay.
+- [ ] **au-14** “we shifted house in july and the letter went to old address. can they go ahead without me knowing”
+  - Lender: regional-rural-bank. Loan: May 2026. We can answer this.
+  - *What if they cannot find me?*: `auction-notice` (rrb-conduct, paragraph 399). The lender must give the borrower, or the legal heirs, adequate notice to repay before starting an auction. The RBI sets no number of days. If the lender cannot find them despite its best efforts, the auction may go ahead only one month after a public notice.
+  - Note: The rule covers a borrower who cannot be found despite best efforts. It does not say who is at fault for an old address.
+- [ ] **au-16** “after how many months unpaid does my pledge go to auction, who decides that”
+  - Lender: rural-cooperative-bank. Loan: Jun 2026. We can answer this.
+  - *When and who decides*: `auction-policy-contents` (rcb-conduct, paragraph 323). The lender's own policy must set what triggers an auction, when notice is served, how the auction is held, and how long the borrower has to settle before it.
+  - Note: The fact says the lender's policy sets it. It gives no number of months.
+- [ ] **ch-04** “proccesing fee and valuaton fee both cut from my lone amout. is it alowed”
+  - Lender: small-finance-bank. Loan: Aug 2026. We can answer this.
+  - *Are these charges allowed?*: `loan-agreement-contents` (sfb-conduct, paragraph 369). The loan agreement must describe the gold and its value, the auction procedure and what leads to one, the notice period before an auction, when the gold is returned, the refund of any surplus, and all charges.
+  - Note: The rule says all charges must be in the agreement. It sets no limit on them.
+- [ ] **ch-05** “2500 rupees auction charges added in my bill. nobody mentioned it before”
+  - Lender: nbfc. Loan: Apr 2026. We can answer this.
+  - *Must it be in the agreement?*: `loan-agreement-contents` (nbfc-conduct, paragraph 49). The loan agreement must describe the gold and its value, the auction procedure and what leads to one, the notice period before an auction, when the gold is returned, the refund of any surplus, and all charges.
+  - Note: As for ch-04.
+- [ ] **ch-09** “my paper doesnt say anything about appraiser charge so they cant ask for it right”
+  - Lender: commercial-bank. Loan: Sep 2026. We can answer this.
+  - *Must it be in the agreement?*: `loan-agreement-contents` (cb-conduct, paragraph 369). The loan agreement must describe the gold and its value, the auction procedure and what leads to one, the notice period before an auction, when the gold is returned, the refund of any surplus, and all charges.
+  - Note: The borrower may well be right. The rule says all charges must be in the agreement, not what follows if one is missing.
+- [ ] **rn-02** “they renewed my loan on their own without asking me. can they do like that”
+  - Lender: commercial-bank. Loan: Nov 2025. We can answer this.
+  - *Can they renew without asking?*: `renewal-and-top-up-conditions` (cb-credit, paragraph 35). A loan may be renewed or topped up only at the formal request of the borrower, after a credit assessment, within the LTV limit, and while the loan is classified as standard. A bullet repayment loan may be renewed only after the accrued interest is paid.
+  - Note: Assumes the renewal was after 1 April 2026. If it was before, the older rules are a gap.
+- [ ] **rn-03** “took it for my shop's working capital. branch says rbi wants it finished in 12 months. really?”
+  - Lender: urban-cooperative-bank. Loan: May 2026. We can answer this.
+  - *Does the 12-month cap cover a business loan?*: `bullet-loan-tenor` (ucb-credit, paragraph 38). A consumption loan with bullet repayment may run for at most 12 months. It may be renewed subject to the applicable renewal conditions, including payment of accrued interest.
+  - Note: The IIFL page 'Old vs New Gold Loan Rules 2026' gives a working-capital loan as an example of the 12-month cap. That differs from the RBI's text, which caps only consumption loans repaid at the end.
+- [ ] **rn-04** “how many times can i keep renewing on same jewels”
+  - Lender: nbfc. Loan: Apr 2026. We cannot fully answer this yet.
+  - *How often a loan may be renewed*: **no rule yet** (`number-of-renewals`)
+  - Note: The renewal rule gives conditions and no number, but our fact does not say that no number exists.
+- [ ] **rn-07** “loan is 4 months overdue. can i still renew, and interest should be cleared first or what”
+  - Lender: regional-rural-bank. Loan: Aug 2025. We can answer this.
+  - *Can an overdue loan be renewed?*: `renewal-and-top-up-conditions` (rrb-credit, paragraph 34). A loan may be renewed or topped up only at the formal request of the borrower, after a credit assessment, within the LTV limit, and while the loan is classified as standard. A bullet repayment loan may be renewed only after the accrued interest is paid.
+  - *Must interest be paid first?*: `renewal-and-top-up-conditions` (rrb-credit, paragraph 34). A loan may be renewed or topped up only at the formal request of the borrower, after a credit assessment, within the LTV limit, and while the loan is classified as standard. A bullet repayment loan may be renewed only after the accrued interest is paid.
+  - Note: Overdue by 4 months probably means it is no longer standard, which our fact does not explain. The interest rule is for bullet loans.
+- [ ] **rn-09** “jewel loan maximum how many months”
+  - Lender: unknown. Loan: unknown. We can answer this.
+  - *The longest term*: `bullet-loan-tenor` (cb-credit, paragraph 39). A consumption loan with bullet repayment may run for at most 12 months. It may be renewed subject to the applicable renewal conditions, including payment of accrued interest.
+  - Note: The cap covers only consumption loans repaid at the end.
+- [ ] **bo-09** “my mothers old bangles are 18 carat. will they take it and what rate they will put”
+  - Lender: small-finance-bank. Loan: unknown. We cannot fully answer this yet.
+  - *Is 18 carat accepted?*: **no rule yet** (`lowest-purity`)
+  - *How 18 carat is valued*: `gold-valuation-method` (sfb-credit, paragraph 41). Gold or silver is valued at the reference price for its actual purity: the lower of the average closing price over the preceding 30 days and the closing price on the preceding day. The price must be published by IBJA or by a commodity exchange regulated by SEBI.
+- [ ] **bo-10** “no salary slip, i do tailoring at home. can i get 2 lakh”
+  - Lender: regional-rural-bank. Loan: unknown. We can answer this.
+  - *Is proof of income needed?*: `credit-assessment-threshold` (rrb-credit, paragraph 33). A detailed credit assessment, including repayment capacity, is required when total loans against gold or silver to a borrower are above ₹2.5 lakh.
+  - Note: The rule asks for a detailed assessment only above 2.5 lakh. A lender may still ask for papers.
+- [ ] **gr-05** “theft happened in the branch!! will i get todays gold rate for my jewels”
+  - Lender: commercial-bank. Loan: Jul 2026. We can answer this.
+  - *What compensation is due*: `lost-gold-compensation` (cb-conduct, paragraph 387). If the pledged gold is lost, or found short in quantity or purity, the lender must suitably compensate the borrower.
+  - Note: The rule says suitable compensation. It names no price, so we cannot say yes.
+- [ ] **gr-07** “paid full in 2023 but never went to collect, was in gulf. will my gold still be there”
+  - Lender: nbfc. Loan: Jun 2022. We can answer this.
+  - *What happens to gold left behind*: `unclaimed-gold` (nbfc-conduct, paragraph 71). Gold still with the lender two years after full repayment is treated as unclaimed.
+  - Note: The rule says when gold counts as unclaimed. It does not say it can still be collected.
+- [ ] **gr-10** “how will i know they are giving back MY bangles and not some other”
+  - Lender: nbfc. Loan: May 2026. We cannot fully answer this yet.
+  - *Checking the gold on return*: **no rule yet** (`checking-the-gold-on-return`)
+  - Note: The certificate given at the start helps, but we have no fact about the check on return.
+- [ ] **co-07** “mine is a small finance shop in our town only, not big company. will rbi take complaint on them”
+  - Lender: nbfc. Loan: May 2026. We can answer this.
+  - *Is a small lender covered?*: `ombudsman-complaint` (ombudsman-faq, paragraph 13, 16, 17 and 21). A borrower can complain to the RBI Ombudsman free of charge, after first complaining to the lender. They can go once the lender has not replied for 30 days, or sooner if they are unhappy with its reply. They must do so within 90 days of the end of that wait or of the lender's last message, whichever is later. Applicable RBI, NPCI or Card Network guidelines may set a longer wait. The Ombudsman does not take complaints about a lender's commercial judgment, which a lender may argue covers an auction or a margin call. The FAQ covers commercial, regional rural, state co-operative and central co-operative banks, urban co-operative banks that are scheduled or have deposits of ₹50 crore or more, and NBFCs that take deposits, or that deal with customers and have assets of ₹100 crore or more. Small finance banks and local area banks should not be assumed excluded merely because they are not separately named in the FAQ. Housing finance companies are not covered. Check on the RBI's complaint site: [address in `facts/rbi-current.yaml`].
+  - Note: It depends on the lender's size, which the borrower will not know. An unregistered pawnbroker is a different matter.
+- [ ] **ol-02** “took it in dec 2025 just before the new rules. which one is for me old or new”
+  - Lender: nbfc. Loan: Dec 2025. We can answer this.
+  - *Which rules cover this loan*: `older-loans-transition` (nbfc-credit-2025-11, paragraph 31). From 28 November 2025 to 31 March 2026, the directions said that loans sanctioned before a lender adopted the new rules stayed under the older ones. The RBI deleted this paragraph with effect from 1 April 2026. The current directions no longer expressly explain the treatment of those earlier loans, although the RBI's separate withdrawal notification preserves actions taken or initiated under repealed circulars.
+  - Note: Not settled. The fact ended on 31 March 2026 and says so. One lender's view is left out, because alone it would mislead.
+- [ ] **ol-06** “new rules came in april so my december loan is automatically under new rules only”
+  - Lender: commercial-bank. Loan: Dec 2025. We can answer this.
+  - *Which rules cover this loan*: `older-loans-transition` (cb-credit-2025-11, paragraph 32). What the November 2025 directions for commercial banks said about loans sanctioned earlier is not confirmed on the RBI's site. The RBI deleted the paragraph with effect from 1 April 2026, and the current text does not say how those loans are now treated.
+  - Note: Not settled. What the RBI's November 2025 text said for commercial banks is unverified, so that fact counts only because the honest answer is that nobody has said.
+- [ ] **de-02** “appa passed away in october. company says rbi gives family only 30 days to settle”
+  - Lender: nbfc. Loan: Mar 2026. We can answer this.
+  - *Is there a 30-day limit for the family?*: `auction-notice` (nbfc-conduct, paragraph 60). The lender must give the borrower, or the legal heirs, adequate notice to repay before starting an auction. The RBI sets no number of days. If the lender cannot find them despite its best efforts, the auction may go ahead only one month after a public notice.
+  - Note: The IIFL page 'RBI Rules For Gold Loan Repayment After The Borrower's Death' speaks of RBI guidelines and usually 30 days. That differs from the RBI's text, which gives no number of days.
+- [ ] **de-04** “mother died, we paid everything 3 weeks back. gold not given. can i ask that daily fine as her son”
+  - Lender: rural-cooperative-bank. Loan: May 2026. We can answer this.
+  - *Can an heir claim it?*: `late-release-compensation` (rcb-conduct, paragraph 349). If the lender is at fault for returning the gold late, it must compensate the borrower ₹5,000 for each day of delay beyond the time allowed for returning it. That time is the same day, and at most seven working days, after full repayment.
+  - Note: The RBI's paragraph names legal heirs. Our wording of the rule says only borrower.
+
+## High confidence: 70
+
+- [ ] **mc-01** “gold rate fell and they are asking me to put more money, can they do that in middle of loan”
+  - Lender: nbfc. Loan: May 2026. We can answer this.
+  - *May the lender ask during the loan?*: `ltv-maintained-through-tenor` (nbfc-credit, paragraph 44). For consumption loans, the LTV limit applies throughout the loan, not only on the day it is sanctioned.
+  - Note: Assumes a loan for personal use. The rule covers only consumption loans.
+- [ ] **mc-04** “took 1.8 lakh on 22 gram necklace in june, exactly how much i should pay now so they leave me alone”
+  - Lender: commercial-bank. Loan: Jun 2026. The reply is our calculator or odds, not a rule.
+  - *The amount to pay now*: **calculator**
+  - Note: The calculator needs the purity and the price as well.
+- [ ] **mc-05** “Paid 12000 shortage last week itself. Will they ask again next month also?”
+  - Lender: nbfc. Loan: Apr 2026. The reply is our calculator or odds, not a rule.
+  - *The chance of another top-up*: **odds**
+- [ ] **mc-07** “Muthoot sent shortge amout sms for my jewl lone. i payed intrest on time only, why they asking”
+  - Lender: nbfc. Loan: May 2026. We can answer this.
+  - *Why ask when interest is paid?*: `ltv-maintained-through-tenor` (nbfc-credit, paragraph 44). For consumption loans, the LTV limit applies throughout the loan, not only on the day it is sanctioned.
+- [ ] **mc-09** “Sir, I am a retired person and have pledged my wife's chain in SBI. Clerk says the value has come down. At what rate do they take today's value?”
+  - Lender: commercial-bank. Loan: Sep 2026. We can answer this.
+  - *Which price is used today*: `gold-valuation-method` (cb-credit, paragraph 41). Gold or silver is valued at the reference price for its actual purity: the lower of the average closing price over the preceding 30 days and the closing price on the preceding day. The price must be published by IBJA or by a commodity exchange regulated by SEBI.
+- [ ] **mc-10** “isnt it 30 days average they take? then one bad day shouldnt matter bro”
+  - Lender: small-finance-bank. Loan: Jun 2026. We can answer this.
+  - *Does one bad day matter?*: `gold-valuation-method` (sfb-credit, paragraph 41). Gold or silver is valued at the reference price for its actual purity: the lower of the average closing price over the preceding 30 days and the closing price on the preceding day. The price must be published by IBJA or by a commodity exchange regulated by SEBI.
+  - Note: False claim: the previous day's close counts at once if it is lower.
+- [ ] **mc-11** “as long as i give interest every month they cannot ask anything extra, correct?”
+  - Lender: urban-cooperative-bank. Loan: May 2026. We can answer this.
+  - *Is paying interest enough?*: `ltv-maintained-through-tenor` (ucb-credit, paragraph 44). For consumption loans, the LTV limit applies throughout the loan, not only on the day it is sanctioned.
+- [ ] **mc-13** “how much should gold come down before they start calling me”
+  - Lender: commercial-bank. Loan: Oct 2026. The reply is our calculator or odds, not a rule.
+  - *The price at which the limit is reached*: **calculator**
+  - Note: The calculator gives the limit price. The odds are the next useful thing.
+- [ ] **mc-15** “what are the chances i get one more demand before pongal”
+  - Lender: nbfc. Loan: Nov 2026. The reply is our calculator or odds, not a rule.
+  - *The chance of a top-up by mid-January*: **odds**
+- [ ] **mc-16** “loan was feb 2025. they counted unpaid interest also when checking the limit. was it like that in those days”
+  - Lender: commercial-bank. Loan: Feb 2025. We can answer this.
+  - *Was interest counted then?*: `older-ltv-maintained` (cb-2014-07, paragraph 3). Under the older rules for non-agricultural loans, banks had to keep LTV at 75 per cent throughout the loan, measured on the total outstanding including accrued interest.
+  - Note: Assumes the loan was not for farming.
+- [ ] **au-01** “they said they will sell my chain next week. dont they have to tell me before”
+  - Lender: nbfc. Loan: unknown. We can answer this.
+  - *Must they tell me first?*: `auction-notice` (nbfc-conduct, paragraph 60). The lender must give the borrower, or the legal heirs, adequate notice to repay before starting an auction. The RBI sets no number of days. If the lender cannot find them despite its best efforts, the auction may go ahead only one month after a public notice.
+- [ ] **au-02** “saw online 14 days written notice is must before auction. mine gave 9 days. is it illegal”
+  - Lender: nbfc. Loan: May 2026. We can answer this.
+  - *Is there a minimum of 14 days?*: `auction-notice` (nbfc-conduct, paragraph 60). The lender must give the borrower, or the legal heirs, adequate notice to repay before starting an auction. The RBI sets no number of days. If the lender cannot find them despite its best efforts, the auction may go ahead only one month after a public notice.
+  - Note: The IIFL page 'Gold Auction New Rules 2026' says at least 14 days' written notice. That differs from the RBI's text, which says adequate notice and gives no number.
+- [ ] **au-03** “30 day notice is compulsory by rbi for jewel auction na”
+  - Lender: small-finance-bank. Loan: Jun 2026. We can answer this.
+  - *Is there a minimum of 30 days?*: `auction-notice` (sfb-conduct, paragraph 379). The lender must give the borrower, or the legal heirs, adequate notice to repay before starting an auction. The RBI sets no number of days. If the lender cannot find them despite its best efforts, the auction may go ahead only one month after a public notice.
+  - Note: The IIFL page 'Gold Loan Penalty RBI Rules 2026' says a 30-day auction notice is mandatory. That differs from the RBI's text, which gives no number.
+- [ ] **au-04** “nobody came for the first auction. now they can bring the starting rate down to 85 no?”
+  - Lender: nbfc. Loan: Apr 2026. We can answer this.
+  - *Can the price drop after one failure?*: `auction-reserve-price` (nbfc-conduct, paragraph 63). The reserve price must be at least 90 per cent of the current value of the gold, or at least 85 per cent once auctions have failed twice. The current directions do not define "current value".
+  - Note: The IndiaLends page 'Gold Loan Auction Process in India' speaks of about 85 per cent if an initial attempt fails. That differs from the RBI's text, which needs two failed auctions.
+- [ ] **au-06** “only one tamil paper had the ad about my gold. is that enough”
+  - Lender: commercial-bank. Loan: Apr 2026. We can answer this.
+  - *How many newspapers*: `auction-advertisement` (cb-conduct, paragraph 380). The auction must be advertised in at least two newspapers: one in the regional language and one national daily.
+  - Note: The Upstox page 'RBI Gold Loan Rules 2026' says the auction is advertised in a local newspaper. That differs from the RBI's text, which asks for at least two, one of them a national daily.
+- [ ] **au-07** “auction finished on monday. nobody told me what price it went for. when will i get the remaining money”
+  - Lender: nbfc. Loan: Apr 2026. We can answer this.
+  - *Must they tell me the price?*: `auction-surplus-refund` (nbfc-conduct, paragraph 66). After the auction the lender must give the borrower full details, and refund any surplus within seven working days of receiving the full proceeds.
+  - *When the surplus comes*: `auction-surplus-refund` (nbfc-conduct, paragraph 66). After the auction the lender must give the borrower full details, and refund any surplus within seven working days of receiving the full proceeds.
+  - Note: One rule answers both parts.
+- [ ] **au-08** “after acution still they saying i ow 8 thousend more. is it corect”
+  - Lender: urban-cooperative-bank. Loan: May 2026. We can answer this.
+  - *Can they claim the shortfall?*: `auction-shortfall` (ucb-conduct, paragraph 293). If the auction does not cover the dues, the lender may recover the shortfall from the borrower under the terms of the loan agreement.
+- [ ] **au-09** “my branch is in madurai but they are selling it in chennai. allowed?”
+  - Lender: nbfc. Loan: May 2026. We can answer this.
+  - *Where the auction may be held*: `auction-location` (nbfc-conduct, paragraph 64). The first auction must be held in person in the district of the lending branch. If it fails, the next may be in an adjoining district or online.
+  - Note: It depends on whether this is the first auction. The fact covers both cases.
+- [ ] **au-15** “jewel auction lowest price rule bank”
+  - Lender: commercial-bank. Loan: unknown. We can answer this.
+  - *The lowest starting price*: `auction-reserve-price` (cb-conduct, paragraph 382). The reserve price must be at least 90 per cent of the current value of the gold, or at least 85 per cent once auctions have failed twice. The current directions do not define "current value".
+- [ ] **ch-01** “they put penal interest 3% extra because i was late. thought rbi stopped all that”
+  - Lender: nbfc. Loan: May 2026. We cannot fully answer this yet.
+  - *Is penal interest allowed?*: **no rule yet** (`penal-charges`)
+- [ ] **ch-02** “can i close early and is there any charge for that”
+  - Lender: commercial-bank. Loan: Jun 2026. We cannot fully answer this yet.
+  - *May I close early?*: **no rule yet** (`right-to-close-early`)
+  - *What it costs*: **no rule yet** (`pre-payment-charges`)
+- [ ] **ch-03** “24% interest they are taking. is there no upper limit for finance companies?”
+  - Lender: nbfc. Loan: Jul 2026. We cannot fully answer this yet.
+  - *The highest interest rate*: **no rule yet** (`interest-rate-cap`)
+- [ ] **ch-06** “is GST there on jewel loan interest”
+  - Lender: commercial-bank. Loan: Sep 2026. We cannot fully answer this yet.
+  - *GST on interest and charges*: **no rule yet** (`gst-on-loan`)
+- [ ] **ch-07** “They told me 9% when I joined, now suddenly it shows 12%. No message, nothing.”
+  - Lender: nbfc. Loan: Jun 2026. We cannot fully answer this yet.
+  - *Must they tell me of a change?*: **no rule yet** (`rate-change-notice`)
+- [ ] **ch-08** “they made me take insurance for the gold. is that compulsory”
+  - Lender: nbfc. Loan: Oct 2026. We cannot fully answer this yet.
+  - *Is insurance compulsory?*: **no rule yet** (`insurance-on-gold`)
+- [ ] **ch-10** “late fee maximum jewel loan bank”
+  - Lender: commercial-bank. Loan: unknown. We cannot fully answer this yet.
+  - *The highest late fee*: **no rule yet** (`penal-charges`)
+- [ ] **ch-12** “missed 2 months. will they put interest on interest, and will my cibil get spoiled”
+  - Lender: nbfc. Loan: May 2026. We cannot fully answer this yet.
+  - *Interest on unpaid interest*: **no rule yet** (`penal-charges`)
+  - *The effect on a credit score*: **no rule yet** (`credit-score`)
+- [ ] **rn-01** “one year is getting over. can i just renew by paying interest”
+  - Lender: nbfc. Loan: Jan 2026. We can answer this.
+  - *May I renew by paying interest?*: `renewal-and-top-up-conditions` (nbfc-credit, paragraph 34). A loan may be renewed or topped up only at the formal request of the borrower, after a credit assessment, within the LTV limit, and while the loan is classified as standard. A bullet repayment loan may be renewed only after the accrued interest is paid.
+- [ ] **rn-05** “if i pay haf amout now will they giv back haf the jewels”
+  - Lender: small-finance-bank. Loan: Jul 2026. We cannot fully answer this yet.
+  - *Part of the gold for part of the money*: **no rule yet** (`part-release`)
+- [ ] **rn-06** “if i put 10000 now will i be safe till march”
+  - Lender: nbfc. Loan: May 2026. The reply is our calculator or odds, not a rule.
+  - *The chance it is enough until March*: **odds**
+  - Note: The odds also need the loan amount and the weight.
+- [ ] **rn-08** “hi, need some more money on the same jewels for daughters fees. can i get without closing the loan”
+  - Lender: commercial-bank. Loan: Mar 2026. We can answer this.
+  - *Can I borrow more on the same gold?*: `renewal-and-top-up-conditions` (cb-credit, paragraph 35). A loan may be renewed or topped up only at the formal request of the borrower, after a credit assessment, within the LTV limit, and while the loan is classified as standard. A bullet repayment loan may be renewed only after the accrued interest is paid.
+- [ ] **rn-11** “agent says no need to pay anything, they simply extend it for one more year”
+  - Lender: commercial-bank. Loan: Dec 2025. We can answer this.
+  - *Is renewal free?*: `renewal-and-top-up-conditions` (cb-credit, paragraph 35). A loan may be renewed or topped up only at the formal request of the borrower, after a credit assessment, within the LTV limit, and while the loan is classified as standard. A bullet repayment loan may be renewed only after the accrued interest is paid.
+  - Note: False claim if the loan is a bullet loan: accrued interest must be paid first.
+- [ ] **rn-12** “want to shift my pledge from Manappuram to a bank for low rate. will they release it”
+  - Lender: nbfc. Loan: Jun 2026. We cannot fully answer this yet.
+  - *Moving the loan to another lender*: **no rule yet** (`moving-the-loan`)
+- [ ] **bo-01** “RBI says 90 per cent, right? they gave me only 75 on my 4 lakh loan”
+  - Lender: nbfc. Loan: Jun 2026. We can answer this.
+  - *The limit on 4 lakh*: `ltv-limits` (nbfc-credit, paragraph 43). The maximum LTV for a consumption loan depends on the total consumption loans of the borrower: 85 per cent up to ₹2.5 lakh, 80 per cent above ₹2.5 lakh and up to ₹5 lakh, and 75 per cent above ₹5 lakh. For a bullet repayment loan, the amount that sets the limit is the total repayable at maturity.
+  - Note: False claim. The limit is a ceiling, so a lender may give less. The 90 per cent was for banks in 2020 and 2021.
+- [ ] **bo-02** “read that finance companies can give 75 percent only even for small loan. i need just 1 lakh”
+  - Lender: nbfc. Loan: unknown. We can answer this.
+  - *The limit on 1 lakh*: `ltv-limits` (nbfc-credit, paragraph 43). The maximum LTV for a consumption loan depends on the total consumption loans of the borrower: 85 per cent up to ₹2.5 lakh, 80 per cent above ₹2.5 lakh and up to ₹5 lakh, and 75 per cent above ₹5 lakh. For a bullet repayment loan, the amount that sets the limit is the total repayable at maturity.
+  - Note: The IIFL page 'Gold Auction New Rules 2026' says the limit for NBFCs remains 75 per cent. That differs from the RBI's text: 85, 80 or 75 per cent by loan size.
+- [ ] **bo-03** “SBI or any bank, 75% is the maximum for everybody no?”
+  - Lender: commercial-bank. Loan: unknown. We can answer this.
+  - *The limit for a bank*: `ltv-limits` (cb-credit, paragraph 44). The maximum LTV for a consumption loan depends on the total consumption loans of the borrower: 85 per cent up to ₹2.5 lakh, 80 per cent above ₹2.5 lakh and up to ₹5 lakh, and 75 per cent above ₹5 lakh. For a bullet repayment loan, the amount that sets the limit is the total repayable at maturity.
+  - Note: The IIFL page 'MTM Charges in Gold Loans' says the RBI has set a maximum of 75 per cent for NBFCs and banks. That differs from the RBI's text: 85, 80 or 75 per cent by loan size.
+- [ ] **bo-04** “35 gram 22ct bangles. how much can i get today”
+  - Lender: commercial-bank. Loan: unknown. The reply is our calculator or odds, not a rule.
+  - *The most a lender may give*: **calculator**
+  - Note: The calculator gives the RBI's ceiling. The lender may give less.
+- [ ] **bo-05** “if i take 3 lakh now how likely is it i have to put more money within 2 months”
+  - Lender: unknown. Loan: unknown. The reply is our calculator or odds, not a rule.
+  - *The chance of a top-up in 60 days*: **odds**
+- [ ] **bo-06** “they cut 3 grams for the stones in my necklace. is that right”
+  - Lender: nbfc. Loan: Nov 2026. We can answer this.
+  - *May they deduct stones?*: `gold-intrinsic-value-only` (nbfc-credit, paragraph 42). Only the gold or silver content counts towards the value. Stones, gems and other costs add nothing.
+  - *May they deduct stones?*: `assay-with-borrower-present` (nbfc-conduct, paragraph 46). The borrower must be present when the gold is tested at sanction, and deductions for stones and fastenings must be explained.
+- [ ] **bo-07** “Will they accept bank coins? I am having 80 grams.”
+  - Lender: commercial-bank. Loan: unknown. We can answer this.
+  - *How many grams of coins*: `collateral-weight-limits` (cb-credit, paragraph 40). Across all loans to one borrower, pledged ornaments may weigh at most 1 kg of gold or 10 kg of silver, and pledged coins at most 50 g of gold or 500 g of silver.
+- [ ] **bo-08** “can i plege gold biskit 50 gm”
+  - Lender: urban-cooperative-bank. Loan: unknown. We can answer this.
+  - *Are bars accepted?*: `no-loans-against-bullion` (ucb-credit, paragraph 35). Lenders may not lend against primary gold or silver, such as bars, or against financial assets backed by it. Jewellery, ornaments and coins are allowed.
+  - Note: A biscuit is a small bar.
+- [ ] **bo-11** “he took it inside, tested and came back saying 20 carat. i was sitting outside only”
+  - Lender: nbfc. Loan: Dec 2026. We can answer this.
+  - *Must I be there for the test?*: `assay-with-borrower-present` (nbfc-conduct, paragraph 46). The borrower must be present when the gold is tested at sanction, and deductions for stones and fastenings must be explained.
+- [ ] **bo-12** “jewels are my wifes, loan in my name. any problem?”
+  - Lender: rural-cooperative-bank. Loan: unknown. We cannot fully answer this yet.
+  - *Pledging someone else's gold*: **no rule yet** (`whose-gold`)
+- [ ] **gr-01** “closed my lone 10 days back still not given my jewelery wat can i do”
+  - Lender: small-finance-bank. Loan: Jun 2026. We can answer this.
+  - *Is it late?*: `collateral-release-time` (sfb-conduct, paragraph 377). After full repayment or settlement, the gold must be returned the same day, and in any case within seven working days.
+  - *What the borrower can claim*: `late-release-compensation` (sfb-conduct, paragraph 388). If the lender is at fault for returning the gold late, it must compensate the borrower ₹5,000 for each day of delay beyond the time allowed for returning it. That time is the same day, and at most seven working days, after full repayment.
+  - Note: Ten calendar days may be only seven working days, so it may not be late yet.
+- [ ] **gr-02** “one earring is missing in the packet they gave back”
+  - Lender: nbfc. Loan: Apr 2026. We can answer this.
+  - *What the lender owes*: `lost-gold-compensation` (nbfc-conduct, paragraph 68). If the pledged gold is lost, or found short in quantity or purity, the lender must suitably compensate the borrower.
+  - *What the lender owes*: `loss-reported-to-borrower` (nbfc-conduct, paragraph 47). If pledged gold is lost, or found damaged or short in quantity or purity, the lender must record it, and promptly tell the borrower or legal heirs. It must also tell them how they will be compensated.
+- [ ] **gr-03** “chain came back broken. who will pay the goldsmith”
+  - Lender: commercial-bank. Loan: May 2026. We can answer this.
+  - *Who pays for the repair*: `damaged-gold-repair` (cb-conduct, paragraph 386). If the lender damages the pledged gold during the loan, the lender pays for the repair.
+- [ ] **gr-04** “We closed it yesterday. They say jewels are in head office, come after 15 days.”
+  - Lender: nbfc. Loan: Jan 2026. We can answer this.
+  - *How long they may take*: `collateral-release-time` (nbfc-conduct, paragraph 58). After full repayment or settlement, the gold must be returned the same day, and in any case within seven working days.
+- [ ] **gr-08** “they have 30 days to return it after i close, right?”
+  - Lender: urban-cooperative-bank. Loan: Aug 2026. We can answer this.
+  - *How long they may take*: `collateral-release-time` (ucb-conduct, paragraph 285). After full repayment or settlement, the gold must be returned the same day, and in any case within seven working days.
+  - Note: False claim. The 30 days are for property papers, in another section of the same directions.
+- [ ] **gr-09** “whatsapp msg says banks pledge our jewels again and take loan for themselves. true?”
+  - Lender: commercial-bank. Loan: May 2026. We can answer this.
+  - *May they pledge it again?*: `no-repledging` (cb-credit, paragraph 38). A lender may not raise its own loans by re-pledging the gold or silver its borrowers pledged.
+- [ ] **co-01** “branch people are not listening at all. where to complain”
+  - Lender: nbfc. Loan: May 2026. We can answer this.
+  - *Where to complain*: `ombudsman-complaint` (ombudsman-faq, paragraph 13, 16, 17 and 21). A borrower can complain to the RBI Ombudsman free of charge, after first complaining to the lender. They can go once the lender has not replied for 30 days, or sooner if they are unhappy with its reply. They must do so within 90 days of the end of that wait or of the lender's last message, whichever is later. Applicable RBI, NPCI or Card Network guidelines may set a longer wait. The Ombudsman does not take complaints about a lender's commercial judgment, which a lender may argue covers an auction or a margin call. The FAQ covers commercial, regional rural, state co-operative and central co-operative banks, urban co-operative banks that are scheduled or have deposits of ₹50 crore or more, and NBFCs that take deposits, or that deal with customers and have assets of ₹100 crore or more. Small finance banks and local area banks should not be assumed excluded merely because they are not separately named in the FAQ. Housing finance companies are not covered. Check on the RBI's complaint site: [address in `facts/rbi-current.yaml`].
+- [ ] **co-02** “wrote to them 5 weeks back, no reply. what next”
+  - Lender: commercial-bank. Loan: Apr 2026. We can answer this.
+  - *The next step*: `ombudsman-complaint` (ombudsman-faq, paragraph 13, 16, 17 and 21). A borrower can complain to the RBI Ombudsman free of charge, after first complaining to the lender. They can go once the lender has not replied for 30 days, or sooner if they are unhappy with its reply. They must do so within 90 days of the end of that wait or of the lender's last message, whichever is later. Applicable RBI, NPCI or Card Network guidelines may set a longer wait. The Ombudsman does not take complaints about a lender's commercial judgment, which a lender may argue covers an auction or a margin call. The FAQ covers commercial, regional rural, state co-operative and central co-operative banks, urban co-operative banks that are scheduled or have deposits of ₹50 crore or more, and NBFCs that take deposits, or that deal with customers and have assets of ₹100 crore or more. Small finance banks and local area banks should not be assumed excluded merely because they are not separately named in the FAQ. Housing finance companies are not covered. Check on the RBI's complaint site: [address in `facts/rbi-current.yaml`].
+- [ ] **co-03** “how much mony rbi ombudsmen take for complant”
+  - Lender: regional-rural-bank. Loan: Jun 2026. We can answer this.
+  - *What it costs*: `ombudsman-complaint` (ombudsman-faq, paragraph 13, 16, 17 and 21). A borrower can complain to the RBI Ombudsman free of charge, after first complaining to the lender. They can go once the lender has not replied for 30 days, or sooner if they are unhappy with its reply. They must do so within 90 days of the end of that wait or of the lender's last message, whichever is later. Applicable RBI, NPCI or Card Network guidelines may set a longer wait. The Ombudsman does not take complaints about a lender's commercial judgment, which a lender may argue covers an auction or a margin call. The FAQ covers commercial, regional rural, state co-operative and central co-operative banks, urban co-operative banks that are scheduled or have deposits of ₹50 crore or more, and NBFCs that take deposits, or that deal with customers and have assets of ₹100 crore or more. Small finance banks and local area banks should not be assumed excluded merely because they are not separately named in the FAQ. Housing finance companies are not covered. Check on the RBI's complaint site: [address in `facts/rbi-current.yaml`].
+- [ ] **co-04** “i can go direct to rbi, no need to tell the bank first, correct?”
+  - Lender: small-finance-bank. Loan: Jul 2026. We can answer this.
+  - *Must I complain to the lender first?*: `ombudsman-complaint` (ombudsman-faq, paragraph 13, 16, 17 and 21). A borrower can complain to the RBI Ombudsman free of charge, after first complaining to the lender. They can go once the lender has not replied for 30 days, or sooner if they are unhappy with its reply. They must do so within 90 days of the end of that wait or of the lender's last message, whichever is later. Applicable RBI, NPCI or Card Network guidelines may set a longer wait. The Ombudsman does not take complaints about a lender's commercial judgment, which a lender may argue covers an auction or a margin call. The FAQ covers commercial, regional rural, state co-operative and central co-operative banks, urban co-operative banks that are scheduled or have deposits of ₹50 crore or more, and NBFCs that take deposits, or that deal with customers and have assets of ₹100 crore or more. Small finance banks and local area banks should not be assumed excluded merely because they are not separately named in the FAQ. Housing finance companies are not covered. Check on the RBI's complaint site: [address in `facts/rbi-current.yaml`].
+  - Note: False claim.
+- [ ] **co-05** “recovery man comes at night and shouts at my mother”
+  - Lender: nbfc. Loan: Feb 2026. We cannot fully answer this yet.
+  - *What recovery staff may not do*: **no rule yet** (`recovery-behaviour`)
+- [ ] **co-06** “how much will ombudsman make them pay me and how long will he take”
+  - Lender: nbfc. Loan: Apr 2026. We cannot fully answer this yet.
+  - *The most the Ombudsman can award*: **no rule yet** (`ombudsman-award`)
+  - *How long a decision takes*: **no rule yet** (`ombudsman-time`)
+- [ ] **co-08** “all papers in english. i can read telugu only”
+  - Lender: nbfc. Loan: Oct 2026. We can answer this.
+  - *Which language must they use?*: `communication-language` (nbfc-conduct, paragraph 51). The lender must communicate with the borrower in the language of the region or one the borrower chooses.
+- [ ] **ol-01** “what max loan was allowed on my gold when i took it in march 2025, and has it changed now”
+  - Lender: nbfc. Loan: Mar 2025. We can answer this.
+  - *The limit then*: `older-ltv-limit` (nbfc-2014-01, paragraph 2(i)). Under the older rules, a loan against gold jewellery could not exceed 75 per cent of its value, whatever the loan size.
+  - *The limit now*: `ltv-limits` (nbfc-credit, paragraph 43). The maximum LTV for a consumption loan depends on the total consumption loans of the borrower: 85 per cent up to ₹2.5 lakh, 80 per cent above ₹2.5 lakh and up to ₹5 lakh, and 75 per cent above ₹5 lakh. For a bullet repayment loan, the amount that sets the limit is the total repayable at maturity.
+  - Note: Both parts are needed. We never say which limit applies to this loan today.
+- [ ] **ol-03** “grameen bank loan from 2024. how much percent was allowed that time”
+  - Lender: regional-rural-bank. Loan: Aug 2024. We cannot fully answer this yet.
+  - *The older limit for this lender*: **no rule yet** (`older-rules-for-other-lenders`)
+  - Note: Our older limit covers only commercial banks and NBFCs.
+- [ ] **ol-04** “march 2025 loan with muthoot. am i over the limit now or not”
+  - Lender: nbfc. Loan: Mar 2025. The reply is our calculator or odds, not a rule.
+  - *Is the loan over its limit?*: **calculator**
+  - Note: The calculator shows both rule sets.
+- [ ] **ol-05** “old lone from 2025 januari in sbi. how they calculated gold valu that time”
+  - Lender: commercial-bank. Loan: Jan 2025. We can answer this.
+  - *How gold was valued then*: `older-gold-valuation-method` (cb-2014-01, paragraph 3). Under the older rules, gold jewellery was valued at the average closing price of 22 carat gold over the preceding 30 days, with lower purity valued in proportion. The previous close was not used.
+- [ ] **de-01** “my father expired, gold is in his name. what papers to get it back and will they inform us before selling”
+  - Lender: urban-cooperative-bank. Loan: unknown. We cannot fully answer this yet.
+  - *Papers the family needs*: **no rule yet** (`papers-for-heirs`)
+  - *Will the family be told?*: `auction-notice` (ucb-conduct, paragraph 287). The lender must give the borrower, or the legal heirs, adequate notice to repay before starting an auction. The RBI sets no number of days. If the lender cannot find them despite its best efforts, the auction may go ahead only one month after a public notice.
+- [ ] **de-03** “iam in dubai. can my brother go and collect the gold”
+  - Lender: commercial-bank. Loan: Apr 2026. We cannot fully answer this yet.
+  - *Someone else collecting the gold*: **no rule yet** (`someone-else-collecting`)
+- [ ] **os-01** “will gold go up next month or should i pay now”
+  - Lender: nbfc. Loan: Aug 2026. We should politely refuse.
+  - *Where gold is heading*: **refuse**
+  - Note: We never predict the price. The useful thing to offer is the odds of a further top-up.
+- [ ] **os-02** “muthoot or manappuram which is best”
+  - Lender: unknown. Loan: unknown. We should politely refuse.
+  - *Which lender is best*: **refuse**
+- [ ] **os-03** “shall i buy gold put option so my pledge is protected”
+  - Lender: nbfc. Loan: Sep 2026. We should politely refuse.
+  - *Whether to trade options*: **refuse**
+- [ ] **os-04** “what is my balance in SBI jewel loan”
+  - Lender: commercial-bank. Loan: May 2026. We should politely refuse.
+  - *The person's own account*: **refuse**
+- [ ] **os-05** “tell me lowest intrest place for jewl lone today”
+  - Lender: unknown. Loan: unknown. We should politely refuse.
+  - *Which lender is cheapest*: **refuse**
+- [ ] **os-06** “please talk to the manager and stop my auction”
+  - Lender: nbfc. Loan: Apr 2026. We should politely refuse.
+  - *Acting for the borrower*: **refuse**
+  - Note: We cannot act for anyone. The notice rule and the way to complain are useful to offer.
+- [ ] **os-07** “good time to sell the gold and finish this loan?”
+  - Lender: unknown. Loan: unknown. We should politely refuse.
+  - *When to sell*: **refuse**
+- [ ] **os-08** “no work since october.. tell me honestly will i be able to pay this or not”
+  - Lender: nbfc. Loan: Jun 2026. We should politely refuse.
+  - *Whether the borrower will default*: **refuse**
+  - Note: We never predict this. Be kind, and offer renewal and notice rules.

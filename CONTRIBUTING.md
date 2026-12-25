@@ -22,6 +22,7 @@ uv run pyright
 uv run pytest -m "not slow"   # under a minute
 uv run pytest --cov           # every test, as CI runs it; coverage may not fall below the floor
 uv run goldloan build
+uv run goldloan questions check
 ```
 
 Open a pull request against `main`. For something large, open an issue first. By contributing you

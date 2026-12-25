@@ -119,8 +119,9 @@ Sessions 1 to 7 are done: the skeleton, the RBI rules, prices, loan maths, the f
 | # | Session | Gate |
 | --- | --- | --- |
 | 8 | Foundation and open source | A bad change cannot reach main; a backup restores |
-| 9 | Borrower questions and a wider knowledge base, each fact with a country | About 200 labelled questions |
-| 10 | Search, compared and scored | Right rule in the top five for 9 in 10 locked questions |
+| 9A | Borrower questions for tuning, a country and a type for every source, and the list of gaps | About 100 labelled questions that pass every check |
+| 9B | New facts for the gaps, then the locked questions | About 100 locked questions, kept outside the repository until session 10 has scored them once |
+| 10 | Search, compared and scored; then a small comparison with ChatGPT, Gemini and Claude, about 20 questions | Right rule in the top five for 9 in 10 locked questions |
 | 11 | Rule updates, from RBI change to correct answer | A replayed change is noticed in a day, with no mixed answer |
 | 12 | Qwen answer service | Code checks every number and citation |
 | 13 | Testing Qwen, also against ChatGPT, Claude and Gemini | No invented number; attacks change nothing |
@@ -134,6 +135,24 @@ Sessions 1 to 7 are done: the skeleton, the RBI rules, prices, loan maths, the f
 After launch: a second country, other languages, the lender view, securitization, hedging.
 
 **Sessions 12, 15 and 16:** show each RBI rule by document title and paragraph, with no link to the RBI’s pages unless the RBI gives written permission. See [the decision](decisions/07-no-rbi-links.md).
+
+**Session 10, the small comparison.** If ours is not better on questions that turn on the lender, the date or a
+popular page that differs from the RBI's text, stop and rethink before building on Qwen. The full comparison
+stays in session 13.
+
+**Session 16, the order of fallbacks.** Every step obeys the country, lender, date and “under review”. An
+outdated answer is never a fallback.
+
+1. At once, on the phone, from a saved file that works offline: an answer a person approved, or the matching rule
+   with its title, paragraph and date.
+2. A question about an amount or the odds goes to the calculator, never to a language model.
+3. An unclear question gets one short question back, with choices to tap.
+4. A saved answer that passed its checks and was made from the current rules.
+5. Qwen, shown only if it passes its checks within 5 seconds.
+6. A backup model, under the same checks.
+7. If steps 4 to 6 fail, what step 1 showed simply stays. Nothing flickers or says “error”.
+8. If nothing matches: “We don't have a checked answer to this”, the closest topics, and a ready-written question
+   the borrower can send to their lender.
 
 **In every session**, try the feature the way a borrower would, not only the way the code expects.
 
@@ -149,7 +168,7 @@ Each failure below becomes an automated test, and the page must still look finis
 | No price at all | “No price yet. Type your lender’s rate.” |
 | Daily job | Yesterday’s odds, dated |
 | Cloudflare API | Calculator still works from tables already loaded |
-| Workers AI, or its daily free limit | The matching rule, with its RBI document title and paragraph |
+| Workers AI, or its daily free limit | What the first step of session 16 showed: an approved answer or the matching rule, with its title, paragraph and date |
 | Modal | Last saved lender result, or a smaller run in the browser |
 | Impossible input, such as 0 grams | A plain hint beside the box, with the other entries kept |
 | Gold with no usable purity | A range for 18 to 22 carat |

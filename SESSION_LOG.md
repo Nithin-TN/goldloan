@@ -1,5 +1,65 @@
 # Session log
 
+## Session 9A: borrower questions, labels and gaps (2026-12-24)
+
+**Done**
+
+- `country` and `kind` on all 47 documents: 35 law, 7 guidance, 4 report, 1 lender-policy. A fact takes both
+  from its document. A report or a lender's page cannot be `verified`, and the search says it is not a rule.
+- One search index per country. In a shared index another country's words would change the order of ours, even
+  with a filter. India's results are the same as before.
+- `evaluation/questions-tuning.yaml`: 104 drafted questions. 62 answerable, 21 with a gap, 8 for the
+  calculator or the odds, 5 to ask back first, 8 out of scope. 10 are web traps. `evaluation/gaps.yaml`: 24 gaps.
+- `goldloan questions check` (in CI), and `gaps`, `baseline` and `checklist`, which make the pages in `docs/`.
+- `docs/decisions/08-fair-questions.md`. In the plan: session 9 split, the fallback order in session 16, and a
+  small comparison with other assistants at the end of session 10.
+
+**The starting point: 0 of 62.** Today's search finds nothing for any of the 104 questions, because every word
+must match. A test with a one-word question shows that the scoring does see a right answer.
+
+**Decisions, approved by the user**
+
+- Each part of a question says `now` or `at-loan`, and its facts are checked against that date only. A March
+  2025 loan's limit has one part of each. The first plan would have let an ended rule pass as today's answer.
+- One exception: `older-loans-transition` is allowed for a loan dated on or before that version's last day.
+- An unknown lender needs a fact that holds for all seven types. An unknown loan date allows only `now`.
+- Unverified facts count only on a part marked `not_settled`. One question has it, `ol-06`.
+- The three customs reprints are `law`, and their facts stay `reported`.
+
+**Found on the way**
+
+- Most gaps are in documents we already cite, such as late fees (NBFC conduct directions, paragraph 30) and
+  charges for paying early (33 and 34). Paragraphs for each lender are in `docs/knowledge-gaps.md`.
+- Popular pages give 7, 14 or 30 days as RBI minimums. The RBI's text gives no number for either notice.
+
+**Measured**
+
+- 706 tests, from 635. None removed. Coverage with branches: 97.3 per cent.
+- Still 57 rules and 347 citations. The four files of rules are the same to the byte, and
+  `facts/documents.yaml` differs only by the two fields and a comment.
+- 2,912 searches with the old and the new code gave the same results in the same order.
+- The daily job on a made-up market for two days: all four files are the same to the byte. No new package.
+- Six deliberate mistakes in copies, all caught. The third, filtering by country after the search, got past the
+  first version of its test. The test now has rules whose order does change in a shared index.
+
+**Corrected after the user read all 104 labels**
+
+- `ol-02` and `ol-06` no longer accept the June 2025 circular's withdrawal: it was gone before those loans.
+- `de-04` no longer accepts the rule on other compensation: the son asks about the daily fine.
+- The same check on every part with several facts removed two more: `gold-purity-adjustment` from `bo-09`, and
+  `ltv-maintained-through-tenor` from `mc-06`.
+- Five unclear questions now have an `ask_back`, one short question to ask first. They are counted apart.
+
+**Least sure**
+
+- `label_checked` is `no` for all 104. The user's checklist starts with the 4 least certain.
+- For older loans, today's conduct rules (notice, return of gold) are labelled as the answer. The RBI does not
+  say how those rules treat loans made before them.
+- The web pages were read on 24 December 2026 and can change.
+
+**Next:** session 9B: facts for the gaps, then the locked questions, which stay outside this repository. It needs
+the 40 real questions from people first.
+
 ## Session 8b: no links to the RBI's pages (2026-12-24)
 
 **Why.** The terms on the RBI's website ask for permission before anyone links to its inner pages. Quoting
@@ -19,9 +79,10 @@ exactly, with the RBI named as the source, is allowed. The repository was alread
   their file names and folder instead.
 - Rule 30 in the checklist ended with the address of the RBI's complaint site. Only that address was replaced, by
   a note in square brackets. The fact is unchanged.
-- The user ran `restore-check` on a downloaded backup: all six checks passed, and the record matched.
-
-**Not verified:** whether GitHub's page for a YAML file makes its addresses clickable.
+- The user downloaded a backup, and Claude checked it with `restore-check` in chat: all six checks passed,
+  and the record matched.
+- GitHub's page for a YAML file does not make its addresses clickable. The user tapped one in
+  `facts/documents.yaml` on 24 December 2026.
 
 **Next:** session 9, which needs 40 real questions from people.
 

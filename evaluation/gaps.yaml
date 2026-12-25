@@ -1,0 +1,173 @@
+# Rules that a borrower's question needs and we do not have. Each is used by a question in
+# questions-tuning.yaml. Nothing here is a fact: a paragraph is where to start reading.
+# never: the RBI leaves it to the lender, so no rule will give one answer.
+
+- id: penal-charges
+  topic: charges
+  missing: "Late fees, penal interest and interest on unpaid interest"
+  source: law
+  where: "RBI Non-Banking Financial Companies Responsible Business Conduct Directions 2025, paragraph 30. The same section is paragraph 351 for commercial and small finance banks, 171 for local area banks, 369 for regional rural banks and 257 for urban co-operative banks. Not found in the text for rural co-operative banks"
+  never: no
+
+- id: pre-payment-charges
+  topic: charges
+  missing: "What a lender may charge for closing or paying early"
+  source: law
+  where: "RBI Non-Banking Financial Companies Responsible Business Conduct Directions 2025, paragraphs 33 and 34. Also paragraph 353 for commercial and small finance banks, 172 for local area, 372 and 373 for regional rural, 261 for urban and 312 and 313 for rural co-operative banks. It turns on floating or fixed interest, the purpose and the date"
+  never: no
+
+- id: right-to-close-early
+  topic: renewal
+  missing: "Whether a borrower may close before the due date"
+  source: none
+  where: "Not found for gold loans in the texts read. Look in the loan agreement"
+  never: no
+
+- id: interest-rate-cap
+  topic: charges
+  missing: "A highest interest rate"
+  source: law
+  where: "RBI Non-Banking Financial Companies Responsible Business Conduct Directions 2025, paragraphs 22 to 25: the RBI does not regulate the rate, and the lender's Board sets it. The bank texts were not searched in full"
+  never: yes
+
+- id: gst-on-loan
+  topic: charges
+  missing: "GST on interest and on other charges"
+  source: guidance
+  where: "CBIC Circular 218/12/2024-GST, which describes entry 27 of Notification 12/2017-Central Tax (Rate). The notification itself was not opened"
+  never: no
+
+- id: rate-change-notice
+  topic: charges
+  missing: "Notice of a change in the interest rate"
+  source: law
+  where: "RBI Non-Banking Financial Companies Responsible Business Conduct Directions 2025, paragraph 15. Also paragraph 337 for commercial and small finance banks and 104 for regional rural banks. Not found for the others"
+  never: no
+
+- id: insurance-on-gold
+  topic: charges
+  missing: "Whether insurance on the gold is compulsory"
+  source: none
+  where: "Not found in the texts read. Lender's own policy"
+  never: no
+
+- id: credit-score
+  topic: charges
+  missing: "How a late payment is reported to credit bureaus"
+  source: law
+  where: "RBI Non-Banking Financial Companies Credit Information Reporting Directions 2025, paragraph 10. How a score is worked out is up to the bureau"
+  never: no
+
+- id: extra-gold-instead-of-cash
+  topic: margin-call
+  missing: "Giving more gold instead of cash for a shortfall"
+  source: lender-policy
+  where: "Lender's own policy. RBI Non-Banking Financial Companies Credit Facilities Directions 2025, paragraph 32, leaves the steps after a breach to it"
+  never: yes
+
+- id: days-to-answer-a-margin-call
+  topic: margin-call
+  missing: "A fixed number of days to answer a margin call"
+  source: lender-policy
+  where: "Lender's own policy. RBI Non-Banking Financial Companies Credit Facilities Directions 2025, paragraph 32, asks for a policy and gives no number"
+  never: yes
+  answered_by: ltv-breach-action-is-lender-policy
+
+- id: days-of-notice-before-an-auction
+  topic: auction
+  missing: "A fixed number of days of notice before an auction"
+  source: lender-policy
+  where: "Lender's own policy and the loan agreement. RBI Non-Banking Financial Companies Responsible Business Conduct Directions 2025, paragraphs 43, 49 and 60, ask for adequate notice and give no number"
+  never: yes
+  answered_by: auction-notice
+
+- id: paying-to-stop-an-auction
+  topic: auction
+  missing: "The last moment at which paying still stops an auction"
+  source: lender-policy
+  where: "Lender's own policy. RBI Non-Banking Financial Companies Responsible Business Conduct Directions 2025, paragraph 60, only asks for notice before the auction procedure starts"
+  never: no
+
+- id: number-of-renewals
+  topic: renewal
+  missing: "How many times a loan may be renewed"
+  source: lender-policy
+  where: "Lender's own policy. RBI Non-Banking Financial Companies Credit Facilities Directions 2025, paragraphs 34 and 38, set conditions and give no number"
+  never: no
+
+- id: part-release
+  topic: renewal
+  missing: "Getting some of the gold back for a part payment"
+  source: lender-policy
+  where: "Lender's own policy. RBI Non-Banking Financial Companies Responsible Business Conduct Directions 2025, paragraph 58, speaks only of full repayment or settlement"
+  never: no
+
+- id: moving-the-loan
+  topic: renewal
+  missing: "Moving a loan to another lender"
+  source: law
+  where: "RBI Non-Banking Financial Companies Responsible Business Conduct Directions 2025, paragraph 19: the lender must answer within 21 days. Also paragraph 344 for commercial and small finance banks and 111 for regional rural banks. Not found for the others"
+  never: no
+
+- id: lowest-purity
+  topic: borrowing
+  missing: "The lowest purity a lender accepts"
+  source: lender-policy
+  where: "Lender's own policy. RBI Non-Banking Financial Companies Credit Facilities Directions 2025, paragraph 32, and paragraph 33 for commercial and small finance banks, ask the policy to set standards of purity"
+  never: yes
+
+- id: whose-gold
+  topic: borrowing
+  missing: "Pledging gold that belongs to someone else"
+  source: law
+  where: "RBI Non-Banking Financial Companies Credit Facilities Directions 2025, paragraph 36, and paragraph 37 for commercial and small finance banks, 36 for the other four: the borrower must declare that they are the rightful owner"
+  never: no
+
+- id: checking-the-gold-on-return
+  topic: gold-return
+  missing: "Checking the gold against the certificate when it is returned"
+  source: law
+  where: "RBI Non-Banking Financial Companies Responsible Business Conduct Directions 2025, paragraph 59. Also paragraph 378 for commercial and small finance banks, 197 for local area, 398 for regional rural, 286 for urban and 339 for rural co-operative banks"
+  never: no
+
+- id: someone-else-collecting
+  topic: death
+  missing: "Whether another person may collect the gold"
+  source: lender-policy
+  where: "Not found in the texts read. Lender's own policy"
+  never: no
+
+- id: papers-for-heirs
+  topic: death
+  missing: "The papers a family needs to get the gold back"
+  source: lender-policy
+  where: "Lender's own policy. The RBI's texts say the gold goes to the legal heirs and list no papers. The section on claims for commercial banks covers deposits, lockers and safe custody, not pledged gold"
+  never: no
+
+- id: recovery-behaviour
+  topic: complaints
+  missing: "What recovery staff may not do"
+  source: law
+  where: "RBI Non-Banking Financial Companies Responsible Business Conduct Directions 2025, paragraphs 20 and 100. Also paragraph 445 for commercial and small finance banks, 236 for local area, 437 for regional rural, 325 for urban and 378 for rural co-operative banks"
+  never: no
+
+- id: ombudsman-award
+  topic: complaints
+  missing: "The most the Ombudsman can award"
+  source: guidance
+  where: "RBI FAQ on the Integrated Ombudsman Scheme 2026, questions 22 and 23"
+  never: no
+
+- id: ombudsman-time
+  topic: complaints
+  missing: "How long the Ombudsman takes"
+  source: guidance
+  where: "Not found in the RBI FAQ on the Integrated Ombudsman Scheme 2026. The Scheme itself was not opened"
+  never: no
+
+- id: older-rules-for-other-lenders
+  topic: older-loan
+  missing: "The older limit and valuation for regional rural, local area, small finance and co-operative banks"
+  source: law
+  where: "The list of repealed circulars at the end of RBI/2025-26/47 of 6 June 2025. Start at items 20 and 24 for regional rural banks, 23, 26, 28 and 31 for urban, and 19, 24, 27 and 28 for rural co-operative banks. None was opened"
+  never: no

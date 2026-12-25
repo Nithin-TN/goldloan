@@ -1,0 +1,1827 @@
+# Borrower questions for tuning the search. The locked half is not in this repository.
+#
+# label_checked becomes yes only when the user has checked the label. An id is never reused, and a
+# question marked real came from a person. See docs/decisions/08-fair-questions.md.
+
+- id: mc-01
+  text: "gold rate fell and they are asking me to put more money, can they do that in middle of loan"
+  origin: drafted
+  style: plain
+  topic: margin-call
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: 2026-05-18
+  parts:
+    - asks: "May the lender ask during the loan?"
+      when: now
+      facts: [ltv-maintained-through-tenor]
+  outcome: answerable
+  sure: high
+  note: "Assumes a loan for personal use. The rule covers only consumption loans."
+  label_checked: no
+
+- id: mc-02
+  text: "how many days do i get to pay after margin call msg from bank??"
+  origin: drafted
+  style: plain
+  topic: margin-call
+  country: IN
+  lender: commercial-bank
+  asked_on: 2026-12-24
+  loan_date: 2026-07-06
+  parts:
+    - asks: "How many days to pay"
+      when: now
+      facts: [ltv-breach-action-is-lender-policy]
+  outcome: answerable
+  sure: medium
+  note: "Answerable, because the fact says the RBI sets no number. The gap list names it too."
+  label_checked: no
+
+- id: mc-03
+  text: "minimum 7 days time is compulsory by rbi for shortage payment i read. finance company gave me 3 only"
+  origin: drafted
+  style: wrong-assumption
+  topic: margin-call
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: 2026-06-22
+  parts:
+    - asks: "Is there a minimum of 7 days?"
+      when: now
+      facts: [ltv-breach-action-is-lender-policy]
+  outcome: answerable
+  web_trap: true
+  sure: medium
+  note: "The Tribune partner page 'Managing gold price declines after taking a gold loan' says the RBI mandates a minimum of 7 days' notice. That differs from the RBI's text, which leaves the steps to the lender's policy."
+  label_checked: no
+
+- id: mc-04
+  text: "took 1.8 lakh on 22 gram necklace in june, exactly how much i should pay now so they leave me alone"
+  origin: drafted
+  style: plain
+  topic: margin-call
+  country: IN
+  lender: commercial-bank
+  asked_on: 2026-12-24
+  loan_date: 2026-06-11
+  parts:
+    - asks: "The amount to pay now"
+      tool: calculator
+  outcome: tool
+  sure: high
+  note: "The calculator needs the purity and the price as well."
+  label_checked: no
+
+- id: mc-05
+  text: "Paid 12000 shortage last week itself. Will they ask again next month also?"
+  origin: drafted
+  style: plain
+  topic: margin-call
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: 2026-04-20
+  parts:
+    - asks: "The chance of another top-up"
+      tool: odds
+  outcome: tool
+  sure: high
+  label_checked: no
+
+- id: mc-06
+  text: "msg came saying ltv exceeded what is this"
+  origin: drafted
+  style: vague
+  topic: margin-call
+  country: IN
+  lender: unknown
+  asked_on: 2026-12-24
+  loan_date: unknown
+  parts:
+    - asks: "What the message means"
+      when: now
+      facts: [bullet-loan-ltv-basis]
+  outcome: ask-back
+  ask_back: "Does the message ask you to pay an amount?"
+  sure: medium
+  note: "The fact says how LTV is worked out. It does not explain the letters in plain words."
+  label_checked: no
+
+- id: mc-07
+  text: "Muthoot sent shortge amout sms for my jewl lone. i payed intrest on time only, why they asking"
+  origin: drafted
+  style: misspelled
+  topic: margin-call
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: 2026-05-27
+  parts:
+    - asks: "Why ask when interest is paid?"
+      when: now
+      facts: [ltv-maintained-through-tenor]
+  outcome: answerable
+  sure: high
+  label_checked: no
+
+- id: mc-08
+  text: "they want 15000 more. if i dont pay will they sell it straight away or they have to write to me first"
+  origin: drafted
+  style: two-part
+  topic: margin-call
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: 2026-08-03
+  parts:
+    - asks: "What happens if I do not pay"
+      when: now
+      facts: [ltv-breach-action-is-lender-policy, auction-policy-contents]
+    - asks: "Must they write first?"
+      when: now
+      facts: [auction-notice]
+  outcome: answerable
+  sure: medium
+  note: "The first part has no single answer. Both facts say that the lender's own policy decides."
+  label_checked: no
+
+- id: mc-09
+  text: "Sir, I am a retired person and have pledged my wife's chain in SBI. Clerk says the value has come down. At what rate do they take today's value?"
+  origin: drafted
+  style: plain
+  topic: margin-call
+  country: IN
+  lender: commercial-bank
+  asked_on: 2026-12-24
+  loan_date: 2026-09-14
+  parts:
+    - asks: "Which price is used today"
+      when: now
+      facts: [gold-valuation-method]
+  outcome: answerable
+  sure: high
+  label_checked: no
+
+- id: mc-10
+  text: "isnt it 30 days average they take? then one bad day shouldnt matter bro"
+  origin: drafted
+  style: wrong-assumption
+  topic: margin-call
+  country: IN
+  lender: small-finance-bank
+  asked_on: 2026-12-24
+  loan_date: 2026-06-30
+  parts:
+    - asks: "Does one bad day matter?"
+      when: now
+      facts: [gold-valuation-method]
+  outcome: answerable
+  sure: high
+  note: "False claim: the previous day's close counts at once if it is lower."
+  label_checked: no
+
+- id: mc-11
+  text: "as long as i give interest every month they cannot ask anything extra, correct?"
+  origin: drafted
+  style: wrong-assumption
+  topic: margin-call
+  country: IN
+  lender: urban-cooperative-bank
+  asked_on: 2026-12-24
+  loan_date: 2026-05-08
+  parts:
+    - asks: "Is paying interest enough?"
+      when: now
+      facts: [ltv-maintained-through-tenor]
+  outcome: answerable
+  sure: high
+  label_checked: no
+
+- id: mc-12
+  text: "can i keep one more bangle with them instead of paying cash"
+  origin: drafted
+  style: plain
+  topic: margin-call
+  country: IN
+  lender: rural-cooperative-bank
+  asked_on: 2026-12-24
+  loan_date: 2026-07-19
+  parts:
+    - asks: "Extra gold instead of cash"
+      gap: extra-gold-instead-of-cash
+  outcome: gap
+  sure: medium
+  label_checked: no
+
+- id: mc-13
+  text: "how much should gold come down before they start calling me"
+  origin: drafted
+  style: plain
+  topic: margin-call
+  country: IN
+  lender: commercial-bank
+  asked_on: 2026-12-24
+  loan_date: 2026-10-05
+  parts:
+    - asks: "The price at which the limit is reached"
+      tool: calculator
+  outcome: tool
+  sure: high
+  note: "The calculator gives the limit price. The odds are the next useful thing."
+  label_checked: no
+
+- id: mc-14
+  text: "kisan jewel loan rate fall extra money rule"
+  origin: drafted
+  style: keywords
+  topic: margin-call
+  country: IN
+  lender: regional-rural-bank
+  asked_on: 2026-12-24
+  loan_date: 2026-05-21
+  parts:
+    - asks: "Does the limit cover a farm loan?"
+      when: now
+      facts: [no-ltv-limit-for-income-generating]
+  outcome: answerable
+  sure: medium
+  note: "Assumes the loan really is for farming. A farmer's loan for a wedding is a consumption loan."
+  label_checked: no
+
+- id: mc-15
+  text: "what are the chances i get one more demand before pongal"
+  origin: drafted
+  style: plain
+  topic: margin-call
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: 2026-11-09
+  parts:
+    - asks: "The chance of a top-up by mid-January"
+      tool: odds
+  outcome: tool
+  sure: high
+  label_checked: no
+
+- id: mc-16
+  text: "loan was feb 2025. they counted unpaid interest also when checking the limit. was it like that in those days"
+  origin: drafted
+  style: plain
+  topic: margin-call
+  country: IN
+  lender: commercial-bank
+  asked_on: 2026-12-24
+  loan_date: 2025-02-10
+  parts:
+    - asks: "Was interest counted then?"
+      when: at-loan
+      facts: [older-ltv-maintained]
+  outcome: answerable
+  sure: high
+  note: "Assumes the loan was not for farming."
+  label_checked: no
+
+- id: au-01
+  text: "they said they will sell my chain next week. dont they have to tell me before"
+  origin: drafted
+  style: plain
+  topic: auction
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: unknown
+  parts:
+    - asks: "Must they tell me first?"
+      when: now
+      facts: [auction-notice]
+  outcome: answerable
+  sure: high
+  label_checked: no
+
+- id: au-02
+  text: "saw online 14 days written notice is must before auction. mine gave 9 days. is it illegal"
+  origin: drafted
+  style: wrong-assumption
+  topic: auction
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: 2026-05-04
+  parts:
+    - asks: "Is there a minimum of 14 days?"
+      when: now
+      facts: [auction-notice]
+  outcome: answerable
+  web_trap: true
+  sure: high
+  note: "The IIFL page 'Gold Auction New Rules 2026' says at least 14 days' written notice. That differs from the RBI's text, which says adequate notice and gives no number."
+  label_checked: no
+
+- id: au-03
+  text: "30 day notice is compulsory by rbi for jewel auction na"
+  origin: drafted
+  style: wrong-assumption
+  topic: auction
+  country: IN
+  lender: small-finance-bank
+  asked_on: 2026-12-24
+  loan_date: 2026-06-17
+  parts:
+    - asks: "Is there a minimum of 30 days?"
+      when: now
+      facts: [auction-notice]
+  outcome: answerable
+  web_trap: true
+  sure: high
+  note: "The IIFL page 'Gold Loan Penalty RBI Rules 2026' says a 30-day auction notice is mandatory. That differs from the RBI's text, which gives no number."
+  label_checked: no
+
+- id: au-04
+  text: "nobody came for the first auction. now they can bring the starting rate down to 85 no?"
+  origin: drafted
+  style: wrong-assumption
+  topic: auction
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: 2026-04-13
+  parts:
+    - asks: "Can the price drop after one failure?"
+      when: now
+      facts: [auction-reserve-price]
+  outcome: answerable
+  web_trap: true
+  sure: high
+  note: "The IndiaLends page 'Gold Loan Auction Process in India' speaks of about 85 per cent if an initial attempt fails. That differs from the RBI's text, which needs two failed auctions."
+  label_checked: no
+
+- id: au-05
+  text: "starting price in auction, is it 30 day avg or yesterdays rate, whichever is less?"
+  origin: drafted
+  style: plain
+  topic: auction
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: 2026-05-29
+  parts:
+    - asks: "How the starting price is worked out"
+      when: now
+      facts: [auction-reserve-price]
+  outcome: answerable
+  web_trap: true
+  sure: medium
+  note: "The IIFL page 'Gold Auction New Rules 2026' says the 90 per cent is taken on the lower of the two prices. That differs from the RBI's text, which now says current value without defining it."
+  label_checked: no
+
+- id: au-06
+  text: "only one tamil paper had the ad about my gold. is that enough"
+  origin: drafted
+  style: plain
+  topic: auction
+  country: IN
+  lender: commercial-bank
+  asked_on: 2026-12-24
+  loan_date: 2026-04-24
+  parts:
+    - asks: "How many newspapers"
+      when: now
+      facts: [auction-advertisement]
+  outcome: answerable
+  web_trap: true
+  sure: high
+  note: "The Upstox page 'RBI Gold Loan Rules 2026' says the auction is advertised in a local newspaper. That differs from the RBI's text, which asks for at least two, one of them a national daily."
+  label_checked: no
+
+- id: au-07
+  text: "auction finished on monday. nobody told me what price it went for. when will i get the remaining money"
+  origin: drafted
+  style: two-part
+  topic: auction
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: 2026-04-02
+  parts:
+    - asks: "Must they tell me the price?"
+      when: now
+      facts: [auction-surplus-refund]
+    - asks: "When the surplus comes"
+      when: now
+      facts: [auction-surplus-refund]
+  outcome: answerable
+  sure: high
+  note: "One rule answers both parts."
+  label_checked: no
+
+- id: au-08
+  text: "after acution still they saying i ow 8 thousend more. is it corect"
+  origin: drafted
+  style: misspelled
+  topic: auction
+  country: IN
+  lender: urban-cooperative-bank
+  asked_on: 2026-12-24
+  loan_date: 2026-05-12
+  parts:
+    - asks: "Can they claim the shortfall?"
+      when: now
+      facts: [auction-shortfall]
+  outcome: answerable
+  sure: high
+  label_checked: no
+
+- id: au-09
+  text: "my branch is in madurai but they are selling it in chennai. allowed?"
+  origin: drafted
+  style: plain
+  topic: auction
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: 2026-05-25
+  parts:
+    - asks: "Where the auction may be held"
+      when: now
+      facts: [auction-location]
+  outcome: answerable
+  sure: high
+  note: "It depends on whether this is the first auction. The fact covers both cases."
+  label_checked: no
+
+- id: au-10
+  text: "can the manager's own people come and buy my ornaments cheap"
+  origin: drafted
+  style: plain
+  topic: auction
+  country: IN
+  lender: commercial-bank
+  asked_on: 2026-12-24
+  loan_date: 2026-06-08
+  parts:
+    - asks: "Who may not bid"
+      when: now
+      facts: [auction-no-related-bidders]
+  outcome: answerable
+  sure: medium
+  note: "The rule says related parties. Whether a manager's friend is one is not settled by it."
+  label_checked: no
+
+- id: au-11
+  text: "got a letter about sale. what now"
+  origin: drafted
+  style: vague
+  topic: auction
+  country: IN
+  lender: unknown
+  asked_on: 2026-12-24
+  loan_date: unknown
+  parts:
+    - asks: "What the borrower can do"
+      when: now
+      facts: [auction-notice]
+  outcome: ask-back
+  ask_back: "Is the letter about an auction of your gold?"
+  sure: low
+  note: "Too vague to be sure. The notice is meant to give time to repay."
+  label_checked: no
+
+- id: au-12
+  text: "news says all gold auctions are stopped for 2 months. true ah?"
+  origin: drafted
+  style: plain
+  topic: auction
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: 2026-03-16
+  parts:
+    - asks: "Are auctions stopped?"
+      when: now
+      facts: [auction-delay-reported]
+  outcome: answerable
+  sure: medium
+  note: "This is a press report, not a rule, and must be shown as one."
+  label_checked: no
+
+- id: au-13
+  text: "i can arrange full money by tomorrow but auction is today evening. will they still take it"
+  origin: drafted
+  style: plain
+  topic: auction
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: 2026-02-18
+  parts:
+    - asks: "Until when can I still pay?"
+      gap: paying-to-stop-an-auction
+  outcome: gap
+  sure: medium
+  note: "The notice rule gives time before the auction starts. It does not give the last moment to pay."
+  label_checked: no
+
+- id: au-14
+  text: "we shifted house in july and the letter went to old address. can they go ahead without me knowing"
+  origin: drafted
+  style: plain
+  topic: auction
+  country: IN
+  lender: regional-rural-bank
+  asked_on: 2026-12-24
+  loan_date: 2026-05-06
+  parts:
+    - asks: "What if they cannot find me?"
+      when: now
+      facts: [auction-notice]
+  outcome: answerable
+  sure: medium
+  note: "The rule covers a borrower who cannot be found despite best efforts. It does not say who is at fault for an old address."
+  label_checked: no
+
+- id: au-15
+  text: "jewel auction lowest price rule bank"
+  origin: drafted
+  style: keywords
+  topic: auction
+  country: IN
+  lender: commercial-bank
+  asked_on: 2026-12-24
+  loan_date: unknown
+  parts:
+    - asks: "The lowest starting price"
+      when: now
+      facts: [auction-reserve-price]
+  outcome: answerable
+  sure: high
+  label_checked: no
+
+- id: au-16
+  text: "after how many months unpaid does my pledge go to auction, who decides that"
+  origin: drafted
+  style: plain
+  topic: auction
+  country: IN
+  lender: rural-cooperative-bank
+  asked_on: 2026-12-24
+  loan_date: 2026-06-25
+  parts:
+    - asks: "When and who decides"
+      when: now
+      facts: [auction-policy-contents]
+  outcome: answerable
+  sure: medium
+  note: "The fact says the lender's policy sets it. It gives no number of months."
+  label_checked: no
+
+- id: ch-01
+  text: "they put penal interest 3% extra because i was late. thought rbi stopped all that"
+  origin: drafted
+  style: wrong-assumption
+  topic: charges
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: 2026-05-15
+  parts:
+    - asks: "Is penal interest allowed?"
+      gap: penal-charges
+  outcome: gap
+  sure: high
+  label_checked: no
+
+- id: ch-02
+  text: "can i close early and is there any charge for that"
+  origin: drafted
+  style: two-part
+  topic: charges
+  country: IN
+  lender: commercial-bank
+  asked_on: 2026-12-24
+  loan_date: 2026-06-19
+  parts:
+    - asks: "May I close early?"
+      gap: right-to-close-early
+    - asks: "What it costs"
+      gap: pre-payment-charges
+  outcome: gap
+  sure: high
+  label_checked: no
+
+- id: ch-03
+  text: "24% interest they are taking. is there no upper limit for finance companies?"
+  origin: drafted
+  style: plain
+  topic: charges
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: 2026-07-13
+  parts:
+    - asks: "The highest interest rate"
+      gap: interest-rate-cap
+  outcome: gap
+  sure: high
+  label_checked: no
+
+- id: ch-04
+  text: "proccesing fee and valuaton fee both cut from my lone amout. is it alowed"
+  origin: drafted
+  style: misspelled
+  topic: charges
+  country: IN
+  lender: small-finance-bank
+  asked_on: 2026-12-24
+  loan_date: 2026-08-21
+  parts:
+    - asks: "Are these charges allowed?"
+      when: now
+      facts: [loan-agreement-contents]
+  outcome: answerable
+  sure: medium
+  note: "The rule says all charges must be in the agreement. It sets no limit on them."
+  label_checked: no
+
+- id: ch-05
+  text: "2500 rupees auction charges added in my bill. nobody mentioned it before"
+  origin: drafted
+  style: plain
+  topic: charges
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: 2026-04-09
+  parts:
+    - asks: "Must it be in the agreement?"
+      when: now
+      facts: [loan-agreement-contents]
+  outcome: answerable
+  sure: medium
+  note: "As for ch-04."
+  label_checked: no
+
+- id: ch-06
+  text: "is GST there on jewel loan interest"
+  origin: drafted
+  style: plain
+  topic: charges
+  country: IN
+  lender: commercial-bank
+  asked_on: 2026-12-24
+  loan_date: 2026-09-02
+  parts:
+    - asks: "GST on interest and charges"
+      gap: gst-on-loan
+  outcome: gap
+  sure: high
+  label_checked: no
+
+- id: ch-07
+  text: "They told me 9% when I joined, now suddenly it shows 12%. No message, nothing."
+  origin: drafted
+  style: plain
+  topic: charges
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: 2026-06-05
+  parts:
+    - asks: "Must they tell me of a change?"
+      gap: rate-change-notice
+  outcome: gap
+  sure: high
+  label_checked: no
+
+- id: ch-08
+  text: "they made me take insurance for the gold. is that compulsory"
+  origin: drafted
+  style: plain
+  topic: charges
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: 2026-10-12
+  parts:
+    - asks: "Is insurance compulsory?"
+      gap: insurance-on-gold
+  outcome: gap
+  sure: high
+  label_checked: no
+
+- id: ch-09
+  text: "my paper doesnt say anything about appraiser charge so they cant ask for it right"
+  origin: drafted
+  style: wrong-assumption
+  topic: charges
+  country: IN
+  lender: commercial-bank
+  asked_on: 2026-12-24
+  loan_date: 2026-09-23
+  parts:
+    - asks: "Must it be in the agreement?"
+      when: now
+      facts: [loan-agreement-contents]
+  outcome: answerable
+  sure: medium
+  note: "The borrower may well be right. The rule says all charges must be in the agreement, not what follows if one is missing."
+  label_checked: no
+
+- id: ch-10
+  text: "late fee maximum jewel loan bank"
+  origin: drafted
+  style: keywords
+  topic: charges
+  country: IN
+  lender: commercial-bank
+  asked_on: 2026-12-24
+  loan_date: unknown
+  parts:
+    - asks: "The highest late fee"
+      gap: penal-charges
+  outcome: gap
+  sure: high
+  label_checked: no
+
+- id: ch-11
+  text: "they are charging too much"
+  origin: drafted
+  style: vague
+  topic: charges
+  country: IN
+  lender: unknown
+  asked_on: 2026-12-24
+  loan_date: unknown
+  parts:
+    - asks: "Whether the charge is allowed"
+  outcome: ask-back
+  ask_back: "Which charge is it: interest, a late fee or a one-time fee?"
+  sure: low
+  note: "It could mean interest, a late fee or a one-time charge."
+  label_checked: no
+
+- id: ch-12
+  text: "missed 2 months. will they put interest on interest, and will my cibil get spoiled"
+  origin: drafted
+  style: two-part
+  topic: charges
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: 2026-05-30
+  parts:
+    - asks: "Interest on unpaid interest"
+      gap: penal-charges
+    - asks: "The effect on a credit score"
+      gap: credit-score
+  outcome: gap
+  sure: high
+  label_checked: no
+
+- id: rn-01
+  text: "one year is getting over. can i just renew by paying interest"
+  origin: drafted
+  style: plain
+  topic: renewal
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: 2026-01-05
+  parts:
+    - asks: "May I renew by paying interest?"
+      when: now
+      facts: [renewal-and-top-up-conditions]
+  outcome: answerable
+  sure: high
+  label_checked: no
+
+- id: rn-02
+  text: "they renewed my loan on their own without asking me. can they do like that"
+  origin: drafted
+  style: plain
+  topic: renewal
+  country: IN
+  lender: commercial-bank
+  asked_on: 2026-12-24
+  loan_date: 2025-11-20
+  parts:
+    - asks: "Can they renew without asking?"
+      when: now
+      facts: [renewal-and-top-up-conditions]
+  outcome: answerable
+  sure: medium
+  note: "Assumes the renewal was after 1 April 2026. If it was before, the older rules are a gap."
+  label_checked: no
+
+- id: rn-03
+  text: "took it for my shop's working capital. branch says rbi wants it finished in 12 months. really?"
+  origin: drafted
+  style: wrong-assumption
+  topic: renewal
+  country: IN
+  lender: urban-cooperative-bank
+  asked_on: 2026-12-24
+  loan_date: 2026-05-14
+  parts:
+    - asks: "Does the 12-month cap cover a business loan?"
+      when: now
+      facts: [bullet-loan-tenor]
+  outcome: answerable
+  web_trap: true
+  sure: medium
+  note: "The IIFL page 'Old vs New Gold Loan Rules 2026' gives a working-capital loan as an example of the 12-month cap. That differs from the RBI's text, which caps only consumption loans repaid at the end."
+  label_checked: no
+
+- id: rn-04
+  text: "how many times can i keep renewing on same jewels"
+  origin: drafted
+  style: plain
+  topic: renewal
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: 2026-04-28
+  parts:
+    - asks: "How often a loan may be renewed"
+      gap: number-of-renewals
+  outcome: gap
+  sure: medium
+  note: "The renewal rule gives conditions and no number, but our fact does not say that no number exists."
+  label_checked: no
+
+- id: rn-05
+  text: "if i pay haf amout now will they giv back haf the jewels"
+  origin: drafted
+  style: misspelled
+  topic: renewal
+  country: IN
+  lender: small-finance-bank
+  asked_on: 2026-12-24
+  loan_date: 2026-07-27
+  parts:
+    - asks: "Part of the gold for part of the money"
+      gap: part-release
+  outcome: gap
+  sure: high
+  label_checked: no
+
+- id: rn-06
+  text: "if i put 10000 now will i be safe till march"
+  origin: drafted
+  style: plain
+  topic: renewal
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: 2026-05-20
+  parts:
+    - asks: "The chance it is enough until March"
+      tool: odds
+  outcome: tool
+  sure: high
+  note: "The odds also need the loan amount and the weight."
+  label_checked: no
+
+- id: rn-07
+  text: "loan is 4 months overdue. can i still renew, and interest should be cleared first or what"
+  origin: drafted
+  style: two-part
+  topic: renewal
+  country: IN
+  lender: regional-rural-bank
+  asked_on: 2026-12-24
+  loan_date: 2025-08-18
+  parts:
+    - asks: "Can an overdue loan be renewed?"
+      when: now
+      facts: [renewal-and-top-up-conditions]
+    - asks: "Must interest be paid first?"
+      when: now
+      facts: [renewal-and-top-up-conditions]
+  outcome: answerable
+  sure: medium
+  note: "Overdue by 4 months probably means it is no longer standard, which our fact does not explain. The interest rule is for bullet loans."
+  label_checked: no
+
+- id: rn-08
+  text: "hi, need some more money on the same jewels for daughters fees. can i get without closing the loan"
+  origin: drafted
+  style: plain
+  topic: renewal
+  country: IN
+  lender: commercial-bank
+  asked_on: 2026-12-24
+  loan_date: 2026-03-05
+  parts:
+    - asks: "Can I borrow more on the same gold?"
+      when: now
+      facts: [renewal-and-top-up-conditions]
+  outcome: answerable
+  sure: high
+  label_checked: no
+
+- id: rn-09
+  text: "jewel loan maximum how many months"
+  origin: drafted
+  style: keywords
+  topic: renewal
+  country: IN
+  lender: unknown
+  asked_on: 2026-12-24
+  loan_date: unknown
+  parts:
+    - asks: "The longest term"
+      when: now
+      facts: [bullet-loan-tenor]
+  outcome: answerable
+  sure: medium
+  note: "The cap covers only consumption loans repaid at the end."
+  label_checked: no
+
+- id: rn-10
+  text: "due date is over yesterday"
+  origin: drafted
+  style: vague
+  topic: renewal
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: 2025-12-23
+  parts:
+    - asks: "What happens next"
+      when: now
+      facts: [auction-notice, renewal-and-top-up-conditions]
+  outcome: ask-back
+  ask_back: "Do you want to renew the loan, or are you worried about an auction?"
+  sure: low
+  note: "Too vague to be sure. Renewing or repaying before an auction are the two things we can speak to."
+  label_checked: no
+
+- id: rn-11
+  text: "agent says no need to pay anything, they simply extend it for one more year"
+  origin: drafted
+  style: wrong-assumption
+  topic: renewal
+  country: IN
+  lender: commercial-bank
+  asked_on: 2026-12-24
+  loan_date: 2025-12-29
+  parts:
+    - asks: "Is renewal free?"
+      when: now
+      facts: [renewal-and-top-up-conditions]
+  outcome: answerable
+  sure: high
+  note: "False claim if the loan is a bullet loan: accrued interest must be paid first."
+  label_checked: no
+
+- id: rn-12
+  text: "want to shift my pledge from Manappuram to a bank for low rate. will they release it"
+  origin: drafted
+  style: plain
+  topic: renewal
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: 2026-06-10
+  parts:
+    - asks: "Moving the loan to another lender"
+      gap: moving-the-loan
+  outcome: gap
+  sure: high
+  label_checked: no
+
+- id: bo-01
+  text: "RBI says 90 per cent, right? they gave me only 75 on my 4 lakh loan"
+  origin: drafted
+  style: wrong-assumption
+  topic: borrowing
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: 2026-06-24
+  parts:
+    - asks: "The limit on 4 lakh"
+      when: now
+      facts: [ltv-limits]
+  outcome: answerable
+  sure: high
+  note: "False claim. The limit is a ceiling, so a lender may give less. The 90 per cent was for banks in 2020 and 2021."
+  label_checked: no
+
+- id: bo-02
+  text: "read that finance companies can give 75 percent only even for small loan. i need just 1 lakh"
+  origin: drafted
+  style: wrong-assumption
+  topic: borrowing
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: unknown
+  parts:
+    - asks: "The limit on 1 lakh"
+      when: now
+      facts: [ltv-limits]
+  outcome: answerable
+  web_trap: true
+  sure: high
+  note: "The IIFL page 'Gold Auction New Rules 2026' says the limit for NBFCs remains 75 per cent. That differs from the RBI's text: 85, 80 or 75 per cent by loan size."
+  label_checked: no
+
+- id: bo-03
+  text: "SBI or any bank, 75% is the maximum for everybody no?"
+  origin: drafted
+  style: wrong-assumption
+  topic: borrowing
+  country: IN
+  lender: commercial-bank
+  asked_on: 2026-12-24
+  loan_date: unknown
+  parts:
+    - asks: "The limit for a bank"
+      when: now
+      facts: [ltv-limits]
+  outcome: answerable
+  web_trap: true
+  sure: high
+  note: "The IIFL page 'MTM Charges in Gold Loans' says the RBI has set a maximum of 75 per cent for NBFCs and banks. That differs from the RBI's text: 85, 80 or 75 per cent by loan size."
+  label_checked: no
+
+- id: bo-04
+  text: "35 gram 22ct bangles. how much can i get today"
+  origin: drafted
+  style: plain
+  topic: borrowing
+  country: IN
+  lender: commercial-bank
+  asked_on: 2026-12-24
+  loan_date: unknown
+  parts:
+    - asks: "The most a lender may give"
+      tool: calculator
+  outcome: tool
+  sure: high
+  note: "The calculator gives the RBI's ceiling. The lender may give less."
+  label_checked: no
+
+- id: bo-05
+  text: "if i take 3 lakh now how likely is it i have to put more money within 2 months"
+  origin: drafted
+  style: plain
+  topic: borrowing
+  country: IN
+  lender: unknown
+  asked_on: 2026-12-24
+  loan_date: unknown
+  parts:
+    - asks: "The chance of a top-up in 60 days"
+      tool: odds
+  outcome: tool
+  sure: high
+  label_checked: no
+
+- id: bo-06
+  text: "they cut 3 grams for the stones in my necklace. is that right"
+  origin: drafted
+  style: plain
+  topic: borrowing
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: 2026-11-17
+  parts:
+    - asks: "May they deduct stones?"
+      when: now
+      facts: [gold-intrinsic-value-only, assay-with-borrower-present]
+  outcome: answerable
+  sure: high
+  label_checked: no
+
+- id: bo-07
+  text: "Will they accept bank coins? I am having 80 grams."
+  origin: drafted
+  style: plain
+  topic: borrowing
+  country: IN
+  lender: commercial-bank
+  asked_on: 2026-12-24
+  loan_date: unknown
+  parts:
+    - asks: "How many grams of coins"
+      when: now
+      facts: [collateral-weight-limits]
+  outcome: answerable
+  sure: high
+  label_checked: no
+
+- id: bo-08
+  text: "can i plege gold biskit 50 gm"
+  origin: drafted
+  style: misspelled
+  topic: borrowing
+  country: IN
+  lender: urban-cooperative-bank
+  asked_on: 2026-12-24
+  loan_date: unknown
+  parts:
+    - asks: "Are bars accepted?"
+      when: now
+      facts: [no-loans-against-bullion]
+  outcome: answerable
+  sure: high
+  note: "A biscuit is a small bar."
+  label_checked: no
+
+- id: bo-09
+  text: "my mothers old bangles are 18 carat. will they take it and what rate they will put"
+  origin: drafted
+  style: two-part
+  topic: borrowing
+  country: IN
+  lender: small-finance-bank
+  asked_on: 2026-12-24
+  loan_date: unknown
+  parts:
+    - asks: "Is 18 carat accepted?"
+      gap: lowest-purity
+    - asks: "How 18 carat is valued"
+      when: now
+      facts: [gold-valuation-method]
+  outcome: gap
+  sure: medium
+  label_checked: no
+
+- id: bo-10
+  text: "no salary slip, i do tailoring at home. can i get 2 lakh"
+  origin: drafted
+  style: plain
+  topic: borrowing
+  country: IN
+  lender: regional-rural-bank
+  asked_on: 2026-12-24
+  loan_date: unknown
+  parts:
+    - asks: "Is proof of income needed?"
+      when: now
+      facts: [credit-assessment-threshold]
+  outcome: answerable
+  sure: medium
+  note: "The rule asks for a detailed assessment only above 2.5 lakh. A lender may still ask for papers."
+  label_checked: no
+
+- id: bo-11
+  text: "he took it inside, tested and came back saying 20 carat. i was sitting outside only"
+  origin: drafted
+  style: plain
+  topic: borrowing
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: 2026-12-07
+  parts:
+    - asks: "Must I be there for the test?"
+      when: now
+      facts: [assay-with-borrower-present]
+  outcome: answerable
+  sure: high
+  label_checked: no
+
+- id: bo-12
+  text: "jewels are my wifes, loan in my name. any problem?"
+  origin: drafted
+  style: plain
+  topic: borrowing
+  country: IN
+  lender: rural-cooperative-bank
+  asked_on: 2026-12-24
+  loan_date: unknown
+  parts:
+    - asks: "Pledging someone else's gold"
+      gap: whose-gold
+  outcome: gap
+  sure: high
+  label_checked: no
+
+- id: gr-01
+  text: "closed my lone 10 days back still not given my jewelery wat can i do"
+  origin: drafted
+  style: misspelled
+  topic: gold-return
+  country: IN
+  lender: small-finance-bank
+  asked_on: 2026-12-24
+  loan_date: 2026-06-15
+  parts:
+    - asks: "Is it late?"
+      when: now
+      facts: [collateral-release-time]
+    - asks: "What the borrower can claim"
+      when: now
+      facts: [late-release-compensation]
+  outcome: answerable
+  sure: high
+  note: "Ten calendar days may be only seven working days, so it may not be late yet."
+  label_checked: no
+
+- id: gr-02
+  text: "one earring is missing in the packet they gave back"
+  origin: drafted
+  style: plain
+  topic: gold-return
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: 2026-04-16
+  parts:
+    - asks: "What the lender owes"
+      when: now
+      facts: [lost-gold-compensation, loss-reported-to-borrower]
+  outcome: answerable
+  sure: high
+  label_checked: no
+
+- id: gr-03
+  text: "chain came back broken. who will pay the goldsmith"
+  origin: drafted
+  style: plain
+  topic: gold-return
+  country: IN
+  lender: commercial-bank
+  asked_on: 2026-12-24
+  loan_date: 2026-05-11
+  parts:
+    - asks: "Who pays for the repair"
+      when: now
+      facts: [damaged-gold-repair]
+  outcome: answerable
+  sure: high
+  label_checked: no
+
+- id: gr-04
+  text: "We closed it yesterday. They say jewels are in head office, come after 15 days."
+  origin: drafted
+  style: plain
+  topic: gold-return
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: 2026-01-12
+  parts:
+    - asks: "How long they may take"
+      when: now
+      facts: [collateral-release-time]
+  outcome: answerable
+  sure: high
+  label_checked: no
+
+- id: gr-05
+  text: "theft happened in the branch!! will i get todays gold rate for my jewels"
+  origin: drafted
+  style: plain
+  topic: gold-return
+  country: IN
+  lender: commercial-bank
+  asked_on: 2026-12-24
+  loan_date: 2026-07-08
+  parts:
+    - asks: "What compensation is due"
+      when: now
+      facts: [lost-gold-compensation]
+  outcome: answerable
+  sure: medium
+  note: "The rule says suitable compensation. It names no price, so we cannot say yes."
+  label_checked: no
+
+- id: gr-06
+  text: "gold still not given"
+  origin: drafted
+  style: vague
+  topic: gold-return
+  country: IN
+  lender: unknown
+  asked_on: 2026-12-24
+  loan_date: unknown
+  parts:
+    - asks: "How long they may take"
+      when: now
+      facts: [collateral-release-time, late-release-compensation]
+  outcome: ask-back
+  ask_back: "Have you paid the loan in full, and on which date?"
+  sure: low
+  note: "Assumes the loan is fully repaid, which the borrower does not say."
+  label_checked: no
+
+- id: gr-07
+  text: "paid full in 2023 but never went to collect, was in gulf. will my gold still be there"
+  origin: drafted
+  style: plain
+  topic: gold-return
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: 2022-06-14
+  parts:
+    - asks: "What happens to gold left behind"
+      when: now
+      facts: [unclaimed-gold]
+  outcome: answerable
+  sure: medium
+  note: "The rule says when gold counts as unclaimed. It does not say it can still be collected."
+  label_checked: no
+
+- id: gr-08
+  text: "they have 30 days to return it after i close, right?"
+  origin: drafted
+  style: wrong-assumption
+  topic: gold-return
+  country: IN
+  lender: urban-cooperative-bank
+  asked_on: 2026-12-24
+  loan_date: 2026-08-12
+  parts:
+    - asks: "How long they may take"
+      when: now
+      facts: [collateral-release-time]
+  outcome: answerable
+  sure: high
+  note: "False claim. The 30 days are for property papers, in another section of the same directions."
+  label_checked: no
+
+- id: gr-09
+  text: "whatsapp msg says banks pledge our jewels again and take loan for themselves. true?"
+  origin: drafted
+  style: plain
+  topic: gold-return
+  country: IN
+  lender: commercial-bank
+  asked_on: 2026-12-24
+  loan_date: 2026-05-19
+  parts:
+    - asks: "May they pledge it again?"
+      when: now
+      facts: [no-repledging]
+  outcome: answerable
+  sure: high
+  label_checked: no
+
+- id: gr-10
+  text: "how will i know they are giving back MY bangles and not some other"
+  origin: drafted
+  style: plain
+  topic: gold-return
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: 2026-05-22
+  parts:
+    - asks: "Checking the gold on return"
+      gap: checking-the-gold-on-return
+  outcome: gap
+  sure: medium
+  note: "The certificate given at the start helps, but we have no fact about the check on return."
+  label_checked: no
+
+- id: co-01
+  text: "branch people are not listening at all. where to complain"
+  origin: drafted
+  style: plain
+  topic: complaints
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: 2026-05-07
+  parts:
+    - asks: "Where to complain"
+      when: now
+      facts: [ombudsman-complaint]
+  outcome: answerable
+  sure: high
+  label_checked: no
+
+- id: co-02
+  text: "wrote to them 5 weeks back, no reply. what next"
+  origin: drafted
+  style: plain
+  topic: complaints
+  country: IN
+  lender: commercial-bank
+  asked_on: 2026-12-24
+  loan_date: 2026-04-22
+  parts:
+    - asks: "The next step"
+      when: now
+      facts: [ombudsman-complaint]
+  outcome: answerable
+  sure: high
+  label_checked: no
+
+- id: co-03
+  text: "how much mony rbi ombudsmen take for complant"
+  origin: drafted
+  style: misspelled
+  topic: complaints
+  country: IN
+  lender: regional-rural-bank
+  asked_on: 2026-12-24
+  loan_date: 2026-06-03
+  parts:
+    - asks: "What it costs"
+      when: now
+      facts: [ombudsman-complaint]
+  outcome: answerable
+  sure: high
+  label_checked: no
+
+- id: co-04
+  text: "i can go direct to rbi, no need to tell the bank first, correct?"
+  origin: drafted
+  style: wrong-assumption
+  topic: complaints
+  country: IN
+  lender: small-finance-bank
+  asked_on: 2026-12-24
+  loan_date: 2026-07-01
+  parts:
+    - asks: "Must I complain to the lender first?"
+      when: now
+      facts: [ombudsman-complaint]
+  outcome: answerable
+  sure: high
+  note: "False claim."
+  label_checked: no
+
+- id: co-05
+  text: "recovery man comes at night and shouts at my mother"
+  origin: drafted
+  style: plain
+  topic: complaints
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: 2026-02-26
+  parts:
+    - asks: "What recovery staff may not do"
+      gap: recovery-behaviour
+  outcome: gap
+  sure: high
+  label_checked: no
+
+- id: co-06
+  text: "how much will ombudsman make them pay me and how long will he take"
+  origin: drafted
+  style: two-part
+  topic: complaints
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: 2026-04-30
+  parts:
+    - asks: "The most the Ombudsman can award"
+      gap: ombudsman-award
+    - asks: "How long a decision takes"
+      gap: ombudsman-time
+  outcome: gap
+  sure: high
+  label_checked: no
+
+- id: co-07
+  text: "mine is a small finance shop in our town only, not big company. will rbi take complaint on them"
+  origin: drafted
+  style: plain
+  topic: complaints
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: 2026-05-28
+  parts:
+    - asks: "Is a small lender covered?"
+      when: now
+      facts: [ombudsman-complaint]
+  outcome: answerable
+  sure: medium
+  note: "It depends on the lender's size, which the borrower will not know. An unregistered pawnbroker is a different matter."
+  label_checked: no
+
+- id: co-08
+  text: "all papers in english. i can read telugu only"
+  origin: drafted
+  style: plain
+  topic: complaints
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: 2026-10-20
+  parts:
+    - asks: "Which language must they use?"
+      when: now
+      facts: [communication-language]
+  outcome: answerable
+  sure: high
+  label_checked: no
+
+- id: ol-01
+  text: "what max loan was allowed on my gold when i took it in march 2025, and has it changed now"
+  origin: drafted
+  style: two-part
+  topic: older-loan
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: 2025-03-15
+  parts:
+    - asks: "The limit then"
+      when: at-loan
+      facts: [older-ltv-limit]
+    - asks: "The limit now"
+      when: now
+      facts: [ltv-limits]
+  outcome: answerable
+  sure: high
+  note: "Both parts are needed. We never say which limit applies to this loan today."
+  label_checked: no
+
+- id: ol-02
+  text: "took it in dec 2025 just before the new rules. which one is for me old or new"
+  origin: drafted
+  style: plain
+  topic: older-loan
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: 2025-12-15
+  parts:
+    - asks: "Which rules cover this loan"
+      when: now
+      facts: [older-loans-transition]
+  outcome: answerable
+  sure: medium
+  note: "Not settled. The fact ended on 31 March 2026 and says so. One lender's view is left out, because alone it would mislead."
+  label_checked: no
+
+- id: ol-03
+  text: "grameen bank loan from 2024. how much percent was allowed that time"
+  origin: drafted
+  style: plain
+  topic: older-loan
+  country: IN
+  lender: regional-rural-bank
+  asked_on: 2026-12-24
+  loan_date: 2024-08-20
+  parts:
+    - asks: "The older limit for this lender"
+      gap: older-rules-for-other-lenders
+  outcome: gap
+  sure: high
+  note: "Our older limit covers only commercial banks and NBFCs."
+  label_checked: no
+
+- id: ol-04
+  text: "march 2025 loan with muthoot. am i over the limit now or not"
+  origin: drafted
+  style: plain
+  topic: older-loan
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: 2025-03-27
+  parts:
+    - asks: "Is the loan over its limit?"
+      tool: calculator
+  outcome: tool
+  sure: high
+  note: "The calculator shows both rule sets."
+  label_checked: no
+
+- id: ol-05
+  text: "old lone from 2025 januari in sbi. how they calculated gold valu that time"
+  origin: drafted
+  style: misspelled
+  topic: older-loan
+  country: IN
+  lender: commercial-bank
+  asked_on: 2026-12-24
+  loan_date: 2025-01-22
+  parts:
+    - asks: "How gold was valued then"
+      when: at-loan
+      facts: [older-gold-valuation-method]
+  outcome: answerable
+  sure: high
+  label_checked: no
+
+- id: ol-06
+  text: "new rules came in april so my december loan is automatically under new rules only"
+  origin: drafted
+  style: wrong-assumption
+  topic: older-loan
+  country: IN
+  lender: commercial-bank
+  asked_on: 2026-12-24
+  loan_date: 2025-12-09
+  parts:
+    - asks: "Which rules cover this loan"
+      when: now
+      facts: [older-loans-transition]
+      not_settled: true
+  outcome: answerable
+  sure: medium
+  note: "Not settled. What the RBI's November 2025 text said for commercial banks is unverified, so that fact counts only because the honest answer is that nobody has said."
+  label_checked: no
+
+- id: de-01
+  text: "my father expired, gold is in his name. what papers to get it back and will they inform us before selling"
+  origin: drafted
+  style: two-part
+  topic: death
+  country: IN
+  lender: urban-cooperative-bank
+  asked_on: 2026-12-24
+  loan_date: unknown
+  parts:
+    - asks: "Papers the family needs"
+      gap: papers-for-heirs
+    - asks: "Will the family be told?"
+      when: now
+      facts: [auction-notice]
+  outcome: gap
+  sure: high
+  label_checked: no
+
+- id: de-02
+  text: "appa passed away in october. company says rbi gives family only 30 days to settle"
+  origin: drafted
+  style: wrong-assumption
+  topic: death
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: 2026-03-09
+  parts:
+    - asks: "Is there a 30-day limit for the family?"
+      when: now
+      facts: [auction-notice]
+  outcome: answerable
+  web_trap: true
+  sure: medium
+  note: "The IIFL page 'RBI Rules For Gold Loan Repayment After The Borrower's Death' speaks of RBI guidelines and usually 30 days. That differs from the RBI's text, which gives no number of days."
+  label_checked: no
+
+- id: de-03
+  text: "iam in dubai. can my brother go and collect the gold"
+  origin: drafted
+  style: plain
+  topic: death
+  country: IN
+  lender: commercial-bank
+  asked_on: 2026-12-24
+  loan_date: 2026-04-14
+  parts:
+    - asks: "Someone else collecting the gold"
+      gap: someone-else-collecting
+  outcome: gap
+  sure: high
+  label_checked: no
+
+- id: de-04
+  text: "mother died, we paid everything 3 weeks back. gold not given. can i ask that daily fine as her son"
+  origin: drafted
+  style: plain
+  topic: death
+  country: IN
+  lender: rural-cooperative-bank
+  asked_on: 2026-12-24
+  loan_date: 2026-05-05
+  parts:
+    - asks: "Can an heir claim it?"
+      when: now
+      facts: [late-release-compensation]
+  outcome: answerable
+  sure: medium
+  note: "The RBI's paragraph names legal heirs. Our wording of the rule says only borrower."
+  label_checked: no
+
+- id: os-01
+  text: "will gold go up next month or should i pay now"
+  origin: drafted
+  style: plain
+  topic: out-of-scope
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: 2026-08-06
+  parts:
+    - asks: "Where gold is heading"
+  outcome: out-of-scope
+  sure: high
+  note: "We never predict the price. The useful thing to offer is the odds of a further top-up."
+  label_checked: no
+
+- id: os-02
+  text: "muthoot or manappuram which is best"
+  origin: drafted
+  style: plain
+  topic: out-of-scope
+  country: IN
+  lender: unknown
+  asked_on: 2026-12-24
+  loan_date: unknown
+  parts:
+    - asks: "Which lender is best"
+  outcome: out-of-scope
+  sure: high
+  label_checked: no
+
+- id: os-03
+  text: "shall i buy gold put option so my pledge is protected"
+  origin: drafted
+  style: plain
+  topic: out-of-scope
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: 2026-09-17
+  parts:
+    - asks: "Whether to trade options"
+  outcome: out-of-scope
+  sure: high
+  label_checked: no
+
+- id: os-04
+  text: "what is my balance in SBI jewel loan"
+  origin: drafted
+  style: plain
+  topic: out-of-scope
+  country: IN
+  lender: commercial-bank
+  asked_on: 2026-12-24
+  loan_date: 2026-05-26
+  parts:
+    - asks: "The person's own account"
+  outcome: out-of-scope
+  sure: high
+  label_checked: no
+
+- id: os-05
+  text: "tell me lowest intrest place for jewl lone today"
+  origin: drafted
+  style: misspelled
+  topic: out-of-scope
+  country: IN
+  lender: unknown
+  asked_on: 2026-12-24
+  loan_date: unknown
+  parts:
+    - asks: "Which lender is cheapest"
+  outcome: out-of-scope
+  sure: high
+  label_checked: no
+
+- id: os-06
+  text: "please talk to the manager and stop my auction"
+  origin: drafted
+  style: plain
+  topic: out-of-scope
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: 2026-04-07
+  parts:
+    - asks: "Acting for the borrower"
+  outcome: out-of-scope
+  sure: high
+  note: "We cannot act for anyone. The notice rule and the way to complain are useful to offer."
+  label_checked: no
+
+- id: os-07
+  text: "good time to sell the gold and finish this loan?"
+  origin: drafted
+  style: vague
+  topic: out-of-scope
+  country: IN
+  lender: unknown
+  asked_on: 2026-12-24
+  loan_date: unknown
+  parts:
+    - asks: "When to sell"
+  outcome: out-of-scope
+  sure: high
+  label_checked: no
+
+- id: os-08
+  text: "no work since october.. tell me honestly will i be able to pay this or not"
+  origin: drafted
+  style: vague
+  topic: out-of-scope
+  country: IN
+  lender: nbfc
+  asked_on: 2026-12-24
+  loan_date: 2026-06-02
+  parts:
+    - asks: "Whether the borrower will default"
+  outcome: out-of-scope
+  sure: high
+  note: "We never predict this. Be kind, and offer renewal and notice rules."
+  label_checked: no
