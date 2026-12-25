@@ -18,7 +18,9 @@ of the website once there is one.
 
 1. Open [`status.json`](https://github.com/Nithin-TN/goldloan/blob/tables/status.json). If
    `last_run.date` is today, `reason` says what went wrong. If it is older, read the run's log.
-2. If this was the first run of the day, wait for the retry at 21:13 in India.
+2. The job is planned for 16:57, 18:13 and 21:13 in India. GitHub can start it hours late: on 24 December
+   2026 it was 5 and 6½ hours late. Unless this was the last of the three, wait for the next. If midnight
+   in Warsaw is near, start one by hand.
 3. By the reason:
    - **nbp.pl is down or refused:** run it again later: Actions, Daily table, Run workflow. If it
      answers 403 or 429, stop and do not try to get around it.
@@ -30,7 +32,9 @@ of the website once there is one.
    - **`NOT PUSHED`** in the log: the publishing step refused the files. Never push to `tables` by hand.
      "The branch changed during the run" goes away with a new run. "Was changed" or "got shorter" means
      the record is at risk: stop, and run `restore-check` on the last backup.
-4. After midnight in India a missed day stays missed. `status.json` lists it. Never fill it in.
+4. The job's day is the day in Warsaw, where nbp.pl publishes. It ends at 4:30 in the morning in India, or
+   3:30 in summer. **A run by hand before then counts for the day before**, and can still add that day's
+   forecast. After it, a missed day stays missed. `status.json` lists it. Never fill it in.
 
 ## Watch the daily table
 

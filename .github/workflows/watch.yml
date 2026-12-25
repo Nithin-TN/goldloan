@@ -4,7 +4,7 @@ name: Watch the daily table
 # started. If GitHub stops every schedule, this one stops too. It only reads.
 on:
   schedule:
-    - cron: "47 16 * * *" # 22:17 in India, 64 minutes after the daily job's retry
+    - cron: "47 16 * * *" # 22:17 in India, 64 minutes after the daily job's last try
   workflow_dispatch:
 
 permissions:

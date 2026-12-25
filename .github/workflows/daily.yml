@@ -5,8 +5,11 @@ name: Daily table
 on:
   schedule:
     # nbp.pl updates its tables at about 12:00 in Warsaw. Off the hour, when GitHub is less busy.
+    # GitHub can start a run hours late, so there are three. A later one stops only if that day's
+    # price is already in the table. The day is Warsaw's, so a late run still belongs to its own.
+    - cron: "27 11 * * *" # 16:57 in India
     - cron: "43 12 * * *" # 18:13 in India
-    - cron: "43 15 * * *" # 21:13 in India: the one retry, which stops if today's work is done
+    - cron: "43 15 * * *" # 21:13 in India
   workflow_dispatch:
 
 permissions: {}
@@ -138,7 +141,7 @@ jobs:
           if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
           git -c user.name="github-actions[bot]" \
             -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit --quiet --message "Daily table, $(date -u +%F)"
+            commit --quiet --message "Daily table, $(TZ=Europe/Warsaw date +%F)"
           # Not forced, so GitHub refuses it if the branch has moved.
           git push --quiet "$REMOTE" HEAD:refs/heads/tables
           echo "Published: $expected"

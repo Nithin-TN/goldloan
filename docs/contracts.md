@@ -25,7 +25,7 @@ changed or removed.
 
 | Column | Form | Meaning |
 | --- | --- | --- |
-| `forecast_date` | date, in order | The day in India when the forecast was made |
+| `forecast_date` | date, in order | The day in Warsaw, where the price is published, when the forecast was made |
 | `rules` | `current` or `older` | Which set of RBI rules |
 | `room` | whole number | How far gold can fall before the loan is over its limit, in per cent |
 | `days` | whole number | Length of the period, in days |
