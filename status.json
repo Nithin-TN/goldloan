@@ -1,11 +1,11 @@
 {
  "format": 1,
  "last_run": {
-  "date": "2026-12-25",
-  "result": "published",
-  "reason": null,
+  "date": "2026-12-26",
+  "result": "failed",
+  "reason": "https://api.nbp.pl/api/cenyzlota/2026-10-11/2026-12-26/?format=json could not be opened: it answered 400.",
   "warnings": [],
-  "commit": "d2a459f59794a6c99f6ff0fbb5f0cd5c90fb3334"
+  "commit": "b5b4dc092c45aff54eb77bae5038ac922b763c24"
  },
  "last_good": {
   "forecast_date": "2026-12-25",
