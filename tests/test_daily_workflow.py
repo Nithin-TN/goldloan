@@ -26,7 +26,7 @@ def script(job: dict[str, Any], name: str) -> str:
 
 def test_when_it_runs() -> None:
     on = FLOW[True]  # YAML reads the key "on" as true
-    assert set(on) == {"schedule", "workflow_dispatch"} and len(on["schedule"]) == 2
+    assert set(on) == {"schedule", "workflow_dispatch"} and len(on["schedule"]) == 3
     assert FLOW["concurrency"] == {"group": "daily-table", "cancel-in-progress": False}
 
 

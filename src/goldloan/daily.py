@@ -41,7 +41,7 @@ class Job:
     out: Path  # where the new files go
     data: Path  # prices, never published
     facts: Path
-    today: date  # the date in India
+    today: date  # the date in Warsaw, from price_store.publishing_day
     commit: str
     settings: Settings = FINAL
     get: Callable[[str], bytes | None] = price_store.get

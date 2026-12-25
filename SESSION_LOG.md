@@ -1,5 +1,36 @@
 # Session log
 
+## Fix: daily runs that start late (2026-12-25)
+
+**What happened.** On 24 December GitHub started both scheduled runs late, at 19:15 and 20:52 UTC, 6½ and 5 hours
+after their time. It was the 25th in India and the 24th in Warsaw. The job used India's date, asked nbp.pl for a
+range ending on the 25th, and got a 400. The same code with the same range worked at 02:03 UTC, when the 25th had
+begun in Warsaw. No forecast was lost: nbp.pl had no gold price for the 24th.
+
+**Done**
+
+- The job's day is Warsaw's, from `price_store.publishing_day`, with summer time. The daily job, both watch
+  commands, `goldloan prices fetch` and the commit message on `tables` use it. This replaces "today is the date in
+  India" from session 7.
+- A third scheduled try at 11:27 UTC. The rule that lets a later try run was already right, and now has a test.
+- `tzdata` is a dependency on Windows only. Linux installs the same packages as before. Without zone data there is
+  a message and nothing is done: no other date is used, and no status is written, because a status needs a date.
+- The runbook says when a day counts as missed: from midnight in Warsaw, 4:30 in India or 3:30 in summer.
+
+**Checked**
+
+- Hand cases a to f, through the real command with a set clock and a made-up nbp.pl that refuses later days.
+- Three deliberate mistakes, all caught: India's date, a fixed hour, and an early try that blocks the next.
+- The odds for a made-up market are the same to the byte. The files on `tables` fit their contracts.
+
+**Known limits**
+
+- If all three tries start after midnight in Warsaw, the day is missed. The last has 7 hours 17 minutes to spare
+  in winter and 6 hours 17 minutes in summer.
+- On a weekday with no new price, all three tries fetch from nbp.pl, not two.
+- After midnight in India a late run's table shows the day before by India's calendar.
+- Not tried on a Windows computer: only which packages it would install.
+
 ## Session 9A: borrower questions, labels and gaps (2026-12-24)
 
 **Done**

@@ -45,8 +45,8 @@ uv run goldloan backup --out F   # then restore-check F; also watch tables and w
 
 ## Loan maths
 
-- `src/goldloan/loan.py` is pure: no network, clock or printing. `assess(loan, facts)` never
-  raises; bad input returns a message. Use Decimal, and round only at the end.
+- `loan.py` is pure: no network, clock or printing. `assess(loan, facts)` never raises; bad input
+  returns a message. Use Decimal, and round only at the end.
 - Limits and methods come from `facts/`. Look current rules up by valuation date and older
   ones by sanction date. Never merge the two scenarios or pick one. List every assumption made.
 
@@ -89,8 +89,9 @@ uv run goldloan backup --out F   # then restore-check F; also watch tables and w
 ## Daily job
 
 - The table must agree with `forecast()` within 0.5 points. Never hold it back for a large fall.
-- On any failure only `status.json` changes. Messages never hold a price, not even error messages.
+- On any failure only `status.json` changes. No message ever holds a price.
 - The record only grows. Never edit, replace or fill in a forecast later, in code or by hand.
+- Its day is Warsaw's, from `price_store.today()`, never India's. GitHub starts runs hours late.
 - In `daily.yml`, the job that can write runs no project code. Only a run may change `tables`.
 - The four files must fit `contracts.py`; see `docs/contracts.md` before changing one. Old rows stay
   valid. Try a stricter contract on the real files first: a refusal costs a day of the record.
@@ -98,8 +99,8 @@ uv run goldloan backup --out F   # then restore-check F; also watch tables and w
 
 ## Facts
 
-- `facts/documents.yaml` lists the sources; the other files in `facts/` hold the rules.
-  `cite` maps a document key to a paragraph, and each citation becomes one fact.
+- `facts/documents.yaml` lists the sources; the other files there hold the rules. Each citation in
+  `cite` (document key: paragraph) becomes one fact.
 - `facts.py`: schema. `store.py`: SQLite build. `sources.py`: source check. Never commit `build/`.
 - Each document has a `country` and a `kind`. Never show a `report` or `lender-policy` as a rule.
 - Never write, guess or ask to see a locked question. `origin: real` is only for ones the user gives.
@@ -108,9 +109,8 @@ uv run goldloan backup --out F   # then restore-check F; also watch tables and w
   Store numbers as numbers, never inside text. Ask the user before adding exceptions.
 - That check cannot see two numbers swapped. `tests/test_critical_values.py` can: its values
   are typed in by hand. Open the source before changing one, and never read them from `facts/`.
-- For a source the checker cannot read, such as a PDF, set `checked_by_hand` on the document.
 - Each lender type has its own RBI directions. Cite the current `BS_ViewMasDirections.aspx` page.
-- Do not work around the bot check on the RBI's PDF server. Ask the user to open the PDF.
+- Never work around the bot check on the RBI's PDFs: ask the user to open one. Set `checked_by_hand`.
 - No RBI address outside `facts/`, nor in commits or pull requests: give the title and paragraph.
 - `as_of`: the day someone read the source. Change it only after rereading. `recheck_by` only warns.
 - When a rule changes, keep the old version: set its `effective_to`, then add a new entry

@@ -13,13 +13,14 @@ import urllib.error
 import urllib.request
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, replace
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal, InvalidOperation
 from html.parser import HTMLParser
 from itertools import pairwise
 from pathlib import Path
 from statistics import median
 from typing import cast
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import duckdb
 
@@ -32,6 +33,7 @@ TRIES = 3
 
 _NBP = "https://api.nbp.pl/api"
 _H10 = "https://www.federalreserve.gov/releases/h10/hist/dat00_in.htm"
+_NBP_ZONE = "Europe/Warsaw"
 _USER_AGENT = "price-fetch/0.1"
 _PLACES = 8
 # The rates start earlier, so the first gold price has one from the day before.
@@ -67,6 +69,26 @@ class Fetched:
     warnings: tuple[str, ...]
 
 
+def publishing_day(now: datetime) -> date:
+    """The date in Warsaw, where nbp.pl publishes. It refuses a request for a later day.
+
+    India's date is ahead of it for some hours each night, and GitHub can start a run hours late.
+    """
+    if now.tzinfo is None:
+        raise ValueError("now must have a time zone")
+    try:
+        return now.astimezone(ZoneInfo(_NBP_ZONE)).date()
+    except (ZoneInfoNotFoundError, OSError) as error:
+        raise PriceError(
+            "This computer has no time zone data, so the date in Warsaw is not known and nothing"
+            " was done. On Windows, run: uv sync. Elsewhere, install the system's tzdata package."
+        ) from error
+
+
+def today() -> date:
+    return publishing_day(datetime.now(UTC))
+
+
 def get(url: str) -> bytes | None:
     """The body of a page, or None if the server has nothing there (404)."""
     request = urllib.request.Request(url, headers={"User-Agent": _USER_AGENT})
@@ -90,6 +112,7 @@ def fetch(
 ) -> Fetched:
     """Fetch the days we do not have yet, and save them all at once.
 
+    today is the date in Warsaw, from publishing_day: nbp.pl refuses a day that has not started.
     until leaves out every later day in every series: publication days for gold, rate days for
     the currencies and H.10. A later fetch without it carries on from there.
     since starts an empty store later than the full history. The rates then start a little earlier

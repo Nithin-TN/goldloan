@@ -22,6 +22,7 @@ class Market:
         self.waits: list[float] = []
         self.down: tuple[str, ...] = ()
         self.code = 0  # answer everything with this error
+        self.today: date | None = None  # nbp.pl refuses a range that ends after its own day
         self.garbage: bytes | None = None
         self.values: dict[Series, dict[date, Decimal]] = {series: {} for series in Series}
         self._rng = np.random.default_rng(seed)
@@ -63,6 +64,8 @@ class Market:
         assert found
         first, last = map(date.fromisoformat, found.groups())
         assert (last - first).days < MAX_DAYS
+        if self.today and last > self.today:
+            raise urllib.error.HTTPError(url, 400, "Bad Request", Message(), None)
         gold = "cenyzlota" in url
         series = Series.GOLD if gold else Series.RUPEE if "/inr/" in url else Series.DOLLAR
         kept = {d: v for d, v in self.values[series].items() if first <= d <= last}

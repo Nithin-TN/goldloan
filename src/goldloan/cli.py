@@ -6,7 +6,7 @@ import warnings
 from collections import Counter
 from collections.abc import Sequence
 from dataclasses import replace
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, timedelta
 from decimal import Decimal
 from pathlib import Path
 
@@ -34,8 +34,6 @@ from goldloan.facts import (
 )
 from goldloan.forecast import FINAL, OUR_PRICES, Settings, forecast, known_on, largest_fall
 from goldloan.loan import Loan, Purpose, Repayment, assess
-
-INDIA = timezone(timedelta(hours=5, minutes=30))
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -113,7 +111,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "restore-check":
         return _restore_check(args.file)
     if args.command == "watch":
-        today = datetime.now(INDIA).date()
+        try:
+            today = price_store.today()
+        except price_store.PriceError as error:
+            print(error, file=sys.stderr)
+            return 1
         if args.what == "tables":
             return _say(watch.tables(args.state, today), "the last good table is recent.")
         return _say(watch.main_branch(args.last_commit, today), "main is active.")
@@ -222,7 +224,7 @@ def _check_sources(facts: list[Fact]) -> int:
 
 def _fetch_prices(data: Path, until: date | None) -> int:
     try:
-        fetched = price_store.fetch(data, date.today(), until=until)
+        fetched = price_store.fetch(data, price_store.today(), until=until)
     except price_store.PriceError as error:
         print(f"FETCH FAILED. The stored prices are unchanged.\n{error}", file=sys.stderr)
         return 1
@@ -245,7 +247,11 @@ def _show_prices(action: str, data: Path, facts: list[Fact]) -> int:
 
 
 def _daily(args: argparse.Namespace) -> int:
-    today = datetime.now(INDIA).date()
+    try:
+        today = price_store.today()
+    except price_store.PriceError as error:
+        print(error, file=sys.stderr)  # with no date there cannot be a status either
+        return 1
     if args.retry and daily.done_today(args.state, today):
         print("Nothing to do: today's table is already published.")
         return 0
