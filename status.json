@@ -1,9 +1,9 @@
 {
  "format": 1,
  "last_run": {
-  "date": "2026-12-26",
-  "result": "published",
-  "reason": null,
+  "date": "2026-12-27",
+  "result": "failed",
+  "reason": "https://api.nbp.pl/api/cenyzlota/2026-10-12/2026-12-27/?format=json could not be opened: it answered 400.",
   "warnings": [],
   "commit": "b5b4dc092c45aff54eb77bae5038ac922b763c24"
  },
