@@ -1,17 +1,19 @@
 {
  "format": 1,
  "last_run": {
-  "date": "2026-12-28",
-  "result": "failed",
-  "reason": "https://api.nbp.pl/api/cenyzlota/2026-10-13/2026-12-28/?format=json could not be opened: it answered 400.",
+  "date": "2026-12-29",
+  "result": "published",
+  "reason": null,
   "warnings": [],
   "commit": "b5b4dc092c45aff54eb77bae5038ac922b763c24"
  },
  "last_good": {
-  "forecast_date": "2026-12-27",
-  "price_published_on": "2026-12-23",
+  "forecast_date": "2026-12-29",
+  "price_published_on": "2026-12-28",
   "commit": "b5b4dc092c45aff54eb77bae5038ac922b763c24"
  },
- "missed_weekdays": [],
+ "missed_weekdays": [
+  "2026-12-28"
+ ],
  "facts_to_recheck": []
 }
